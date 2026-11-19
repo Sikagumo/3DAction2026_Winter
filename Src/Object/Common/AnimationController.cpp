@@ -1,17 +1,27 @@
-#include "AnimationController.h"
+#include "../../Manager/SceneManager.h"
 #include <DxLib.h>
 #include <string>
 #include <cassert>
 #include <algorithm>
-#include "../../Manager/SceneManager.h"
+#include "AnimationController.h"
+
+namespace
+{
+	const char* MIXAMO_ROOT_FRAME_NAME = "mixamorig:Hips";
+
+	VECTOR LerpVector(const VECTOR& aVec, const VECTOR& bVec, float term)
+	{
+		return VGet(aVec.x + (bVec.x - aVec.x) * term
+			, aVec.y + (bVec.y - aVec.y) * term
+			, aVec.z + (bVec.z - aVec.z) * term);
+	}
+}
 
 AnimationController::AnimationController(int modelId)
-	: animations_{}
-	, modelId_(modelId)
-	, preAnimationLocalPos_(UtilityMath::VECTOR_ZERO)
+	: modelId_(modelId)
 {
 	// 名前から現在のフレーム番号を検索して取得する
-	frameRootNum_ = MV1SearchFrame(modelId, "mixamorig:Hips");
+	frameRootNum_ = MV1SearchFrame(modelId, MIXAMO_ROOT_FRAME_NAME);
 }
 
 AnimationController::~AnimationController(void)
@@ -19,374 +29,264 @@ AnimationController::~AnimationController(void)
 	Release();
 }
 
-void AnimationController::AddInternal(int type, float _speed)
+AnimationController::Animation AnimationController::CreateAnimation(
+	ANIMATION_TYPE type, int modelId, int animationIndex, float speed)
 {
-	/* 内部のアニメーションの追加 */
-	Animation animation = Animation();
-
-	animation.animationIndex = type;
-
-	// アニメーション速度割り当て
-	animation.speed = _speed;
-
-	// アニメーション状態割り当て
-	animation.type = ANIMATION_TYPE::INTERNAL;
-
-	animation.step = 0.0f;
-
-	animation.isInPlace = false;
-
-	// アニメーション追加処理
-	Add(type, animation);
+	Animation animation;
+	animation.type = type;
+	animation.modelId = modelId;
+	animation.animationIndex = animationIndex;
+	animation.speed = speed;
+	return animation;
 }
-void AnimationController::AddInternal(int type, const VECTOR& _localPos, float _speed)
+
+void AnimationController::Add(int type, const Animation& animation)
 {
-	/* 内部のアニメーションの追加 */
-	Animation animation = Animation();
+	if (animations_.count(type) == 0)
+	{
+		// 動的配列に追加
+		animations_.emplace(type, animation);
+	}
+}
 
-	animation.animationIndex = type;
-
-	// アニメーション速度割り当て
-	animation.speed = _speed;
-
-	// アニメーション状態割り当て
-	animation.type = ANIMATION_TYPE::INTERNAL;
-
-	animation.step = 0.0f;
-
+void AnimationController::AddInternal(int type, float speed)
+{
+	// 内部のアニメーションの追加
+	Add(type, CreateAnimation(ANIMATION_TYPE::INTERNAL, -1, type, speed));
+}
+void AnimationController::AddInternal(int type, const VECTOR& localPos, float speed)
+{
+	// 内部のアニメーションの追加
+	auto animation = CreateAnimation(ANIMATION_TYPE::INTERNAL, -1, type, speed);
 	animation.isInPlace = true;
-
-	if (!UtilityMath::EqualsVZero(_localPos))
-	{
-		animation.inPlaceLocalPos = _localPos;
-		
-		animation.inPlaceLocalPosEnd = _localPos;
-	}
-
-	// アニメーション追加処理
+	animation.inPlaceLocalPos = localPos;
+	animation.inPlaceLocalPosEnd = localPos;
 	Add(type, animation);
 }
 
-void AnimationController::AddExternal(int type, int _handle, float _speed)
+void AnimationController::AddExternal(int type, int handle, float speed)
 {
-	/* 外部のアニメーションの追加 */
-	Animation animation = Animation();
-
-	animation.modelId = _handle;
-
-	// アニメーション速度割り当て
-	animation.speed = _speed;
-
-	// アニメーション状態割り当て
-	animation.type = ANIMATION_TYPE::EXTERNAL;
-
-	animation.step = 0.0f;
-
-	animation.isInPlace = false;
-	
-	// アニメーション追加処理
-	Add(type, animation);
+	// 外部のアニメーションの追加
+	Add(type, CreateAnimation(ANIMATION_TYPE::EXTERNAL, handle, 0, speed));
 }
-void AnimationController::AddExternal(int type, int _handle
-									  , const VECTOR& _localPos, float _speed)
+void AnimationController::AddExternal(int type, int handle
+									  , const VECTOR& localPos, float speed)
 {
-	/* 外部のアニメーションの追加 */
-	Animation animation = Animation();
-
-	animation.modelId = _handle;
-
-	// アニメーション速度割り当て
-	animation.speed = _speed;
-
-	// アニメーション状態割り当て
-	animation.type = ANIMATION_TYPE::EXTERNAL;
-
-	animation.step = 0.0f;
-
+	// 外部のアニメーションの追加
+	AddExternal(type, handle, localPos, localPos, speed);
+}
+void AnimationController::AddExternal(int type, int handle
+									  , const VECTOR& localPos, const VECTOR& localPosEnd, float speed)
+{
+	// 外部のアニメーションの追加
+	auto animation = CreateAnimation(ANIMATION_TYPE::EXTERNAL, handle, 0, speed);
 	animation.isInPlace = true;
-
-	if (!UtilityMath::EqualsVZero(_localPos))
-	{
-		animation.inPlaceLocalPos = _localPos;
-		animation.inPlaceLocalPosEnd = _localPos;
-	}
-	
-	// アニメーション追加処理
-	Add(type, animation);
-}
-void AnimationController::AddExternal(int type, int _handle
-									  , const VECTOR& _localPos, const VECTOR& _localPosEnd, float _speed)
-{
-	/* 外部のアニメーションの追加 */
-	Animation animation = Animation();
-
-	animation.modelId = _handle;
-
-	// アニメーション速度割り当て
-	animation.speed = _speed;
-
-	// アニメーション状態割り当て
-	animation.type = ANIMATION_TYPE::EXTERNAL;
-
-	animation.step = 0.0f;
-
-	animation.isInPlace = true;
-
-	if (!UtilityMath::EqualsVZero(_localPos))
-	{
-		animation.inPlaceLocalPos = _localPos;
-	}
-	if (!UtilityMath::Equals(_localPos, _localPosEnd))
-	{
-		animation.inPlaceLocalPosEnd = _localPosEnd;
-	}
-	
-	// アニメーション追加処理
+	animation.inPlaceLocalPos = localPos;
+	animation.inPlaceLocalPosEnd = localPosEnd;
 	Add(type, animation);
 }
 
-
-void AnimationController::Play(int type, bool isLoop, bool isReversePlay, float playSpeed, float _blendTime)
+bool AnimationController::IsFindAnimation(int type) const
 {
-	if(type == -1) { return; }
+	const bool IS_FOUND = animations_.contains(type);
+
+#ifdef _DEBUG
+	if (!IS_FOUND) { OutputDebugString("\nアニメーションの情報がありません。\n"); }
+#endif
+
+	return IS_FOUND;
+}
+
+void AnimationController::Play(int type, bool isLoop, float playPoint, bool isReversePlay, float playSpeed, float blendTime)
+{
+	if (type == -1) { return; }
 
 	auto it = animations_.find(type);
 	if (it == animations_.end()) { return; }
-	auto& playAnimation = it->second;
+	Animation& next = it->second;
 
-	// 同じアニメーション時、処理を終了
-	if (playType_ == type && !IsEnd() && playAnimation.isReversePlay == isReversePlay) { return; }
+	// 同じ種類・同じ方向は何もしない
+	// (非ループで終了済みの場合も、終了したまま維持する。やり直しは ReStart())
+	if (playType_ == type && next.isReversePlay == isReversePlay) { return; }
 
+	// ブレンド中だった旧アニメーションを破棄
 	if (prePlayType_ != -1)
 	{
-		// モデルからアニメーションを外す
-		auto& preAnimation = animations_[prePlayType_];
-		MV1DetachAnim(modelId_, preAnimation.attachNo);
+		DetachAnimation(animations_.at(prePlayType_));
 		prePlayType_ = -1;
 	}
 
-	// 同じ種類を再生し直す(方向切り替え含む)場合は、自身をデタッチしてブレンド無しで再アタッチ
+	// 同じ種類で方向だけ切り替える場合は、自身をデタッチしてブレンド無しで付け直す
 	if (playType_ == type)
 	{
-		if (playAnimation.attachNo != -1)
-		{
-			MV1DetachAnim(modelId_, playAnimation.attachNo);
-			playAnimation.attachNo = -1;
-		}
+		DetachAnimation(next);
 		playType_ = -1;
 	}
 
-	// 現在のアニメを前回に割り当て
-	if (playType_ != -1)
+	// ブレンド元(現在再生中)のルート位置を記録
+	const int fromType = playType_;
+	if (fromType != -1)
 	{
-		prePlayType_ = playType_;
-		
-		auto& stateFromAnimation = animations_[prePlayType_];
-		if (stateFromAnimation.isInPlace)
+		const Animation& from = animations_.at(fromType);
+		if (from.isInPlace)
 		{
-			// 遷移元が固定位置アニメの場合、固定値をそのまま使用
-			preAnimationLocalPos_ = stateFromAnimation.inPlaceLocalPos;
+			// 固定位置アニメの場合は、現在の進行位置
+			preAnimationLocalPos_ = GetInPlaceProgressPos(from);
 		}
 		else
 		{
-			// 遷移元が非固定の場合、現在のルートフレームの実際のローカル位置を取得
 			MATRIX curFrameMat = MV1GetFrameLocalMatrix(modelId_, frameRootNum_);
 			preAnimationLocalPos_ = MGetTranslateElem(curFrameMat);
 		}
 	}
 
-	// アニメーションループ
-	isLoop_ = isLoop;
+	// アタッチ(失敗時は状態を変えずに終了)
+	if (!AttachAnimation(next)) { return; }
 
-	// 停止を解除
-	isStop_ = false;
-
-	// アニメーション種別を変更
+	// ---- 以降、状態の確定 ----
+	prePlayType_ = fromType;
 	playType_ = type;
 
-	// ブレンド時間初期化
+	isLoop_ = isLoop;
+	isStop_ = false;
+
+	next.isReversePlay = isReversePlay;
+	playSpeed_ = ((playSpeed >= 0.0f) ? playSpeed : next.speed);
+
+	// ブレンド初期化
+	blendTime_ = blendTime;
 	curBlendTime_ = 0.0f;
-
-	blendTime_ = _blendTime;
-
-	// 再生方向を割り当て
-	playAnimation.isReversePlay = isReversePlay;
-
-	// 再生速度割り当て
-	playSpeed_ = ((playSpeed >= 0.0f) ? playSpeed : playAnimation.speed);
-	
-
-	// モデルにアニメーションを付ける
-	if (playAnimation.type == ANIMATION_TYPE::INTERNAL)
-	{
-		// モデルと同じファイルからアニメーションをアタッチする
-		playAnimation.attachNo = MV1AttachAnim(modelId_, playAnimation.animationIndex);
-	}
-	else
-	{
-		// 別モデルファイルからアニメをアタッチ
-		int animIdx = 0;
-		if (MV1GetAnimNum(playAnimation.modelId) > 1)
-		{
-			// 複数保存されている場合は番号1
-			animIdx = 1;
-		}
-		playAnimation.attachNo = MV1AttachAnim(modelId_, animIdx, playAnimation.modelId, true);
-
-		if (playAnimation.attachNo == -1)
-		{
-#ifdef _DEBUG
-			
-			OutputDebugString("\nアタッチ番号割り当て時に失敗しました。；；\n");
-#endif
-			return;
-		}
-	}
-
-	// アニメーション総時間の取得
-	playAnimation.totalTime = MV1GetAttachAnimTotalTime(modelId_, playAnimation.attachNo);
+	blendRate_ = ((fromType == -1) ? 1.0f : 0.0f);
+	MV1SetAttachAnimBlendRate(modelId_, next.attachNo, blendRate_);
 
 	// 開始位置(順再生:先頭 / 逆再生:末尾)。総時間の取得後に設定する
-	playAnimation.step = (isReversePlay ? playAnimation.totalTime : 0.0f);
-	MV1SetAttachAnimTime(modelId_, playAnimation.attachNo, playAnimation.step);
-
-	// 前回のアニメーションがある時、ブレンド率を1.0f(100%)にする
-	float blendRate = ((prePlayType_ == -1) ? 1.0f : 0.0f);
-
-	// ブレンドアニメーションの割合を割り当て
-	MV1SetAttachAnimBlendRate(modelId_, playAnimation.attachNo, blendRate);
+	next.step = std::clamp((isReversePlay ? (next.totalTime - playPoint) : playPoint)
+		, 0.0f, next.totalTime);
+	MV1SetAttachAnimTime(modelId_, next.attachNo, next.step);
 }
 
 void AnimationController::Update(void)
 {
 	// 経過時間の取得
-	float deltaTime = ((isSlow_) ? SceneManager::GetInstance().GetDeltaTime() / 2 : SceneManager::GetInstance().GetDeltaTime());
+	const float deltaTime = SceneManager::GetInstance().GetDeltaTime() * speedPlayBack_;
 
-	// 停止時に処理終了
+	// 一時停止中
 	if (isStop_ && timeStop_ > 0.0f)
 	{
 		timeStop_ -= deltaTime;
 		if (timeStop_ <= 0.0f) { isStop_ = false; }
-
 		return;
 	}
 
 	if (playType_ == -1) { return; }
 
-	Animation dummyAnimation = {};
-	auto& curAnimation = animations_.at(playType_);
-	auto& preAnimation = ((prePlayType_ != -1) ? animations_.at(prePlayType_) : dummyAnimation);
+	Animation& curAnimation = animations_.at(playType_);
 
-	// 再生中のアニメーション
-	if (IsReachedEnd(curAnimation) && isLoop_)
+	UpdatePlayStep(curAnimation, deltaTime);
+	UpdateBlend(curAnimation, deltaTime);
+
+	// ルートフレームの上書きをリセット
+	MV1ResetFrameUserLocalMatrix(modelId_, frameRootNum_);
+
+	// ブレンド元(ブレンド終了済みなら nullptr)
+	Animation* preAnimation = ((prePlayType_ != -1) ? &animations_.at(prePlayType_) : nullptr);
+
+	if (curAnimation.isInPlace || (preAnimation != nullptr && preAnimation->isInPlace))
 	{
-		// 再生がループ状態で終了時、初期位置に戻す
-		ReStart();
+		// 遷移前/遷移後アニメーションが固定の場合、アニメーション位置固定処理
+		AnimationInPlace(preAnimation, curAnimation, blendRate_);
+	}
+}
+
+void AnimationController::UpdatePlayStep(Animation& cur, float deltaTime)
+{
+	if (IsReachedEnd(cur))
+	{
+		// ループ:先頭に戻す / 非ループ:終了ポーズのまま止める
+		if (isLoop_) { ReStart(); }
+		return;
+	}
+
+	// 方向に応じて加算/減算し、範囲内に収める
+	const float dir = (cur.isReversePlay ? -1.0f : 1.0f);
+	cur.step = std::clamp(cur.step + deltaTime * playSpeed_ * dir, 0.0f, cur.totalTime);
+
+	MV1SetAttachAnimTime(modelId_, cur.attachNo, cur.step);
+}
+
+void AnimationController::UpdateBlend(Animation& cur, float deltaTime)
+{
+	// ブレンド元が無ければ常に100%
+	if (prePlayType_ == -1)
+	{
+		blendRate_ = 1.0f;
+		return;
+	}
+
+	curBlendTime_ += deltaTime;
+	blendRate_ = ((blendTime_ > 0.0f) ? std::clamp(curBlendTime_ / blendTime_, 0.0f, 1.0f) : 1.0f);
+
+	Animation& pre = animations_.at(prePlayType_);
+	MV1SetAttachAnimBlendRate(modelId_, pre.attachNo, (1.0f - blendRate_));
+	MV1SetAttachAnimBlendRate(modelId_, cur.attachNo, blendRate_);
+
+	// ブレンド終了時、前アニメーションを外す
+	if (blendRate_ >= 1.0f)
+	{
+		DetachAnimation(pre);
+		prePlayType_ = -1;
+		MV1SetAttachAnimBlendRate(modelId_, cur.attachNo, 1.0f);
+	}
+}
+
+void AnimationController::AnimationInPlace(Animation* preAnimation, Animation& curAnimation, float rate)
+{
+	rate = std::clamp(rate, 0.0f, 1.0f);
+
+	const VECTOR preBase = preAnimationLocalPos_;
+	VECTOR curBase = UtilityMath::VECTOR_ZERO;
+
+	if (curAnimation.isInPlace)
+	{
+		// 再生進行度に応じて 開始位置 → 終了位置 へ移動した目標位置
+		curBase = GetInPlaceProgressPos(curAnimation);
 	}
 	else
 	{
-		// 方向に応じて加算/減算し、範囲内に収める
-		const float dir = (curAnimation.isReversePlay ? -1.0f : 1.0f);
-		curAnimation.step += (deltaTime * playSpeed_ * dir);
-		curAnimation.step = std::clamp(curAnimation.step, 0.0f, curAnimation.totalTime);
+		curBase = GetRawAnimationRootPos(curAnimation, preAnimation);
 
-		// アニメーション更新
-		MV1SetAttachAnimTime(modelId_, curAnimation.attachNo, curAnimation.step);
-	}
-
-
-	// ブレンド時間が割り当てているときは、現在時間と最大時間の割合を、それ以外はタイマーを終了
-	term = ((blendTime_ > 0.0f) ? (curBlendTime_ / blendTime_) : 1.0f);
-
-	if (prePlayType_ != -1)
-	{
-		// ブレンドタイマー増加
-		curBlendTime_ += deltaTime;
-
-		// 旧・新規アニメーションのブレンド率を割り当て
-		MV1SetAttachAnimBlendRate(modelId_, preAnimation.attachNo, (1.0f - term));
-		MV1SetAttachAnimBlendRate(modelId_, curAnimation.attachNo, term);
-
-		// ブレンドアニメーション終了時
-		if (term >= 1.0f)
+		// ブレンド率を元に戻す
+		if (curAnimation.attachNo != -1)
 		{
-			// 前アニメーションをデタッチ
-			MV1DetachAnim(modelId_, preAnimation.attachNo);
-			prePlayType_ = -1;
-
-			// 新規アニメーションのブレンド率を100%にする
-			MV1SetAttachAnimBlendRate(modelId_, curAnimation.attachNo, 1.0f);
+			MV1SetAttachAnimBlendRate(modelId_, curAnimation.attachNo, rate);
+		}
+		if (preAnimation != nullptr && preAnimation->attachNo != -1)
+		{
+			MV1SetAttachAnimBlendRate(modelId_, preAnimation->attachNo, (1.0f - rate));
 		}
 	}
 
-	// 対象フレームのローカル行列を初期値にリセットする
-	MV1ResetFrameUserLocalMatrix(modelId_, frameRootNum_);
+	const VECTOR localPos = LerpVector(preBase, curBase, rate);
 
-	
-	if (preAnimation.isInPlace || curAnimation.isInPlace)
-	{
-		// 遷移前/遷移後アニメーションが固定の場合、アニメーション位置固定処理
-		AnimationInPlace(preAnimation, curAnimation, term);
-	}
-}
-void AnimationController::AnimationInPlace(Animation& prePlayAnimation, Animation& curPlayAnimation, float _rate)
-{
-	// 対象フレームのローカル行列を初期値にリセットす
-	MV1ResetFrameUserLocalMatrix(modelId_, frameRootNum_);
-	
-	// アニメーションブレンド率
-	float rate = std::clamp(_rate, 0.0f, 1.0f);
-
-	// 遷移の位置
-	VECTOR preBase = preAnimationLocalPos_;
-	VECTOR curBase = UtilityMath::VECTOR_ZERO;
-	
-	if (curPlayAnimation.isInPlace)
-	{
-		// 固定位置アニメーションの場合、自身の再生進行度(step/totalTime)に応じて
-		// inPlaceLocalPos → inPlaceLocalPosEnd へ徐々に移動した目標位置を使用
-		curBase = GetInPlaceProgressPos(curPlayAnimation);
-	}
-	else
-	{
-		curBase = GetRawAnimationRootPos(curPlayAnimation, prePlayAnimation);
-		
-		// ブレンド率に戻す
-		if (curPlayAnimation.attachNo != -1)
-			{ MV1SetAttachAnimBlendRate(modelId_, curPlayAnimation.attachNo, rate); }
-			
-		if (prePlayAnimation.attachNo != -1)
-			{ MV1SetAttachAnimBlendRate(modelId_, prePlayAnimation.attachNo, (1.0f - rate)); }
-	}
-		
-	// アニメーション位置変更の線形補間用座標
-	VECTOR localPos = UtilityMath::VECTOR_ZERO;
-	localPos.x = (preBase.x + (curBase.x - preBase.x) * rate);
-	localPos.y = (preBase.y + (curBase.y - preBase.y) * rate);
-	localPos.z = (preBase.z + (curBase.z - preBase.z) * rate);
-
-	// 対象フレームのローカル行列(大きさ、回転)はモデル本来の値を使用
-	MATRIX mat = MV1GetFrameLocalMatrix(modelId_, frameRootNum_);
-	VECTOR scl = MGetSize(mat);
-	MATRIX rot = MGetRotElem(mat);
-
+	// 大きさ・回転はモデル本来の値を使用し、移動値のみ差し替える
+	const MATRIX mat = MV1GetFrameLocalMatrix(modelId_, frameRootNum_);
 	MATRIX mix = MGetIdent();
-	mix = MMult(mix, MGetScale(scl));
-	mix = MMult(mix, rot);
+	mix = MMult(mix, MGetScale(MGetSize(mat)));
+	mix = MMult(mix, MGetRotElem(mat));
 	mix = MMult(mix, MGetTranslate(localPos));
 
-	// 対象フレームにセットし直し、アニメーションの移動値を無効化
 	MV1SetFrameUserLocalMatrix(modelId_, frameRootNum_, mix);
 }
-VECTOR AnimationController::GetRawAnimationRootPos(Animation& target, Animation& other)
+
+VECTOR AnimationController::GetRawAnimationRootPos(Animation& target, Animation* other)
 {
 	if (target.attachNo != -1)
 	{
 		MV1SetAttachAnimBlendRate(modelId_, target.attachNo, 1.0f);
 	}
-	if (other.attachNo != -1)
+	if (other->attachNo != -1)
 	{
-		MV1SetAttachAnimBlendRate(modelId_, other.attachNo, 0.0f);
+		MV1SetAttachAnimBlendRate(modelId_, other->attachNo, 0.0f);
 	}
 
 	MATRIX mat = MV1GetFrameLocalMatrix(modelId_, frameRootNum_);
@@ -395,19 +295,11 @@ VECTOR AnimationController::GetRawAnimationRootPos(Animation& target, Animation&
 
 VECTOR AnimationController::GetInPlaceProgressPos(const Animation& animation) const
 {
-	// 総再生時間が未取得(0以下)の間は開始位置をそのまま返す
+	// 総再生時間が未取得の間は開始位置をそのまま返す
 	if (animation.totalTime <= 0.0f) { return animation.inPlaceLocalPos; }
 
-	// アニメーション自身の再生進行度(0.0～1.0)
-	float animRate = std::clamp((animation.step / animation.totalTime), 0.0f, 1.0f);
-
-	// 開始位置(inPlaceLocalPos) → 終了位置(inPlaceLocalPosEnd) へ進行度で線形補間
-	VECTOR pos = UtilityMath::VECTOR_ZERO;
-	pos.x = animation.inPlaceLocalPos.x + (animation.inPlaceLocalPosEnd.x - animation.inPlaceLocalPos.x) * animRate;
-	pos.y = animation.inPlaceLocalPos.y + (animation.inPlaceLocalPosEnd.y - animation.inPlaceLocalPos.y) * animRate;
-	pos.z = animation.inPlaceLocalPos.z + (animation.inPlaceLocalPosEnd.z - animation.inPlaceLocalPos.z) * animRate;
-
-	return pos;
+	const float rate = std::clamp(animation.step / animation.totalTime, 0.0f, 1.0f);
+	return LerpVector(animation.inPlaceLocalPos, animation.inPlaceLocalPosEnd, rate);
 }
 
 
@@ -418,7 +310,7 @@ void AnimationController::DrawDebug(void)
 	auto& animation = animations_.at(playType_);
 
 	// アニメーションの描画
-	DrawFormatString(0,64,0xFF0000,"animationTime:%.2f, term : %.2f",animation.step, term);
+	DrawFormatString(0,64,0xFF0000,"animationTime:%.2f, term : %.2f",animation.step, blendRate_);
 #endif // _DEBUG
 }
 
@@ -472,23 +364,23 @@ bool AnimationController::IsEndPoint(float _pointStart, float _pointEnd)
 	if (playType_ == -1) { return false; }
 
 	// 再生位置
-	float start = std::clamp(_pointStart, 0.0f, 1.0f);
+	const float START = std::clamp(_pointStart, 0.0f, 1.0f);
 
 	// 終了位置
-	float end = std::clamp(_pointEnd, 0.0f, 1.0f);
+	const float END = std::clamp(_pointEnd, 0.0f, 1.0f);
 
 	// 再生位置の割合
-	float curRate = GetProgressRate(animations_.at(playType_));
+	const float CUR_RATE = GetProgressRate(animations_.at(playType_));
 
 	// 再生位置が指定の割合になったときtrue
-	return (curRate >= start && curRate < end);
+	return (CUR_RATE >= START && CUR_RATE < END);
 }
+
 float AnimationController::GetPlayPointRate(void)
 {
-	/* アニメーション再生割合を取得 */
-
 	if (playType_ == -1) { return 0.0f; }
 
+	// アニメーション再生割合を取得
 	return GetProgressRate(animations_.at(playType_));
 }
 
@@ -502,8 +394,8 @@ bool AnimationController::IsReachedEnd(const Animation& animation) const
 float AnimationController::GetProgressRate(const Animation & animation) const
 {
 	if (animation.totalTime <= 0.0f) { return 0.0f; }
+	
 	float rate = (animation.step / animation.totalTime);
-
 	return (animation.isReversePlay ? (1.0f - rate) : rate);
 }
 
@@ -513,33 +405,23 @@ void AnimationController::Stop(float _stopTime)
 	timeStop_ = _stopTime;
 }
 
-void AnimationController::SetAnimationStep(float _step)
-{
-	if (playType_ == -1) { return; }
-
-	auto& animation = animations_.at(playType_);
-
-	// 再生位置の制限(元コードは clamp 後の値を使っていなかった)
-	animation.step = std::clamp(_step, 0.0f, animation.totalTime);
-}
-
-void AnimationController::SetAnimationStepRate(float _rate)
+void AnimationController::SetAnimationStep(float rate)
 {
 	if (playType_ == -1) { return; }
 
 	auto& animation = animations_.at(playType_);
 
 	// 再生位置 = 総時間×割合
-	animation.step = (animation.totalTime * std::clamp(_rate, 0.0f, 1.0f));
+	animation.step = (animation.totalTime * std::clamp(rate, 0.0f, 1.0f));
 }
 
-void AnimationController::SetModelId(int modelId)
+void AnimationController::SetIsChangeReverse(void)
 {
-	modelId_ = modelId;
-	for (auto& animation : animations_)
-	{
-		animation.second.modelId = modelId;
-	}
+	if (playType_ == -1) { return; }
+
+	// 再生方向を反転させる
+	auto& animation = animations_.at(playType_);
+	animation.isReversePlay = !animation.isReversePlay;
 }
 
 float AnimationController::GetPlayTime(void)
@@ -582,30 +464,38 @@ float AnimationController::GetPlayTimeTotal(void)
 	return time;
 }
 
-
-void AnimationController::Add(int type, Animation& animation)
+bool AnimationController::AttachAnimation(Animation& animation)
 {
-	if (animations_.count(type) == 0)
+	if (animation.type == ANIMATION_TYPE::INTERNAL)
 	{
-		// 動的配列に追加
-		animations_.emplace(type, animation);
+		// モデルと同じファイルからアタッチ
+		animation.attachNo = MV1AttachAnim(modelId_, animation.animationIndex);
 	}
-}
-
-bool AnimationController::IsFindAnimation(int type)
-{
-	auto it = animations_.find(type);
-	if (it != animations_.end())
-	{
-		// 発見
-		return true;
-	}
-#ifdef _DEBUG
 	else
 	{
-		OutputDebugString("\nアニメーションの情報がありません。\n");
+		// 別モデルファイルからアタッチ(複数保存されている場合は番号1)
+		const int animationIndex = (MV1GetAnimNum(animation.modelId) > 1) ? 1 : 0;
+		animation.attachNo = MV1AttachAnim(modelId_, animationIndex, animation.modelId, true);
 	}
-#endif
 
-	return false;
+	if (animation.attachNo == -1)
+	{
+#ifdef _DEBUG
+		OutputDebugString("\nアタッチ番号割り当て時に失敗しました。\n");
+#endif
+		return false;
+	}
+
+	// 総再生時間の取得
+	animation.totalTime = MV1GetAttachAnimTotalTime(modelId_, animation.attachNo);
+	return true;
+}
+
+void AnimationController::DetachAnimation(Animation& animation)
+{
+	if (animation.attachNo == -1) { return; }
+
+	// アニメーションをデタッチ
+	MV1DetachAnim(modelId_, animation.attachNo);
+	animation.attachNo = -1;
 }

@@ -24,17 +24,19 @@
 namespace
 {
 	constexpr VECTOR LOCAL_ROT = { 0.0f, 180.0f, 0.0f };
-	constexpr VECTOR START_POS = { 0.0f, 2.5f, 0.0f };
-	const float ATTACK_RADIUS = 85.0f;
+	constexpr VECTOR START_POS = { 0.0f, 0.0f, 0.0f };
+	const float ATTACK_RADIUS = 18.5f;
 
-	static constexpr VECTOR LOCAL_POS_SWORD = { 0.0f, 0.0f, 0.0f };
-	static constexpr VECTOR LOCAL_ROT_SWORD = { -90.0f, 180.0f, 0.0f };
+	// ローカル位置
+	static constexpr VECTOR LOCAL_POS_SWORD    = { 0.0f, 0.0f, 0.0f };
+	static constexpr VECTOR LOCAL_POS_SCABBARD = { 8.0f, -5.0f, -4.0f };
+
+	// ローカル角度
+	static constexpr VECTOR LOCAL_ROT_SWORD    = { 0.0f, 0.0f, 0.0f };
+	static constexpr VECTOR LOCAL_ROT_SCABBARD = { 92.5f, 0.0f, 0.0f };
 
 	// 剣の位置のフレーム
-	constexpr int FRAME_NUM_SWORD_POINT = 52;
-
-	constexpr int FRAME_NUM_SWORD_TOP = 38;
-	constexpr int FRAME_NUM_SWORD_BOTTOM = 52;
+	constexpr int FRAME_NUM_SWORD = 20;
 
 	// 衝突判定用線分開始
 	constexpr VECTOR COL_LINE_START_LOCAL_POS = { 0.0f, 80.0f, 0.0f };
@@ -49,13 +51,13 @@ namespace
 	constexpr VECTOR COL_CAPSULE_DOWN_LOCAL_POS = { 0.0f, 50.0f, 0.0f };
 
 	// 攻撃位置ローカル座標
-	constexpr VECTOR COL_ATTACK_AREA_LOCAL_POS = { 0.0f, 50.0f, 0.0f };
+	constexpr VECTOR COL_ATTACK_AREA_LOCAL_POS = { 7.5f, 7.5f, 60.0f };
 
 
 	// 衝突判定用カプセル球体半径
 	constexpr float COL_CAPSULE_RADIUS = 20.0f;
 
-	constexpr float PARRY_TIME = 0.3f;
+	constexpr float PARRY_TIME = 0.35f;
 
 	constexpr float DRAWING_ANIMATION_POINT = 0.5f;
 
@@ -95,10 +97,17 @@ Player::Player(void)
 {
 }
 
+void Player::ActiveActionHitStop(void)
+{
+	float time = actionStatus_.at(GetActionType()).timeHitStop;
+	SceneManager::GetInstance().GetPerformance().StartHitStop(time);
+}
+
 void Player::InitLoadPost(void)
 {
 	transform_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER));
 	sword_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER_SWORD));
+	swordScabbard_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER_SCABBARD));
 }
 
 void Player::InitTransform(void)
@@ -108,15 +117,65 @@ void Player::InitTransform(void)
 		, Quaternion::Euler(UtilityMath::Deg2Rad(LOCAL_ROT))
 		, START_POS);
 
-	VECTOR posSwordTop = MV1GetFramePosition(transform_.modelId, FRAME_NUM_SWORD_TOP);
-	VECTOR posSwordBottom = MV1GetFramePosition(transform_.modelId, FRAME_NUM_SWORD_BOTTOM);
+	// 鞘
+	VECTOR posScabbard = MV1GetFramePosition(transform_.modelId, FRAME_NUM_SCABBARD);
+	swordScabbard_.InitTransform(status_.scaleScabbard, Quaternion::Identity(), Quaternion::Identity());
 
+	// 刀
+	VECTOR posSword = MV1GetFramePosition(swordScabbard_.modelId, 0);
 	sword_.InitTransform(status_.scaleSword
 		, Quaternion::Identity()
 		, Quaternion::Euler(UtilityMath::Deg2Rad(LOCAL_ROT_SWORD))
-		, posSwordBottom, LOCAL_POS_SWORD);
+		, posSword, LOCAL_POS_SWORD);
 
 	UpdateSwordParam();
+}
+
+void Player::UpdateSwordParam(void)
+{
+	VECTOR scl = {};
+
+	// 鞘を本体に追従
+	ModelFrameUtility::GetFrameWorldMatrix(transform_.modelId, FRAME_NUM_SCABBARD
+		, scl, swordScabbard_.matRot, swordScabbard_.pos);
+	ModelFrameUtility::SetFrameWorldMatrix(
+		transform_, FRAME_NUM_SCABBARD, swordScabbard_, LOCAL_POS_SCABBARD, UtilityMath::Deg2Rad(LOCAL_ROT_SCABBARD));
+	swordScabbard_.quaRot = Quaternion::GetRotation(swordScabbard_.matRot);
+
+	swordScabbard_.Update();
+	
+	
+	// 刀を本体追従
+	ModelFrameUtility::GetFrameWorldMatrix(transform_.modelId, FRAME_NUM_SWORD, scl, sword_.matRot, sword_.pos);
+	ModelFrameUtility::SetFrameWorldMatrix(
+		transform_, FRAME_NUM_SWORD, sword_, LOCAL_POS_SWORD, UtilityMath::Deg2Rad(LOCAL_ROT_SWORD));
+
+	// 本体の向き + 手の回転を変換して反映する
+	sword_.quaRot = Quaternion::GetRotation(sword_.matRot);
+	sword_.Update();
+
+	
+	if (isSwordActive_)
+	{
+		// 刀を本体追従
+		ModelFrameUtility::GetFrameWorldMatrix(transform_.modelId, FRAME_NUM_SWORD, scl, sword_.matRot, sword_.pos);
+		ModelFrameUtility::SetFrameWorldMatrix(
+			transform_, FRAME_NUM_SWORD, sword_, LOCAL_POS_SWORD, UtilityMath::Deg2Rad(LOCAL_ROT_SWORD));
+
+		// 本体の向き + 手の回転を変換して反映する
+		sword_.quaRot = Quaternion::GetRotation(sword_.matRot);
+	}
+	else
+	{
+		// 刀を本体追従
+		ModelFrameUtility::GetFrameWorldMatrix(transform_.modelId, FRAME_NUM_SWORD, scl, sword_.matRot, sword_.pos);
+		ModelFrameUtility::SetFrameWorldMatrix(
+			transform_, FRAME_NUM_SWORD, sword_, UtilityMath::VECTOR_ZERO, UtilityMath::Deg2Rad(LOCAL_ROT_SWORD));
+
+		// 本体の向き + 手の回転を変換して反映する
+		sword_.quaRot = Quaternion::GetRotation(sword_.matRot);
+	}
+	sword_.Update();
 }
 
 void Player::InitCollider(void)
@@ -133,9 +192,9 @@ void Player::InitCollider(void)
 			, status_.radius);
 
 	// 攻撃範囲コライダ
-	ColliderSphere* colArea
-		= new ColliderSphere(ColliderBase::TAG::PLAYER, &transform_
-			, COL_ATTACK_AREA_LOCAL_POS, 0.0f);
+	ColliderCapsule* colArea
+		= new ColliderCapsule(ColliderBase::TAG::PLAYER, &sword_
+			, UtilityMath::VECTOR_ZERO, COL_ATTACK_AREA_LOCAL_POS, 0.0f);
 
 	// 当たり判定リストに格納
 	ownColliders_.emplace(static_cast<int>(COLLIDER_TYPE::CAPSULE), colCapsule);
@@ -150,17 +209,17 @@ void Player::InitAnimationPost(void)
 	constexpr VECTOR ANIMATION_LOCAL_POS = { 0.0f, 50.0f, 0.0f};
 	// 待機アニメーション
 	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::IDLE)
-		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_PLAYER_IDLE)
+		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_IDLE)
 		, animationSpeed.idle);
 
 	// 歩行アニメーション
 	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::WALK)
-		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_PLAYER_WALK)
+		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_WALK)
 		, ANIMATION_LOCAL_POS, animationSpeed.walk);
 
 	// ダッシュアニメーション
 	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::RUN)
-		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_PLAYER_RUN)
+		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_RUN)
 		, ANIMATION_LOCAL_POS, animationSpeed.run);
 
 	// 抜刀アニメーション
@@ -175,17 +234,17 @@ void Player::InitAnimationPost(void)
 
 	// 弱攻撃アニメーション
 	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::ATTACK_LIGHT)
-		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_PLAYER_SLASH_LIGHT)
+		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_SLASH_LIGHT_1)
 		, actionStatus_.at(ACTION_TYPE::ATTACK_LIGHT).animationSpeed);
 
 	// 強攻撃アニメーション
 	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::ATTACK_HEAVY)
-		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_PLAYER_SLASH_HEAVY)
+		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_SLASH_HEAVY)
 		, actionStatus_.at(ACTION_TYPE::ATTACK_HEAVY).animationSpeed);
 
 	// 防御アニメーション
 	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::DEFENSE)
-		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_PLAYER_DEFENSE)
+		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_DEFENSE)
 		, actionStatus_.at(ACTION_TYPE::DEFENSE).animationSpeed);
 
 	// 被ダメージアニメーション
@@ -251,17 +310,15 @@ void Player::InitPost(void)
 	stamina_ = status_.stamina;
 	attackType_ = ATTACK_TYPE::NONE;
 	actionState_ = ACTION_STATE::IDLE;
+
+	isSwordActive_ = false;
 }
 
 void Player::UpdateProcess(void)
 {
-	if (hp_ <= 0)
-	{
-		return;
-	}
-
 	// 演出中は動作を無効化する
-	if (SceneManager::GetInstance().IsActivePerformance()) { return; }
+	if (hp_ <= 0
+		|| SceneManager::GetInstance().IsActivePerformance()) { return; }
 
 	// 移動操作
 	if (!actionController_->IsActiveAction()
@@ -294,14 +351,14 @@ void Player::UpdateProcess(void)
 	// 納刀処理
 	ProcessSheathingSword();
 
-	if (timeDrawingSward_ > 0.0f)
+	// 防御処理
+	ProcessDefense();
+
+	if (timeDrawingSword_ > 0.0f)
 	{
 		// 抜刀・納刀中は処理終了
 		if (GetActionType() == ACTION_TYPE::DRAWING_SWORD
 			|| GetActionType() == ACTION_TYPE::SHEATHING_SWORD) { return; }
-
-		// 防御処理
-		ProcessDefense();
 
 		if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PLAYER_ATTACK_LIGHT))
 		{
@@ -313,16 +370,6 @@ void Player::UpdateProcess(void)
 			ActiveAttackHeavy();
 		}
 	}
-}
-
-void Player::UpdateSwordParam(void)
-{
-	ModelFrameUtility::SetFrameWorldMatrix(
-		transform_, FRAME_NUM_SWORD_TOP, sword_, LOCAL_POS_SWORD, VGet(0.0f, 0.0f, 0.0f));
-
-	// matRot(プレイヤーの向き+手の回転)を quaRot に変換して反映する
-	sword_.quaRot = Quaternion::GetRotation(sword_.matRot);
-	sword_.Update();
 }
 
 void Player::Draw(void)
@@ -350,14 +397,18 @@ void Player::DrawDebug(void)
 
 	actionController_->DrawDebug();
 #endif
-
-	DrawFormatString(0, Application::SCREEN_HALF_Y + (8 * 3), 0xffffff, "プレイヤーHP:%d", hp_, actionController_->GetCurActionNum());
+	DrawFormatString(0, Application::SCREEN_HALF_Y + (8 * 3), 0xffffff, "プレイヤーHP:%d, 体幹:%d"
+		, hp_, stamina_);
 }
 void Player::DrawPre(void)
 {
-	if (isSwordActive_)
+	if (sword_.modelId != -1 && isSwordActive_)
 	{
 		MV1DrawModel(sword_.modelId);
+	}
+	if (swordScabbard_.modelId != -1)
+	{
+		MV1DrawModel(swordScabbard_.modelId);
 	}
 }
 
@@ -410,7 +461,6 @@ void Player::SetDamage(int damageHp, int damageStamina)
 #endif
 			// パリィ成功時、ダメージを無効化
 			SoundManager::GetInstance().Play(SoundManager::SRC::SE_PARRY, false);
-			SceneManager::GetInstance().GetPerformance().StartHitSlow(0.5f, 2);
 			return;
 		}
 		else
@@ -430,16 +480,18 @@ void Player::SetDamage(int damageHp, int damageStamina)
 	hp_ -= static_cast<int>(damagePowerHp);
 	stamina_ -= static_cast<int>(damagePowerStamina);
 
+	ResetMove();
+
 	// 行動終了時、ダメージ演出
 	if (hp_ <= 0)
 	{
 		// 撃破処理
 		ActiveAction(ACTION_TYPE::DEFEAT);
-		PlayAnimation(ANIMATION_TYPE::DEFEAT, false);
+		PlayAnimation(ANIMATION_TYPE::DEFEAT, 0.0f, false);
 	}
 	else if (GetActionType() == ACTION_TYPE::ATTACK_HEAVY && GetActionType() == ACTION_TYPE::ATTACK_LIGHT)
 	{
-		PlayAnimation(ANIMATION_TYPE::DAMAGE, false, false, true);
+		PlayAnimation(ANIMATION_TYPE::DAMAGE, false, 0.0f, false, true);
 		ActiveAction(ACTION_TYPE::DAMAGE);
 		ResetMove();
 		actionState_ = ACTION_STATE::IDLE;
@@ -542,7 +594,12 @@ void Player::ProcessDefense(void)
 		if (!InputManager::GetInstance().IsNew(InputManager::TYPE::PLAYER_DEFENSE)
 			|| GetActionType() != ACTION_TYPE::DEFENSE && GetAnimationType() == ANIMATION_TYPE::DEFENSE)
 		{
+			// 防御状態解除
 			actionState_ = ACTION_STATE::IDLE;
+		}
+		else
+		{
+			timeDrawingSword_ = TIME_DRAWING_SWORD;
 		}
 	}
 
@@ -554,7 +611,6 @@ void Player::ProcessDefense(void)
 void Player::ActionDefense(void)
 {
 	parryTime_ = PARRY_TIME;
-	timeDrawingSward_ = TIME_DRAWING_SWORD;
 
 	// 剣の表示
 	isSwordActive_ = true;
@@ -562,9 +618,12 @@ void Player::ActionDefense(void)
 
 void Player::ActiveAttackLight(void)
 {
-	timeDrawingSward_ = TIME_DRAWING_SWORD;
 	ActiveAction(ACTION_TYPE::ATTACK_LIGHT);
-	PlayAnimation(ANIMATION_TYPE::ATTACK_LIGHT, false, false, true);
+
+	const float ANIMATION_PLAY_POINT = ((timeDrawingSword_ > 0.0f) ? 0.25f : 0.0f);
+	PlayAnimation(ANIMATION_TYPE::ATTACK_LIGHT, false, ANIMATION_PLAY_POINT, false, true);
+
+	timeDrawingSword_ = TIME_DRAWING_SWORD;
 }
 
 void Player::ActionAttackLight(void)
@@ -575,10 +634,12 @@ void Player::ActionAttackLight(void)
 
 void Player::ActiveAttackHeavy(void)
 {
-	timeDrawingSward_ = TIME_DRAWING_SWORD;
-
 	ActiveAction(ACTION_TYPE::ATTACK_HEAVY);
-	PlayAnimation(ANIMATION_TYPE::ATTACK_HEAVY, false, false, true);
+
+	const float ANIMATION_PLAY_POINT = ((timeDrawingSword_ > 0.0f) ? 0.25f : 0.0f);
+	PlayAnimation(ANIMATION_TYPE::ATTACK_HEAVY, false, ANIMATION_PLAY_POINT, false, true);
+
+	timeDrawingSword_ = TIME_DRAWING_SWORD;
 }
 
 void Player::ActionAttackHeavy(void)
@@ -586,102 +647,72 @@ void Player::ActionAttackHeavy(void)
 	curAttackPower_ = status_.powerHeavy;
 	SetColliderAttackArea(ATTACK_RADIUS);
 
-	timeDrawingSward_ = TIME_DRAWING_SWORD;
+	timeDrawingSword_ = TIME_DRAWING_SWORD;
 }
 
 void Player::ProcessDrawingSword(void)
 {
 	bool isInputHeavy = InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PLAYER_ATTACK_HEAVY);
 	bool isInputLight = InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PLAYER_ATTACK_LIGHT);
-	bool isInputDefense = InputManager::GetInstance().IsNew(InputManager::TYPE::PLAYER_DEFENSE);
 
 	if (!isSwordActive_)
 	{
-		if ((isInputHeavy || isInputLight || isInputDefense)
-			&& !isSwordActive_ && timeDrawingSward_ <= 0.0f)
+		if ((isInputHeavy || isInputLight)
+			&& !isSwordActive_ && timeDrawingSword_ <= 0.0f)
 		{
 			// 抜刀
-			timeDrawingSward_ = TIME_DRAWING_SWORD;
+			timeDrawingSword_ = TIME_DRAWING_SWORD;
 			PlayAnimation(ANIMATION_TYPE::DRAWING_SWORD, false);
 			ActiveAction(ACTION_TYPE::DRAWING_SWORD);
 			isSwordActive_ = true;
 
-			isReservedDefense_ = isInputDefense;
-
-			if (!isInputDefense)
-			{
-				// 攻撃種類を決定
-				attackType_ = ((isInputHeavy) ? ATTACK_TYPE::HEAVY : ATTACK_TYPE::LIGHT1);
-			}
+			// 攻撃種類を決定
+			attackType_ = ((isInputHeavy) ? ATTACK_TYPE::HEAVY : ATTACK_TYPE::LIGHT1);
 		}
 	}
-	else if (attackType_ != ATTACK_TYPE::NONE && !isReservedDefense_)
+	else if (attackType_ != ATTACK_TYPE::NONE)
 	{
-		if (isInputDefense)
-		{
-			isReservedDefense_ = isInputDefense;
-		}
-		else
-		{
-			if (isInputLight)
-			{
-				attackType_ = ATTACK_TYPE::LIGHT1;
-			}
-			else if (isInputHeavy)
-			{
-				attackType_ = ATTACK_TYPE::HEAVY;
-			}
-		}
+		// 攻撃種類を決定
+		attackType_ = ((isInputHeavy) ? ATTACK_TYPE::HEAVY : ATTACK_TYPE::LIGHT1);
 	}
 
-	if (timeDrawingSward_ > 0.0f)
+	if (timeDrawingSword_ > 0.0f)
 	{
-		timeDrawingSward_ -= SceneManager::GetInstance().GetDeltaTime();
+		timeDrawingSword_ -= SceneManager::GetInstance().GetDeltaTime();
 
-		const bool isReserved = (attackType_ != ATTACK_TYPE::NONE || isReservedDefense_);
 		const bool isDrawing = (animation_->GetPlayType() == static_cast<int>(ANIMATION_TYPE::DRAWING_SWORD));
 
-		if (isReserved && isDrawing
+		if (isDrawing
 			&& animation_->GetPlayPointRate() >= DRAWING_ANIMATION_POINT)
 		{
-			if (attackType_ != ATTACK_TYPE::NONE)
-			{
-				if (attackType_ == ATTACK_TYPE::HEAVY)
-				{
-					ActiveAttackHeavy();
-				}
-				else if (attackType_ == ATTACK_TYPE::LIGHT1)
-				{
-					ActiveAttackLight();
-				}
-			}
-			else
-			{
-				ActiveAction(ACTION_TYPE::DEFENSE);
-				PlayAnimation(ANIMATION_TYPE::DEFENSE, false, false, true);
-				actionState_ = ACTION_STATE::DEFENSE;
-			}
+			if (attackType_ == ATTACK_TYPE::NONE) { return; }
 
-			isReservedDefense_ = false;
+
+			if (attackType_ == ATTACK_TYPE::HEAVY)
+			{
+				ActiveAttackHeavy();
+			}
+			else if (attackType_ == ATTACK_TYPE::LIGHT1)
+			{
+				ActiveAttackLight();
+			}
 		}
 	}
 }
 
 void Player::ActionDrawingSword(void)
 {
-	timeDrawingSward_ = TIME_DRAWING_SWORD;
+	timeDrawingSword_ = TIME_DRAWING_SWORD;
 	ResetMove();
 }
 
 void Player::ProcessSheathingSword(void)
 {
-	if (isSwordActive_
-		&& timeDrawingSward_ <= 0.0f
-		&& GetActionType() != ACTION_TYPE::SHEATHING_SWORD)
+	if (IsActiveSheathingSword())
 	{
 		// 納刀処理
 		ActiveAction(ACTION_TYPE::SHEATHING_SWORD);
-		PlayAnimation(ANIMATION_TYPE::SHEATHING_SWORD, false, true);
+		PlayAnimation(ANIMATION_TYPE::SHEATHING_SWORD, false, 0.0f, true);
 		ResetMove();
 		attackType_ = ATTACK_TYPE::NONE;
 	}
@@ -693,7 +724,13 @@ void Player::ActionSheathingSword(void)
 	ResetMove();
 }
 
-void Player::PlayAnimation(Player::ANIMATION_TYPE _type, bool isLoop, bool isReversePlay, bool isReStart, bool isBlendAnimation)
+bool Player::IsActiveSheathingSword(void)
+{
+	return (isSwordActive_ && timeDrawingSword_ <= 0.0f
+		&& GetActionType() != ACTION_TYPE::SHEATHING_SWORD);
+}
+
+void Player::PlayAnimation(Player::ANIMATION_TYPE _type, bool isLoop, float playPoint, bool isReversePlay, bool isReStart, bool isBlendAnimation)
 {
 	int type = static_cast<int>(_type);
 
@@ -705,11 +742,11 @@ void Player::PlayAnimation(Player::ANIMATION_TYPE _type, bool isLoop, bool isRev
 	// 指定したアニメーションが割り当てられているとき、処理終了
 	if (type == animation_->GetPlayType() && !animation_->IsEnd()) { return; }
 
-	constexpr float BLEND_TIME_DEFENSE = 0.1f;
+	constexpr float BLEND_TIME_DEFENSE = 0.05f;
 	float blendTime = (isBlendAnimation ? AnimationController::BLEND_TIME_DEFAULT : 0.0f);
 	blendTime = ((_type == ANIMATION_TYPE::DEFENSE && isBlendAnimation) ? BLEND_TIME_DEFENSE : blendTime);
 
-	animation_->Play(type, isLoop, isReversePlay, -1, blendTime);
+	animation_->Play(type, isLoop, playPoint, isReversePlay, -1, blendTime);
 }
 
 Player::ANIMATION_TYPE Player::GetAnimationType(void)
@@ -719,7 +756,7 @@ Player::ANIMATION_TYPE Player::GetAnimationType(void)
 	{
 #ifdef _DEBUG
 		std::string text = "\nプレイヤーのアニメーションの種類が取得できませんでした。アニメーション番号：";
-		std::to_string(actionNum);
+		text = std::to_string(actionNum);
 		OutputDebugString(text.c_str());
 #endif
 		return ANIMATION_TYPE::NONE;

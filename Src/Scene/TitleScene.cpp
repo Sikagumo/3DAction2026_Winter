@@ -6,6 +6,7 @@
 #include "../Manager/InputManager.h"
 #include "../Manager/SoundManager.h"
 #include "../Camera/Camera.h"
+#include "../UI/UIController.h"
 #include <DxLib.h>
 #include "TitleScene.h"
 
@@ -28,12 +29,17 @@ TitleScene::~TitleScene(void)
 
 void TitleScene::Initialize(void)
 {
-	// âÊëúì«Ç›çûÇ›
-	imageTitle_ = ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::IMAGE_TITLE);
-	imagePush_ = ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::IMAGE_UI_PUSH_SPACE);
-
 	// ÉJÉÅÉâìoò^
 	SceneManager::GetInstance().GetCamera().SetCameraMode(Camera::MODE::FIXED_POINT);
+
+	// UIìoò^
+	auto& ui = SceneManager::GetInstance().GetUIController();
+	auto& res = ResourceManager::GetInstance();
+	ui.AddImage(res.LoadHandleId(ResourceManager::SRC::IMAGE_TITLE)
+		, { Application::SCREEN_HALF_X, UI_POS_TITLE }, TITLE_SCALE);
+
+	ui.AddImage(res.LoadHandleId(ResourceManager::SRC::IMAGE_UI_PUSH_SPACE)
+		, { Application::SCREEN_HALF_X, UI_POS_PUSH }, PUSH_SCALE);
 
 	// BGMçƒê∂
 	SoundManager::GetInstance().Play(SoundManager::SRC::BGM_TITLE, true);
@@ -51,9 +57,4 @@ void TitleScene::Update(void)
 
 void TitleScene::Draw(void)
 {
-	DrawRotaGraph(Application::SCREEN_SIZE_X / 2, UI_POS_TITLE
-		, TITLE_SCALE, 0.0, imageTitle_, true);
-
-	DrawRotaGraph(Application::SCREEN_SIZE_X / 2, UI_POS_PUSH
-		, PUSH_SCALE, 0.0, imagePush_, true);
 }

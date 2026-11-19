@@ -3,6 +3,7 @@
 #include "../../../Manager/StatusManager.h"
 #include "../../Status/StatusEnemy.h"
 #include "../../Common/ActionController.h"
+#include "../../../Common/Performance.h"
 #include "Player.h"
 #include <memory>
 #include "EnemyBase.h"
@@ -18,9 +19,14 @@ void EnemyBase::UpdateProcess(void)
 {
 	SearchField();
 
-	stanTime_ = ((stanTime_ > 0.0f) ? (stanTime_ - SceneManager::GetInstance().GetDeltaTime()) : stanTime_);
+	// スタン中に有効
+	isStan_ = (stanTime_ > 0.0f);
 
-	actionController_->SetIsSlow((stanTime_ > 0.0f));
+	stanTime_ = ((!SceneManager::GetInstance().GetPerformance().IsSlow() && isStan_)
+					? (stanTime_ - SceneManager::GetInstance().GetDeltaTime()) : stanTime_);
+
+	// スタン中は行動速度を低下
+	actionController_->SetSpeedPlayBack((IsStanActive()) ? STAN_MULT : 1.0f);
 
 	UpdateProcessPost();
 }

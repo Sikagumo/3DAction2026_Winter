@@ -34,43 +34,9 @@ VECTOR ColliderCapsule::GetCenter(void) const
 void ColliderCapsule::DrawDebug(int color)
 {
 #ifdef _DEBUG
-	// 上の球体
-	VECTOR pos1 = GetPosTop();
-	DrawSphere3D(pos1, radius_, 5, color, color, false);
-
-	// 下の球体
-	VECTOR pos2 = GetPosDown();
-	DrawSphere3D(pos2, radius_, 5, color, color, false);
-	
-	VECTOR dir;
-	VECTOR s, e;
-
-	// 球体を繋ぐ線(X+)
-	dir = follow_->GetRight();
-	s = VAdd(pos1, VScale(dir, radius_));
-	e = VAdd(pos2, VScale(dir, radius_));
-	DrawLine3D(s, e, color);
-
-	// 球体を繋ぐ線(X-)
-	dir = follow_->GetLeft();
-	s = VAdd(pos1, VScale(dir, radius_));
-	e = VAdd(pos2, VScale(dir, radius_));
-	DrawLine3D(s, e, color);
-
-	// 球体を繋ぐ線(Z+)
-	dir = follow_->GetForward();
-	s = VAdd(pos1, VScale(dir, radius_));
-	e = VAdd(pos2, VScale(dir, radius_));
-	DrawLine3D(s, e, color);
-
-	// 球体を繋ぐ線(Z-)
-	dir = follow_->GetBack();
-	s = VAdd(pos1, VScale(dir, radius_));
-	e = VAdd(pos2, VScale(dir, radius_));
-	DrawLine3D(s, e, color);
-
-	// カプセルの中心
-	//DrawSphere3D(GetCenter(), radius_, 10, color, color, true);
+	// カプセル描画
+	constexpr unsigned int DRAW_COLOR_DIF = 0xffaa00;
+	DrawCapsule3D(GetPosTop(), GetPosDown(), radius_, DRAW_SPHERE_DIV, DRAW_COLOR_DIF, DRAW_COLOR_SPEC, false);
 #endif
 }
 

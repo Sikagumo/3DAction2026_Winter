@@ -8,7 +8,7 @@
 #include "Manager/SceneManager.h"
 #include "Manager/SoundManager.h"
 #include "Common/FrameRate.h"
-#include "Common/ImGuiWrapper.h"
+#include "UI/ImGuiWrapper.h"
 #include "resource.h"
 
 namespace
@@ -130,6 +130,15 @@ void Application::Run(void)
 
 		ScreenFlip();
 	}
+}
+
+void Application::LoadStatus(void)
+{
+#ifdef _DEBUG
+	// データ再ロード
+	StatusManager::GetInstance().Load();
+	OutputDebugString("\nリソースデータを再ロードしました。(・ω・)b ｸﾞｯ!\n");
+#endif
 }
 
 void Application::DestroyInstance(void)

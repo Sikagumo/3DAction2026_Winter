@@ -2,9 +2,11 @@
 #include <memory>
 #include <chrono>
 #include <list>
+#include "../UI/UIController.h"
 
 class SceneBase;
 class Fader;
+class UIController;
 class Camera;
 class Performance;
 
@@ -36,22 +38,26 @@ public:
 	void ChangeScene(SCENE_ID nextId);
 
 	/// @brief 現在シーンID取得
-	SCENE_ID GetSceneID(void)const { return sceneId_; };
+	SCENE_ID GetSceneID(void)const { return sceneId_; }
 
 	/// @brief デルタタイムの取得
 	float GetDeltaTime(void) const;
 
-	/// @brief カメラの取得
-	Camera& GetCamera(void) { return *camera_; };
+	/// @brief UI管理クラス取得
+	UIController& GetUIController(void) const { return *ui_; }
 
-	Performance& GetPerformance(void) { return *performance_; };
+	/// @brief カメラ取得
+	Camera& GetCamera(void) { return *camera_; }
 
-	int GetMainScreen(void) const { return mainScreen_; };
+	/// @brief 演出取得
+	Performance& GetPerformance(void) { return *performance_; }
 
-	float GetTotalTime(void) const { return totalTime_; };
+	int GetMainScreen(void) const { return mainScreen_; }
 
-	bool GetIsDebugMode(void)const { return isDebugMode_; };
-	void ChangeIsDebugMode(void) { isDebugMode_ = !isDebugMode_; };
+	float GetTotalTime(void) const { return totalTime_; }
+
+	bool GetIsDebugMode(void)const { return isDebugMode_; }
+	void ChangeIsDebugMode(void) { isDebugMode_ = !isDebugMode_; }
 
 	/// @brief 末尾にシーンを格納
 	/// @param scene 実行するシーン
@@ -81,6 +87,8 @@ private:
 	bool isDebugMode_ = false;
 
 	std::list<std::unique_ptr<SceneBase>> scenes_;
+
+	std::unique_ptr<UIController> ui_ = nullptr;
 
 	// フェード
 	std::unique_ptr<Fader> fader_ = nullptr;

@@ -3,6 +3,7 @@
 #include "../../Status/StatusBoss.h"
 #include <unordered_map>
 #include <memory>
+#include <vector>
 class EnemyBase;
 class StatusBoss;
 class Player;
@@ -36,6 +37,8 @@ public:
 	/// @brief 被ダメージ処理
 	void SetDamage(int damageHp, int damageStamina)override;
 
+	void SetActionState(int actionNum) { actionStateNum_ = actionNum; };
+
 
 protected:
 
@@ -56,6 +59,9 @@ protected:
 
 	void UpdateSwordParam(void)override;
 
+	/// @brief スタンが有効か否か
+	bool IsStanActive(void)override;
+
 
 private:
 
@@ -66,9 +72,12 @@ private:
 
 	const std::unordered_map<StatusBoss::ACTION_TYPE, StatusBoss::ActionParam>& actionStatus_;
 
-	ACTION_TYPE nextActionType_;
+	//ACTION_TYPE nextActionType_;
 
 	static constexpr int PATTERN_MAX = 3;
+
+	// 更新状態
+	int actionStateNum_ = 0;
 
 	// 操作
 	void ProcessMove(void);
@@ -79,13 +88,21 @@ private:
 	/// @brief アニメーション再生
 	/// @param type アニメーションの種類
 	/// @param isLoop ループ再生するか否か
+	/// @param playPoint 再生位置(
 	/// @param isReStart 再スタートするか否か
 	/// @param isReversePlay 逆再生するか否か
-	void PlayAnimation(ANIMATION_TYPE type, bool isLoop = true, bool isReStart = false, bool isReversePlay = false);
+	void PlayAnimation(ANIMATION_TYPE type, bool isLoop = true, float playPoint = 0.0f, bool isReStart = false, bool isReversePlay = false);
 
 	ANIMATION_TYPE GetAnimationType(void)const;
 
 	void ActiveAction(ACTION_TYPE type);
 
 	ACTION_TYPE GetActionType(void)const;
+
+	/// @brief スタン時の処理
+	/// @return スタン中か否か
+	bool ProcessStan(void);
+
+	void UpdateProcessPerformance(void);
+	void UpdateProcessGameActive(void);
 };

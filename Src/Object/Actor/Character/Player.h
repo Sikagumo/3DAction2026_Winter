@@ -49,6 +49,8 @@ public:
 
 	bool IsActiveParry(void)const { return (parryTime_ > 0.0f); }
 
+	void ActiveActionHitStop(void);
+
 
 protected:
 
@@ -77,7 +79,7 @@ private:
 
 	const StatusPlayer::PlayerParam& status_;
 	const std::unordered_map<StatusPlayer::ACTION_TYPE, StatusPlayer::ActionParam>& actionStatus_;
-	static constexpr float TIME_DRAWING_SWORD = 5.0f;
+	static constexpr float TIME_DRAWING_SWORD = 12.5f;
 
 	// 行動状態
 	ACTION_STATE actionState_ = ACTION_STATE::NONE;
@@ -85,14 +87,8 @@ private:
 	// 攻撃の種類
 	ATTACK_TYPE attackType_ = ATTACK_TYPE::NONE;
 
-	// 抜刀中か否か
-	bool isDrawingSward_ = false;
-
-	// 防御するか否か
-	bool isReservedDefense_ = false;
-
 	// 抜刀中の現在時間
-	float timeDrawingSward_ = 0.0f;
+	float timeDrawingSword_ = 0.0f;
 
 	bool isControl_ = false;
 
@@ -126,13 +122,17 @@ private:
 	void ProcessSheathingSword(void);
 	void ActionSheathingSword(void);
 
+	/// @brief 納刀を行う条件
+	bool IsActiveSheathingSword(void);
+
 	/// @brief アニメーション再生
 	/// @param type アニメーションの種類
 	/// @param isLoop ループ再生するか否か
+	/// @param playPoint 再生位置(0.0～1.0)
 	/// @param isReStart 再スタートするか否か
 	/// @param isReversePlay 逆再生するか否か
 	/// @param isBlendAnimation ブレンドアニメーションをするか否か
-	void PlayAnimation(ANIMATION_TYPE type, bool isLoop = true, bool isReversePlay = false, bool isReStart = false, bool isBlendAnimation = true);
+	void PlayAnimation(ANIMATION_TYPE type, bool isLoop = true, float playPoint = 0.0f, bool isReversePlay = false, bool isReStart = false, bool isBlendAnimation = true);
 
 	ANIMATION_TYPE GetAnimationType(void);
 

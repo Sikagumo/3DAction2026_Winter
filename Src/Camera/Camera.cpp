@@ -484,10 +484,16 @@ void Camera::RotationMouse(bool _isLimit)
 
 void Camera::RotationGamePad(bool _isLimit)
 {
-	VECTOR rightStick = InputManager::GetInstance().GetDirXZ_RStick();
+	VECTOR rightStick = InputManager::GetInstance().GetDirXZ_LStick();
 
 	// Žæ“¾‚µ‚½X, Y‚Ì’l‚ðVECTORŒ^‚ÌX, Z‚ÉŠ„‚è“–‚Ä‚é
-	VECTOR dir = VGet(rightStick.x, 0.0f, rightStick.y);
+	VECTOR dir = UtilityMath::VECTOR_ZERO;
+
+	InputManager& input = InputManager::GetInstance();
+	if (input.IsNew(InputManager::TYPE::CAMERA_TILT_UP)) { dir.z += 1.0f; }
+	if (input.IsNew(InputManager::TYPE::CAMERA_TILT_DOWN)) { dir.z += -1.0f; }
+	if (input.IsNew(InputManager::TYPE::CAMERA_PAN_LEFT)) { dir.x += -1.0f; }
+	if (input.IsNew(InputManager::TYPE::CAMERA_PAN_RIGHT)) { dir.x += 1.0f; }
 
 	if (!UtilityMath::EqualsVZero(dir))
 	{

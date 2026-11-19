@@ -7,6 +7,7 @@
 #include "SoundManager.h"
 #include "../Utility/UtilityMath.h"
 #include "InputManager.h"
+#include "../UI/UIController.h"
 #include "../Object/Actor/ActorBase.h"
 #include "../Camera/Camera.h"
 #include "../Common/Performance.h"
@@ -18,7 +19,7 @@
 
 namespace
 {
-	constexpr SceneManager::SCENE_ID START_SCENE = SceneManager::SCENE_ID::TITLE;
+	constexpr SceneManager::SCENE_ID START_SCENE = SceneManager::SCENE_ID::GAME;
 
 	constexpr COLOR_U8 COLOR_BACK = { 0, 0, 0 };
 
@@ -68,6 +69,9 @@ void SceneManager::Initialize(void)
 	// カメラ
 	camera_ = std::make_unique<Camera>();
 	camera_->Initialize();
+
+	// UI
+	ui_ = std::make_unique<UIController>();
 
 	isSceneChanging_ = false;
 
@@ -157,6 +161,8 @@ void SceneManager::Update(void)
 		// デバッグモード切替
 		isDebugMode_ = !isDebugMode_;
 	}
+
+	ui_->Update();
 }
 
 void SceneManager::Draw(void)
@@ -179,6 +185,9 @@ void SceneManager::Draw(void)
 	{
 		scene->Draw();
 	}
+
+	// UI描画
+	ui_->Draw();
 
 	// 主にポストエフェクト用
 	camera_->Draw();
@@ -266,6 +275,13 @@ void SceneManager::DoChangeScene(SCENE_ID sceneId)
 
 		case SCENE_ID::GAME:
 		{
+#ifdef _DEBUG
+			// パラメータ再読み込み
+			if (isDebugMode_)
+			{
+				Application::GetInstance().LoadStatus();
+			}
+#endif
 			ChangeScene(std::make_unique<GameScene>());
 			InputManager::GetInstance().SetCursorMode(Input::CURSOR_MODE::CONFINED_SIDE);
 		}
@@ -279,6 +295,13 @@ void SceneManager::DoChangeScene(SCENE_ID sceneId)
 
 void SceneManager::ChangeScene(std::unique_ptr<SceneBase> scene)
 {
+	if (!scenes_.empty())
+	{
+		// UI削除
+		SceneManager::GetInstance().GetUIController().ClearAll();
+	}
+
+	// 各シーン初期化
 	scene->Initialize();
 	
 	if (scenes_.empty())
@@ -333,5 +356,3 @@ void SceneManager::UpdateDeltaTime(void)
 		std::chrono::duration_cast<std::chrono::nanoseconds>(nowTime - preTime_).count() / 1000000000.0);
 	preTime_ = nowTime;
 }
-
-

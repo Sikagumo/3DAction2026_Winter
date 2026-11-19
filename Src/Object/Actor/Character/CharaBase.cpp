@@ -38,6 +38,7 @@ CharaBase::CharaBase(void)
 	, movePow_(UtilityMath::VECTOR_ZERO)
 	, jumpPow_(UtilityMath::VECTOR_ZERO)
 	, sword_(Transform())
+	, swordScabbard_(Transform())
 {
 }
 
@@ -69,6 +70,7 @@ void CharaBase::InitAnimation(void)
 
 	// 行動
 	actionController_ = std::make_unique<ActionController>(animation_);
+
 	InitActionPost();
 }
 
@@ -102,9 +104,6 @@ void CharaBase::Update(void)
 	// 移動方向に応じた遅延回転
 	DelayRotate();
 
-	// 重力による移動量
-	//CalcGravityPow();
-
 	// 衝突判定前準備
 	CollisionReserve();
 
@@ -119,10 +118,6 @@ void CharaBase::Update(void)
 
 	// 剣更新処理
 	UpdateSwordParam();
-}
-
-void CharaBase::Release(void)
-{
 }
 
 void CharaBase::CalcGravityPow(void)
@@ -153,7 +148,6 @@ void CharaBase::Collision(void)
 
 	// 衝突(重力)
 	CollisionGravity();
-
 }
 
 void CharaBase::CollisionGravity(void)
@@ -411,15 +405,10 @@ void CharaBase::SetColliderAttackArea(float radius)
 	}
 
 	// 攻撃位置調整
-	ColliderSphere& sphere = dynamic_cast<ColliderSphere&>(*ownColliders_.at(TYPE_ATTACK_AREA));
+	ColliderCapsule& capsule = dynamic_cast<ColliderCapsule&>(*ownColliders_.at(TYPE_ATTACK_AREA));
 
 	// 半径割り当て
-	sphere.SetRadius(radius);
-
-	// ローカル座標調整
-	VECTOR localPos = sphere.GetLocalPos();
-	localPos.z = (sphere.LOCAL_POS_INIT.z + (radius / 2));
-	sphere.SetLocalPos(localPos);
+	capsule.SetRadius(radius);
 }
 
 void CharaBase::ResetColliderAttackArea(void)
@@ -435,14 +424,13 @@ void CharaBase::ResetColliderAttackArea(void)
 	}
 
 	// 攻撃位置調整
-	ColliderSphere& sphere = dynamic_cast<ColliderSphere&>(*ownColliders_.at(TYPE_ATTACK_AREA));
+	ColliderCapsule& capsule = dynamic_cast<ColliderCapsule&> (*ownColliders_.at(TYPE_ATTACK_AREA));
 
-	if (sphere.GetRadius() <= 0.0f) { return; }
+	if (capsule.GetRadius() <= 0.0f) { return; }
 
 	curAttackPower_ = 0;
 
-	sphere.SetRadius(0.0f);
-	sphere.SetLocalPos(sphere.LOCAL_POS_INIT);
+	capsule.SetRadius(0.0f);
 }
 
 void CharaBase::ChangeUpdateAction(int actionType)

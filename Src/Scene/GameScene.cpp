@@ -1,5 +1,11 @@
 #include "SceneBase.h"
 #include "../Application.h"
+#include "../UI/UILayoutController.h"
+#include "../UI/UIController.h"
+#include "../UI/UIImage.h"
+#include "../UI/ImGuiWrapper.h"
+#include "../../Lib/ImGui/backends/imgui_impl_dx11.h"
+#include "../../Lib/ImGui/backends/imgui_impl_win32.h"
 #include "../Utility/UtilityMath.h"
 #include "../Utility/UtilityCollision.h"
 #include "../Manager/SceneManager.h"
@@ -36,6 +42,12 @@ GameScene::GameScene(void)
 
 GameScene::~GameScene(void)
 {
+	ImGuiWrapper::GetInstance().GetLayout().Unbind("hp");
+
+	// ÉJÉÅÉâÇÃìñÇΩÇËîªíËÅEí«è]ëŒè€ñ≥å¯âª
+	SceneManager::GetInstance().GetCamera().SetFollow(nullptr);
+	SceneManager::GetInstance().GetCamera().ClearHitCollider();
+
 	//DeleteGraph(postEffectScreen_);
 }
 
@@ -79,6 +91,16 @@ void GameScene::Initialize(void)
 	camera.SetFollow(&player_->GetTransform());
 	camera.SetCameraMode(Camera::MODE::FOLLOW);
 	camera.AddHitCollider(stage_->GetOwnCollider(0));
+
+	ImGuiWrapper::GetInstance().GetLayout().Add({
+		.id = "hp", .title = "HP", .anchor = UILayoutController::ANCHOR::BOTTOM_LEFT,
+		.offset = { 16.0f, -16.0f }, .size = { 260.0f, 80.0f }, .noTitleBar = true,
+		.draw = [this]() { ImGui::Text("HP: %d", 0); } });
+
+	// UIìoò^
+	auto& ui = SceneManager::GetInstance().GetUIController();
+	ui.AddImage(ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::IMAGE_INFO)
+		, { Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y }, 1.0f);
 
 	// ââèoéûä‘äÑÇËìñÇƒ
 	camera.Update();
@@ -160,6 +182,7 @@ void GameScene::Update(void)
 	player_->Update();
 
 	boss_->Update();
+	boss_->SetActionState(static_cast<int>(gameState_));
 
 	Camera& camera = SceneManager::GetInstance().GetCamera();
 	camera.SetLockOnTarget(boss_->GetTransform().pos, boss_->GetHp());
@@ -177,7 +200,6 @@ void GameScene::Update(void)
 			SceneManager::GetInstance().ChangeScene(SceneManager::SCENE_ID::TITLE);
 		}
 	}
-
 
 	Collision();
 }
@@ -241,37 +263,45 @@ void GameScene::Collision(void)
 	constexpr int COLLIDER_TYPE_ATTACK_AREA = static_cast<int>(CharaBase::COLLIDER_TYPE::ATTACK_AREA);
 	constexpr int COLLIDER_TYPE_CAPSULE = static_cast<int>(CharaBase::COLLIDER_TYPE::CAPSULE);
 
-	const auto& playerAttack = dynamic_cast<const ColliderSphere*>(player_->GetOwnCollider(COLLIDER_TYPE_ATTACK_AREA));
+	const auto& playerAttack = dynamic_cast<const ColliderCapsule*>(player_->GetOwnCollider(COLLIDER_TYPE_ATTACK_AREA));
 	const auto& bossCapsule = dynamic_cast<const ColliderCapsule*>(boss_->GetOwnCollider(COLLIDER_TYPE_CAPSULE));
 
-	if (UtilityCollision::IsHitSphereToCapsule(*playerAttack, *bossCapsule))
+	if (UtilityCollision::IsHitCapsuleToCapsule(*playerAttack, *bossCapsule))
 	{
+		// ÉvÉåÉCÉÑÅ[ÇÃçUåÇ
 		boss_->SetDamage(player_->GetAttackPower(), 0);
 		player_->ResetColliderAttackArea();
+		player_->ActiveActionHitStop();
 		SoundManager::GetInstance().Play(SoundManager::SRC::SE_SWORD_LIGHT, false);
 	}
 
-	const auto& bossAttack = dynamic_cast<const ColliderSphere*>(boss_->GetOwnCollider(COLLIDER_TYPE_ATTACK_AREA));
+	const auto& bossAttack = dynamic_cast<const ColliderCapsule*>(boss_->GetOwnCollider(COLLIDER_TYPE_ATTACK_AREA));
 	const auto& playerCapsule = dynamic_cast<const ColliderCapsule*>(player_->GetOwnCollider(COLLIDER_TYPE_CAPSULE));
 
-	if (UtilityCollision::IsHitSphereToCapsule(*bossAttack, *playerCapsule))
+	if (UtilityCollision::IsHitCapsuleToCapsule(*bossAttack, *playerCapsule))
 	{
+		// ìGÇÃçUåÇ
 		player_->SetDamage(boss_->GetAttackPower(), 0);
 		boss_->ResetColliderAttackArea();
-		SoundManager::GetInstance().Play(SoundManager::SRC::SE_SWORD_LIGHT, false, true, -1.0f);
+		SoundManager::GetInstance().Play(SoundManager::SRC::SE_SWORD_LIGHT, false, true, 0.1f);
 
 		if (player_->IsActiveParry())
 		{
-			constexpr float STAN_TIME = 1.5f;
+			constexpr float STAN_TIME = 5.0f;
 			boss_->SetStanTime(STAN_TIME);
+			boss_->GetAnimation()->SetIsChangeReverse();
 		}
 	}
 }
 
 void GameScene::UpdateStatePerformance(void)
 {
-	if (!SceneManager::GetInstance().IsActivePerformance())
+	// ÉQÅ[ÉÄèÛë‘Ç…ëJà⁄
+	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::SELECT_DECISION)
+		|| !SceneManager::GetInstance().IsActivePerformance())
 	{
+		SceneManager::GetInstance().SetPerformTime(0.0f);
+
 		// ââèoèIóπéûÅAèÛë‘ëJà⁄
 		gameState_ = GAME_STATE::GAME_ACTIVE;
 

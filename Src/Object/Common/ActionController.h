@@ -75,7 +75,7 @@ public:
 
 	ACTION_STATE GetActionState(void) const { return actionState_; }
 
-	void SetIsSlow(bool isSlow) { isSlow_ = isSlow; }
+	void SetSpeedPlayBack(float speedPlayBack) { speedPlayBack_ = speedPlayBack; }
 
 
 private:
@@ -90,7 +90,8 @@ private:
 
 	std::unique_ptr<AnimationController>& animation_;
 
-	bool isSlow_ = false;
+	// çsìÆçƒê∂ë¨ìxî{ó¶
+	float speedPlayBack_ = 1.0f;
 
 	// åªç›ÇÃçsìÆèÛë‘
 	ACTION_STATE actionState_;

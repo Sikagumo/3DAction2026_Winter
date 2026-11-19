@@ -151,9 +151,11 @@
     <ClInclude Include="Src\Camera\Camera.h" />
     <ClInclude Include="Src\Common\Fader.h" />
     <ClInclude Include="Src\Common\FrameRate.h" />
-    <ClInclude Include="Src\Common\ImGuiWrapper.h" />
+    <ClInclude Include="Src\UI\ImGuiWrapper.h" />
     <ClInclude Include="Src\Common\Performance.h" />
     <ClInclude Include="Src\Common\Quaternion.h" />
+    <ClInclude Include="Src\UI\UIBer.h" />
+    <ClInclude Include="Src\UI\UILayoutController.h" />
     <ClInclude Include="Src\Common\Vector2.h" />
     <ClInclude Include="Src\main.h" />
     <ClInclude Include="Src\Manager\Input.h" />
@@ -188,6 +190,9 @@
     <ClInclude Include="Src\Scene\GameScene.h" />
     <ClInclude Include="Src\Scene\SceneBase.h" />
     <ClInclude Include="Src\Scene\TitleScene.h" />
+    <ClInclude Include="Src\UI\UIBase.h" />
+    <ClInclude Include="Src\UI\UIImage.h" />
+    <ClInclude Include="Src\UI\UIController.h" />
     <ClInclude Include="Src\Utility\MatrixUtility.h" />
     <ClInclude Include="Src\Utility\ModelFrameUtility.h" />
     <ClInclude Include="Src\Utility\UtilityCollision.h" />
@@ -206,9 +211,12 @@
     <ClCompile Include="Src\Camera\Camera.cpp" />
     <ClCompile Include="Src\Common\Fader.cpp" />
     <ClCompile Include="Src\Common\FrameRate.cpp" />
-    <ClCompile Include="Src\Common\ImGuiWrapper.cpp" />
+    <ClCompile Include="Src\UI\ImGuiWrapper.cpp" />
     <ClCompile Include="Src\Common\Performance.cpp" />
     <ClCompile Include="Src\Common\Quaternion.cpp" />
+    <ClCompile Include="Src\UI\UIBer.cpp" />
+    <ClCompile Include="Src\UI\UIImage.cpp" />
+    <ClCompile Include="Src\UI\UILayoutController.cpp" />
     <ClCompile Include="Src\Common\Vector2.cpp" />
     <ClCompile Include="Src\main.cpp" />
     <ClCompile Include="Src\Manager\Input.cpp" />
@@ -240,6 +248,7 @@
     <ClCompile Include="Src\Scene\GameScene.cpp" />
     <ClCompile Include="Src\Scene\SceneBase.cpp" />
     <ClCompile Include="Src\Scene\TitleScene.cpp" />
+    <ClCompile Include="Src\UI\UIController.cpp" />
     <ClCompile Include="Src\Utility\MatrixUtility.cpp" />
     <ClCompile Include="Src\Utility\ModelFrameUtility.cpp" />
     <ClCompile Include="Src\Utility\UtilityCollision.cpp" />

@@ -1,12 +1,13 @@
-#include <DxLib.h>
 #include "../Manager/InputManager.h"
+#include "../Manager/SceneManager.h"
 #include "../../Lib/ImGui/backends/imgui_impl_dx11.h"
 #include "../../Lib/ImGui/backends/imgui_impl_win32.h"
+#include "UILayoutController.h"
+#include <DxLib.h>
 #include "ImGuiWrapper.h"
 
 ImGuiWrapper* ImGuiWrapper::instance_ = nullptr;
 
-// Forward declare message handler from imgui_impl_win32.cpp
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 void ImGuiWrapper::CreateInstance(void)
@@ -23,6 +24,19 @@ ImGuiWrapper& ImGuiWrapper::GetInstance(void)
 	return *instance_;
 }
 
+ImGuiWrapper::ImGuiWrapper(void)
+{
+}
+
+ImGuiWrapper::~ImGuiWrapper(void)
+{
+}
+
+bool ImGuiWrapper::IsCaptureMouse(void) const
+{
+	return ImGui::GetIO().WantCaptureMouse;
+}
+
 void ImGuiWrapper::Init(void)
 {
 	// ウインドウへのメッセージ(イベント)を
@@ -37,6 +51,10 @@ void ImGuiWrapper::Init(void)
 	ImGui_ImplDX11_Init(
 		(ID3D11Device*)DxLib::GetUseDirect3D11Device(),
 		(ID3D11DeviceContext*)DxLib::GetUseDirect3D11DeviceContext());
+
+	// UI配置コントローラ
+	layout_ = std::make_unique<UILayoutController>();
+	layout_->Load();
 }
 
 void ImGuiWrapper::Update(void)
@@ -45,20 +63,32 @@ void ImGuiWrapper::Update(void)
 	UpdateInputMouse();
 
 	// ImGui更新準備
-	UpdateNewFrame();
+  	UpdateNewFrame();
 }
 
 void ImGuiWrapper::Draw(void)
 {
+#ifdef _DEBUG
+	// デバッグモード中のみ、レイアウト編集(エディタ・ドラッグ)を許可する
+	layout_->SetEditable(SceneManager::GetInstance().GetIsDebugMode());
+#endif
+
+	// UI配置コントローラの描画
+	layout_->Draw();
+
 	// ImGui描画
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
 	// 他の描画処理から、DxLib描画に戻る時に必要な処理
 	DxLib::RefreshDxLibDirect3DSetting();
 }
 
 void ImGuiWrapper::DestroyInstance(void)
 {
+	// 登録済みパネルの描画処理を破棄
+	layout_.reset();
+
 	// ImGuiの解放
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
@@ -101,12 +131,8 @@ LRESULT ImGuiWrapper::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			return 0;
 		}
 	}
+
 	return ::DefWindowProcW(hWnd, msg, wParam, lParam);
-
-}
-
-ImGuiWrapper::~ImGuiWrapper(void)
-{
 }
 
 void ImGuiWrapper::UpdateInputMouse(void)
@@ -123,15 +149,8 @@ void ImGuiWrapper::UpdateInputMouse(void)
 
 void ImGuiWrapper::UpdateNewFrame(void)
 {
-
 	// ImGui操作前準備
 	ImGui_ImplDX11_NewFrame();
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
-
 }
-
-ImGuiWrapper::ImGuiWrapper(void)
-{
-}
-

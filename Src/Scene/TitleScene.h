@@ -13,11 +13,4 @@ public:
 	void Initialize(void) override;
 	void Update(void) override;
 	void Draw(void) override;
-
-
-private:
-
-	// ‰æ‘œ
-	int imageTitle_ = -1;
-	int imagePush_ = -1;
 };

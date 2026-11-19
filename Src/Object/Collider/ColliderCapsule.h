@@ -66,7 +66,6 @@ protected:
 
 	void DrawDebug(int color) override;
 
-
 private:
 
 	// eTransform‚©‚ç‚Ì‘Š‘ÎˆÊ’u(ã‘¤)

@@ -42,7 +42,7 @@ public:
 	const Transform* GetFollow(void) const { return follow_; }
 
 	/// @brief 追従先の再設定
-	void SetFollow(Transform* follow) { follow_ = follow_; }
+	void SetFollow(Transform* follow) { follow_ = follow; }
 
 	/// @brief 当たり判定の形状取得
 	SHAPE GetShape(void) const { return shape_; }
@@ -53,9 +53,17 @@ public:
 
 protected:
 
+#ifdef _DEBUG
 	// デバッグ表示の色
 	static constexpr int COLOR_VALID = 0xff0000;
 	static constexpr int COLOR_INVALID = 0xaaaaaa;
+
+	// 拡散光の色
+	static constexpr unsigned int DRAW_COLOR_SPEC = 0xffffff;
+
+	// デバッグの球の分割数
+	static constexpr int DRAW_SPHERE_DIV = 8;
+#endif
 
 	// 形状
 	SHAPE shape_;

@@ -129,6 +129,12 @@ bool UtilityCollision::IsHitSphereToCapsule(const VECTOR& spherePos, float spher
 }
 bool UtilityCollision::IsHitSphereToCapsule(const ColliderSphere& sphere, const ColliderCapsule& capsule)
 {
+	if (sphere.GetRadius() <= 0.0f || capsule.GetRadius() <= 0.0f)
+	{
+		// ”¼Œa‚ª0ˆÈ‰º‚ÌŽžAfalse
+		return false;
+	}
+
 	return (IsHitSphereToCapsule(sphere.GetPos(), sphere.GetRadius()
 		, capsule.GetPosTop(), capsule.GetPosDown(), capsule.GetRadius()));
 }
@@ -154,6 +160,12 @@ bool UtilityCollision::IsHitCapsuleToCapsule(const VECTOR& capsuleTop1, const VE
 }
 bool UtilityCollision::IsHitCapsuleToCapsule(const ColliderCapsule& capsule1, const ColliderCapsule& capsule2)
 {
+	if (capsule1.GetRadius() <= 0.0f || capsule2.GetRadius() <= 0.0f)
+	{
+		// ”¼Œa‚ª0ˆÈ‰º‚ÌŽžAfalse
+		return false;
+	}
+
 	return IsHitCapsuleToCapsule(capsule1.GetLocalPosTop(), capsule1.GetLocalPosDown(), capsule1.GetRadius()
 		, capsule2.GetLocalPosTop(), capsule2.GetLocalPosDown(), capsule2.GetRadius());
 }

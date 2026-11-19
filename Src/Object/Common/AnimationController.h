@@ -30,8 +30,8 @@ public:
 		bool isReversePlay = false; // 逆再生するか否か
 
 		// 固定するアニメーションローカル位置
-		VECTOR inPlaceLocalPos = UtilityMath::VECTOR_ZERO;
-		VECTOR inPlaceLocalPosEnd = UtilityMath::VECTOR_ZERO;
+		VECTOR inPlaceLocalPos    = UtilityMath::VECTOR_ZERO; // 開始位置
+		VECTOR inPlaceLocalPosEnd = UtilityMath::VECTOR_ZERO; // 終了位置
 	};
 
 	static constexpr float ANIM_SPEED_DEFAULT = 30.0f;
@@ -85,10 +85,13 @@ public:
 	/// @brief アニメーション再生
 	/// @param type アニメーションの種類
 	/// @param isLoop ループするか否か @hint default = true
+	/// @param playPoint 再生位置(0.0～1.0)
 	/// @param isReversePlay 逆再生するか否か
 	/// @param playSpeed 再生速度 @hint default = initSpeed
 	/// @param blendTime アニメーション遷移時間
-	void Play(int type, bool isLoop = true, bool isReversePlay = false, float playSpeed = -1.0f, float blendTime = BLEND_TIME_DEFAULT);
+	void Play(int type, bool isLoop = true, float playPoint = 0.0f
+		, bool isReversePlay = false, float playSpeed = -1.0f
+		, float blendTime = BLEND_TIME_DEFAULT);
 
 	/// @brief 更新処理
 	void Update(void);
@@ -128,19 +131,17 @@ public:
 	void Stop(float stopTime);
 
 	/// @brief 再生位置変更処理
-	/// @param step 再生する位置
-	void SetAnimationStep(float step = 0.0f);
+	/// @param rate 再生する位置(0.0～1.0)
+	void SetAnimationStep(float rate);
 
 	/// @brief 停止しているか否か
 	bool IsStop(void)const { return isStop_; };
 
-	void SetIsSlow(bool isSlow) { isSlow_ = isSlow; }
+	/// @brief 再生速度倍率割り当て
+	void SetSpeedPlayBack(float speedPlayBack) { speedPlayBack_ = speedPlayBack; }
 
-	/// @brief 再生位置変更
-	/// @param rate 再生位置の割合(0.0f～1.0f)
-	void SetAnimationStepRate(float rate);
-
-	void SetModelId(int modelId);
+	/// @brief 再生中のアニメーションを逆再生する
+	void SetIsChangeReverse(void);
 
 	/// @brief 再生中のアニメーションの現在時間を取得
 	float GetPlayTime(void);
@@ -158,7 +159,7 @@ private:
 	int frameRootNum_ = -1;
 
 	// 種類別のアニメーションデータ
-	std::unordered_map<int, Animation> animations_;
+	std::unordered_map<int, Animation> animations_ = {};
 
 	// 再生中のアニメーション状態
 	int playType_ = -1;
@@ -169,10 +170,14 @@ private:
 	// ブレンド時間
 	float blendTime_ = 0.0f;
 
-	float playSpeed_ = 0.0f;
-
-	// ブレンドのカウンタタイマー
+	// ブレンドの経過時間
 	float curBlendTime_ = 0.0f;
+
+	// 現在のブレンド率(0.0～1.0)
+	float blendRate_ = 1.0f;
+
+	// 再生速度
+	float playSpeed_ = 0.0f;
 
 	// ループするか否かの判定
 	bool isLoop_ = false;
@@ -180,39 +185,57 @@ private:
 	// アニメーションを停止するか否か
 	bool isStop_ = false;
 
-	bool isSlow_ = false;
+	// アニメーション再生倍率
+	float speedPlayBack_ = 1.0f;
 
 	// 停止時間
 	float timeStop_ = 0.0f;
 	
-	float term = 0.0f;
-	
 	// ブレンドアニメーションの前アニメーションのローカル位置
-	VECTOR preAnimationLocalPos_;
+	VECTOR preAnimationLocalPos_ = UtilityMath::VECTOR_ZERO;
 	
+
+	/// @brief アニメーション生成
+	/// @param type アニメーションの種類
+	/// @param modelId アニメーションハンドル
+	/// @param animationIndex アニメーション番号
+	/// @param speed 再生速度
+	static Animation CreateAnimation(ANIMATION_TYPE type, int modelId
+		, int animationIndex, float speed);
+
+	/// @brief アニメーション追加処理
+	/// @param type アニメーションの種類
+	/// @param animationIndex 格納するアニメーションリスト
+	void Add(int type, const Animation& animationIndex);
+
+	/// @brief アニメーションが格納されているか判定
+	/// @param type アニメーションの種類
+	bool IsFindAnimation(int type) const;
+
+	/// @brief モデルにアタッチ。失敗時 false
+	bool AttachAnimation(Animation& animation);
+
+	/// @brief モデルからデタッチ(attachNo を -1 に戻す)
+	void DetachAnimation(Animation& animation);
+
+	/// @brief 再生時間を進める。非ループ終端では進めず終了ポーズを保持
+	void UpdatePlayStep(Animation& cur, float deltaTime);
+
+	/// @brief ブレンド更新。ブレンド終了時は前アニメをデタッチ
+	void UpdateBlend(Animation& cur, float deltaTime);
 
 	/// @brief 他アニメーションとのブレンドの影響を受けない単体の素のルート位置を取得
 	/// @param target 位置を取得したいアニメーション
 	/// @param other ブレンド対象の相方アニメーション(一時的にブレンド率0%にする)
-	VECTOR GetRawAnimationRootPos(Animation& target, Animation& other);
+	VECTOR GetRawAnimationRootPos(Animation& target, Animation* other);
 
 	/// @brief 固定位置アニメーションの、現在の再生進行度に応じた目標位置を取得
 	/// @param animation 対象の固定位置のアニメーション
 	/// @return 開始位置から線形補間した位置終了した位置
 	VECTOR GetInPlaceProgressPos(const Animation& animation) const;
-	
-
-	/// @brief アニメーション追加処理
-	/// @param type アニメーションの種類
-	/// @param animationIndex 格納するアニメーションリスト
-	void Add(int type, Animation& animationIndex);
-
-	/// @brief アニメーションが格納されているか判定
-	/// @param type アニメーションの種類
-	bool IsFindAnimation(int type);
 
 	/// @brief 固定アニメーション処理
-	/// @param prePlayAnimation 再生中のアニメーション
-	/// @param curPlayAnimation 再生中のアニメーション
-	void AnimationInPlace(Animation& prePlayAnimation, Animation& curPlayAnimation, float blendTime);
+	/// @param preAnimation 再生中のアニメーション
+	/// @param curAnimation 再生中のアニメーション
+	void AnimationInPlace(Animation* preAnimation, Animation& curAnimation, float blendTime);
 };

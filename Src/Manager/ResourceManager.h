@@ -36,33 +36,34 @@ public:
 		IMGS_SELECT_PUSE_TEX,
 
 		/* モデル */
-		MODEL_SKYDOME,      // スカイドーム
-		MODEL_PLAYER,       // プレイヤー
-		MODEL_PLAYER_SWORD, // プレイヤー剣
-		MODEL_BOSS,         // ボス
-		MODEL_ENEMY,        // 雑魚敵
-		MODEL_ENEMY_SWORD,  // 敵の剣
+		MODEL_SKYDOME,         // スカイドーム
+		MODEL_PLAYER,          // プレイヤー
+		MODEL_PLAYER_SWORD,    // プレイヤー刀
+		MODEL_PLAYER_SCABBARD, // プレイヤー鞘
+		MODEL_BOSS,            // ボス
+		MODEL_ENEMY,           // 雑魚敵
+		MODEL_ENEMY_SWORD,     // 敵の刀
+		MODEL_ENEMY_SCABBARD,  // 敵の鞘
 
 		MODEL_STAGE,           // ステージ
 		MODEL_STAGE_COLLISION, // ステージの当たり判定
 
-		/* 外部アニメーション */
+		/* アニメーション */
 
-		// プレイヤーアニメーション
 		ANIMATION_DAMAGE,        // 被ダメージアニメーション
 		ANIMATION_DEFEAT,        // 撃破アニメーション
 		ANIMATION_DRAWING_SWORD, // 抜刀アニメーション
-
-		ANIMATION_PLAYER_IDLE,        // 待機アニメーション
-		ANIMATION_PLAYER_WALK,        // 歩行アニメーション
-		ANIMATION_PLAYER_RUN,         // ダッシュアニメーション
-		ANIMATION_PLAYER_DODGE,       // 回避アニメーション
-		ANIMATION_PLAYER_DEFENSE,     // 防御アニメーション
-		ANIMATION_PLAYER_DEFEAT,      // 撃破アニメーション
-		ANIMATION_PLAYER_SLASH_LIGHT, // 弱攻撃アニメーション
-		ANIMATION_PLAYER_SLASH_HEAVY, // 強攻撃アニメーション
-
-		ANIMATION_BOSS_STAND_UP, // 立ち上がりアニメーション
+		ANIMATION_STAND_UP,      // 立ち上がりアニメーション
+		ANIMATION_IDLE,          // 待機アニメーション
+		ANIMATION_WALK,          // 歩行アニメーション
+		ANIMATION_RUN,           // ダッシュアニメーション
+		ANIMATION_DODGE,         // 回避アニメーション
+		ANIMATION_DEFENSE,       // 防御アニメーション
+		ANIMATION_SLASH_LIGHT_ACTIVE, // 初回弱攻撃アニメーション
+		ANIMATION_SLASH_LIGHT_1,   // 弱攻撃１アニメーション
+		ANIMATION_SLASH_LIGHT_2,   // 弱攻撃２アニメーション
+		ANIMATION_SLASH_LIGHT_END, // 最終弱攻撃アニメーション
+		ANIMATION_SLASH_HEAVY,     // 強攻撃アニメーション
 
 		/* エフェクト */
 		EFFECT_BOSS_HIT,

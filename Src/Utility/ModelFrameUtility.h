@@ -11,11 +11,11 @@ public:
 	/// @param frameIdx 対象のフレーム番号
 	/// @param scl 割り当てるスケール
 	/// @param matRot 割り当てる行列
-	/// @param pos 割り当てｒ位置
+	/// @param pos 割り当てる位置
 	static void GetFrameWorldMatrix(
 		int modelId, int frameIdx, VECTOR& scl, MATRIX& matRot, VECTOR& pos);
 	
-	/// @brief 対象フレームの位置にtargetを配置し、対象フレームの回転に加え、指定した相対座標・回転を加える
+	/// @brief 対象フレームの位置に追従させる対象を配置し、対象フレームの回転に加え、指定した相対座標・回転を加える
 	/// @param follow 追従する対象
 	/// @param followFrameIdx 追従するフレーム番号
 	/// @param target 追従させる対象

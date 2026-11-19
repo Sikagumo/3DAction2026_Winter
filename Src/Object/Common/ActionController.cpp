@@ -100,7 +100,8 @@ void ActionController::Update(void)
 
 void ActionController::Update_Action(void)
 {
-	const float delta = ((isSlow_) ? SceneManager::GetInstance().GetDeltaTime() / 2 : SceneManager::GetInstance().GetDeltaTime());
+	float delta = SceneManager::GetInstance().GetDeltaTime();
+	delta *= speedPlayBack_;
 	const ActionEntry& entry = actions_.at(curActionNum_);
 
 	if (curTimeStopActive_ > 0.0f)

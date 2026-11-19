@@ -289,6 +289,7 @@ bool StatusManager::ReadBinaryPlayerStatus(BinaryReader& reader, StatusPlayer& p
 		reader.ReadString(param.handlePath) &&
 		reader.Read(param.scale) &&
 		reader.Read(param.scaleSword) &&
+		reader.Read(param.scaleScabbard) &&
 		reader.Read(param.radius) &&
 		reader.Read(param.hp) &&
 		reader.Read(param.stamina) &&

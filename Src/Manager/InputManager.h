@@ -35,6 +35,11 @@ public:
 		PLAYER_DODGE,   // 回避
 		PLAYER_DRAIN,   // 吸収
 
+		CAMERA_TILT_UP,   // 上回転
+		CAMERA_TILT_DOWN, // 下回転
+		CAMERA_PAN_LEFT,  // 左回転
+		CAMERA_PAN_RIGHT, // 右回転
+
 		CAMERA_LOCKON,   // カメラ注視
 		CAMERA_TARGET_LEFT,  // カメラ左切替
 		CAMERA_TARGET_RIGHT, // カメラ右切替

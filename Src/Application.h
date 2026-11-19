@@ -39,6 +39,9 @@ public:
 	/// @brief ゲーム終了処理
 	void IsGameEnd(void) { isGameEnd_ = true; }
 
+	/// @brief ステータス読み込み
+	void LoadStatus(void);
+
 
 private:
 

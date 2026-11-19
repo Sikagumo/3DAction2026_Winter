@@ -41,8 +41,6 @@ public:
 
 	void Update(void)override final;
 
-	void Release(void)override final;
-
 	virtual void SetDamage(int damageHp, int damageStamina) = 0;
 
 	int GetAttackPower(void)const { return curAttackPower_; };
@@ -66,15 +64,23 @@ protected:
 	// 無効時間
 	static constexpr float DAMAGE_INV_TIME = 1.0f;
 
+	// 鞘のフレーム番号(腰)
+	static constexpr int FRAME_NUM_SCABBARD = 1;
+
+
+	// アニメーション
 	std::unique_ptr<AnimationController> animation_ = nullptr;
 
+	// 行動コントローラ
 	std::unique_ptr<ActionController> actionController_ = nullptr;
-
-	Transform sword_;
 
 	// 行動処理
 	std::map<int, std::function<void(void)>> functionActionMap_;
 	std::function<void(void)> functionAction_ = nullptr;
+
+	// モデル
+	Transform sword_;         // 刀
+	Transform swordScabbard_; // 刀の鞘
 
 	int shadowHandle_ = -1;
 
@@ -103,23 +109,29 @@ protected:
 	// ジャンプ判定
 	bool isFall_ = false;
 
+	// 刀を有効にするか否か
 	bool isSwordActive_ = false;
 
 	bool isAction_ = true;
 	
-	virtual void InitLoad(void)override final;
-	virtual void InitLoadPost(void) = 0;
-	virtual void InitAnimation(void)override final;
-	virtual void InitAnimationPost(void) = 0;
-	virtual void InitActionPost(void) {};
+	/// @brief 初期化処理
+	virtual void InitLoad(void)override final;      // リソース登録
+	virtual void InitLoadPost(void) = 0;            // 各リソース登録
+	virtual void InitAnimation(void)override final; // アニメーション登録
+	virtual void InitAnimationPost(void) = 0;       // 各アニメーション登録
+	virtual void InitActionPost(void) {};           // 行動処理登録
 
+	/// @brief 更新処理
 	virtual void UpdateProcess(void) = 0;
 
-	virtual void DrawPre(void)override;
+	/// @brief 描画処理
+	virtual void DrawPre(void)override; // モデルよりも先に描画
+	void DrawLate(void)override;        // モデルよりも後に描画
 
+	/// @brief 移動無効処理
 	void ResetMove(void);
 
-	// 移動方向に応じた遅延回転
+	/// @brief 移動方向に応じた遅延回転
 	void DelayRotate(void);
 
 	void CalcGravityPow(void);
@@ -129,9 +141,6 @@ protected:
 	void CollisionGravity(void);
 	void CollisionCapsule(void);
 	virtual void CollisionReserve(void) {};
-
-	
-	void DrawLate(void)override;
 
 	// 影描画
 	void DrawShadowRound(void);

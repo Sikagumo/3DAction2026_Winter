@@ -20,7 +20,7 @@ public:
 	virtual void Update(void) = 0;
 	virtual void Draw(void);
 	virtual void DrawDebug(void) {};
-	virtual void Release(void);
+	void Release(void);
 
 	/// @brief ‘å‚«‚³A‰ñ“]AÀ•W“™‚Ìæ“¾
 	const Transform& GetTransform(void) const { return transform_; }

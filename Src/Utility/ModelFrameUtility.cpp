@@ -17,7 +17,7 @@ void ModelFrameUtility::GetFrameWorldMatrix(
 	matRot = MGetRotElem(mat);
 
 	// ‰ñ“]¬•ª‚Ì‚İ‚É‚·‚é
-	auto revScl = VGet(1.0f / scl.x, 1.0f / scl.y, 1.0f / scl.z);
+	auto revScl = VGet((1.0f / scl.x), (1.0f / scl.y), (1.0f / scl.z));
 	matRot = MMult(matRot, MGetScale(revScl));
 
 	// ˆÚ“®¬•ª

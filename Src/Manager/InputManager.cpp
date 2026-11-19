@@ -52,6 +52,10 @@ void InputManager::Init(void)
 	RegisterTrigger(TYPE::PLAYER_DODGE, { KEY_INPUT_SPACE }, { BTN::RB_BOTTOM }, { });
 	RegisterTrigger(TYPE::PLAYER_DRAIN, { KEY_INPUT_C }, { BTN::RB_BOTTOM }, { });
 
+	RegisterTrigger(TYPE::CAMERA_TILT_UP, { }, { }, { STICK::R_STICK_UP }, MOUSE::MOVE_UP);
+	RegisterTrigger(TYPE::CAMERA_TILT_DOWN, { }, { }, { STICK::R_STICK_DOWN }, MOUSE::MOVE_UP);
+	RegisterTrigger(TYPE::CAMERA_PAN_LEFT, { }, { }, { STICK::R_STICK_LEFT }, MOUSE::MOVE_UP);
+	RegisterTrigger(TYPE::CAMERA_PAN_RIGHT, { }, { }, { STICK::R_STICK_RIGHT }, MOUSE::MOVE_RIGHT);
 	RegisterTrigger(TYPE::CAMERA_LOCKON, { }, { BTN::R_STICK }, { }, MOUSE::CLICK_MIDDLE);
 	RegisterTrigger(TYPE::CAMERA_TARGET_LEFT, { }, { BTN::L_BUTTON }, { }, MOUSE::WHEEL_BACK);
 	RegisterTrigger(TYPE::CAMERA_TARGET_RIGHT, { }, { BTN::R_BUTTON }, { }, MOUSE::WHEEL_FRONT);
@@ -168,7 +172,6 @@ VECTOR InputManager::GetDirXZ_LStick(Input::JOYPAD_NO num, float _threshold) con
 
 	// 指定のコントローラ未割当時、ゼロを返す
 	if (GetJoypadNum() <= static_cast<int>(num)) { return ret; }
-
 
 	auto padInfo = input_->GetJPadInputState(num);
 

@@ -13,9 +13,10 @@ public:
 	// プレイヤー保存データ
 	enum class PARAM
 	{
-		HANDLE_PATH,  // モデルのハンドルパス
-		SCALE_MODEL,  // モデルのスケール
-		SCALE_SWORD,  // 剣モデルのスケール
+		HANDLE_PATH,     // モデルのハンドルパス
+		SCALE_MODEL,     // モデルのスケール
+		SCALE_SWORD,     // 剣モデルのスケール
+		SCALE_SCABBARD,  // 鞘モデルのスケール
 		RADIUS,          // 半径
 		HP_MAX,          // 最大HP
 		STAMINA_MAX,     // 最大スタミナ
@@ -70,8 +71,10 @@ public:
 	{
 		std::string handlePath = "";
 
-		float scale = 0.0f;
-		float scaleSword = 0.0f;
+		// モデルスケール
+		float scale         = 0.0f; // 胴体
+		float scaleSword    = 0.0f; // 刀
+		float scaleScabbard = 0.0f; // 鞘
 
 		float radius = 0.0f;
 
@@ -138,6 +141,7 @@ public:
 
 		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::SCALE_MODEL)], playerParam_.scale, 0.0f);
 		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::SCALE_SWORD)], playerParam_.scaleSword, 0.0f);
+		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::SCALE_SCABBARD)], playerParam_.scaleScabbard, 0.0f);
 		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::RADIUS)], playerParam_.radius, 0.0f);
 		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::HP_MAX)], playerParam_.hp, 0);
 		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::STAMINA_MAX)], playerParam_.stamina, 0);
