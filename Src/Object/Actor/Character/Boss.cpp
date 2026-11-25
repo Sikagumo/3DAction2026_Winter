@@ -2,6 +2,7 @@
 #include <unordered_map>
 #include <cassert>
 #include <memory>
+#include <vector>
 #include <functional>
 #include "../../../Application.h"
 #include "../../../Manager/ResourceManager.h"
@@ -11,6 +12,7 @@
 #include "../../../Utility/ModelFrameUtility.h"
 #include "../../Common/AnimationController.h"
 #include "../../Common/ActionController.h"
+#include "../../Common/ActionPatternController.h"
 #include "../../../Manager/InputManager.h"
 #include "../../../Manager/SceneManager.h"
 #include "../../../Camera/Camera.h"
@@ -238,6 +240,28 @@ void Boss::InitActionPost(void)
 		, ToControllerParam(actionMap, ACTION_TYPE::DEFEAT)
 		, MakeActionCommand([this]() { ActionNone(); })
 	);
+
+	constexpr int attackLight = static_cast<int>(ACTION_TYPE::ATTACK_LIGHT);
+	constexpr int attackHeavy = static_cast<int>(ACTION_TYPE::ATTACK_HEAVY);
+
+	auto lightSword = ActionPatternController::CreateActionPatternParam(attackLight, static_cast<int>(ANIMATION_TYPE::ATTACK_LIGHT)
+		, 0.5f, actionController_->GetActionAllTime(attackLight));
+
+	auto heavySword = ActionPatternController::CreateActionPatternParam(attackHeavy, static_cast<int>(ANIMATION_TYPE::ATTACK_HEAVY)
+		, 0.0f, actionController_->GetActionAllTime(attackHeavy));
+
+	std::function<bool(void)> func = [this](void)
+		{
+			return false;
+		};
+
+	// 行動パターン管理クラス
+	actionPattern_ = std::make_unique<ActionPatternController>(actionController_, animation_);
+	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::SLASH_1)
+		, {lightSword, heavySword}, { { -1, func} });
+
+	//actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::SLASH_1)
+//		, {lightSword, heavySword}, { { -1, func} });
 }
 
 void Boss::InitPost(void)
@@ -248,7 +272,7 @@ void Boss::InitPost(void)
 	constexpr float INIT_ANIMATION_STOP = 0.5f;
 	animation_->Stop(INIT_ANIMATION_STOP);
 
-	curActionNum_ = 0;
+	ChangeActionPattern(PATTERN_STATE::NONE);
 }
 
 void Boss::UpdateProcessPost(void)
@@ -261,23 +285,6 @@ void Boss::UpdateProcessPost(void)
 	{
 		UpdateProcessGameActive();
 	}
-}
-
-bool Boss::ProcessStan(void)
-{
-	if (stanTime_ > 0.0f)
-	{
-		if (GetAnimationType() != ANIMATION_TYPE::DAMAGE
-			&& animation_->IsEnd())
-		{
-			PlayAnimation(ANIMATION_TYPE::DAMAGE, false);
-			curActionNum_ = 0;
-		}
-
-		return true;
-	}
-
-	return false;
 }
 
 void Boss::UpdateProcessPerformance(void)
@@ -304,47 +311,18 @@ void Boss::UpdateProcessGameActive(void)
 		return;
 	}
 
-	if (curActionNum_ == 0)
+	if (GetActionPattern() == PATTERN_STATE::NONE)
 	{
 		// 移動処理
 		ProcessMove();
 
 		if (!isMove_)
 		{
-			curActionNum_++;
+			// 再攻撃
 			ResetMove();
-
-			PlayAnimation(ANIMATION_TYPE::ATTACK_HEAVY, false, 0.0f, true);
-			ActiveAction(ACTION_TYPE::ATTACK_HEAVY);
+			ChangeActionPattern(PATTERN_STATE::SLASH_1);
 		}
 	}
-	if (curActionNum_ == 1)
-	{
-		// 攻撃
-		if (actionController_->IsActionEnd()
-			&& animation_->IsEnd())
-		{
-			if (isMove_)
-			{
-				// 移動
-				curActionNum_ = 0;
-			}
-			else
-			{
-				// プレイヤーの向き追従
-				LookPlayerPos();
-
-				// 再攻撃
-				animation_->ReStart();
-				PlayAnimation(ANIMATION_TYPE::ATTACK_HEAVY, false, 0.0f, true);
-				ActiveAction(ACTION_TYPE::ATTACK_HEAVY);
-			}
-		}
-	}
-}
-
-void Boss::CollisionReserve(void)
-{
 }
 
 void Boss::DrawPre(void)
@@ -367,10 +345,47 @@ void Boss::DrawDebug(void)
 {
 #ifdef _DEBUG
 	EnemyBase::DrawDebug();
-	DrawFormatString(Application::SCREEN_HALF_X + 50, (8 * 2), 0xffffff, ", actionNum:%d", actionController_->GetCurActionNum());
+	DrawFormatString(Application::SCREEN_HALF_X + 75, (8 * 2), 0xffffff, "[pattern:%d(%d/%d), action:%d]"
+		, actionPattern_->GetCurPatternState(), actionPattern_->GetCurPatternNum() + 1, actionPattern_->GetCurPatternMax()
+		, actionController_->GetCurActionNum());
 #endif
 
 	DrawFormatString(Application::SCREEN_HALF_X - 50, (8 * 2), 0xff0000, "師範HP:%d, 体幹%d", hp_, stamina_);
+}
+
+void Boss::ChangeActionPattern(PATTERN_STATE patternState)
+{
+	ResetMove();
+
+	if (patternState == PATTERN_STATE::NONE) { return; }
+
+	actionPattern_->ActiveActionPattern(static_cast<int>(patternState));
+}
+
+Boss::PATTERN_STATE Boss::GetActionPattern(void) const
+{
+	return static_cast<PATTERN_STATE>(actionPattern_->GetCurPatternState());
+}
+
+bool Boss::ProcessStan(void)
+{
+	if (stanTime_ > 0.0f)
+	{
+		if (GetAnimationType() != ANIMATION_TYPE::DAMAGE
+			&& animation_->IsEnd())
+		{
+			PlayAnimation(ANIMATION_TYPE::DAMAGE, false);
+			ChangeActionPattern(PATTERN_STATE::NONE);
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+void Boss::CollisionReserve(void)
+{
 }
 
 void Boss::SetDamage(int damageHp, int damageStamina)
@@ -402,7 +417,15 @@ void Boss::ProcessMove(void)
 {
 	InputManager& input = InputManager::GetInstance();
 
+	// プレイヤー追尾
 	LookPlayerPos();
+
+	if (!isMove_)
+	{
+		// アニメーション再生
+		PlayAnimation(ANIMATION_TYPE::IDLE);
+		return;
+	}
 
 	if (!UtilityMath::EqualsVZero(moveDir_))
 	{
@@ -444,11 +467,11 @@ void Boss::AttackHeavy(void)
 	SetColliderAttackArea(param.attackRadius);
 }
 
-void Boss::PlayAnimation(Boss::ANIMATION_TYPE _type, bool isLoop, float playPoint, bool isReStart, bool isReversePlay)
+void Boss::PlayAnimation(Boss::ANIMATION_TYPE animationType, bool isLoop, float playPoint, bool isReStart, bool isReversePlay)
 {
-	int type = static_cast<int>(_type);
+	int type = static_cast<int>(animationType);
 
-	if (isReStart && GetAnimationType() == _type)
+	if (isReStart && GetAnimationType() == animationType)
 	{
 		animation_->ReStart();
 	}
@@ -476,6 +499,7 @@ Boss::ANIMATION_TYPE Boss::GetAnimationType(void) const
 void Boss::ActiveAction(Boss::ACTION_TYPE type)
 {
 	int actionNum = static_cast<int>(type);
+
 	// 指定した行動が割り当てられているとき、処理終了
 	if (actionNum == actionController_->GetCurActionNum()
 		&& !actionController_->IsActionEnd()) { return; }

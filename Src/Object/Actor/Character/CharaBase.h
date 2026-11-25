@@ -1,6 +1,8 @@
 #pragma once
 #include "../ActorBase.h"
+#include "../../../Common/Vector2.h"
 #include "../../Common/ActionController.h"
+#include "../../../Utility/UtilityMath.h"
 #include <memory>
 #include <functional>
 
@@ -56,6 +58,7 @@ public:
 
 	void SetIsAction(bool isActive) { isAction_ = isActive; }
 
+
 protected:
 
 	// 防御時のダメージカット倍率
@@ -97,11 +100,17 @@ protected:
 
 	float moveSpeed_ = 0.0f;
 
-	VECTOR moveDir_;
-
-	VECTOR movePow_;
+	// 移動
+	VECTOR moveDir_; // 方向
+	VECTOR movePow_; // 移動量
 
 	VECTOR jumpPow_;
+
+	// 回避
+	Vector2F dodgePowXZ_; // ベクトル加算量
+	float timeDodge_    = 0.0f; // 回避時間
+	float timeDodgeMax_ = 0.0f; // 回避最大時間
+	float termDodge_    = 0.0f;
 
 	// 移動前の座標
 	VECTOR prevPos_;
@@ -133,6 +142,10 @@ protected:
 
 	/// @brief 移動方向に応じた遅延回転
 	void DelayRotate(void);
+
+	/// @brief 回避
+	void ProcessDodge(void);           // 処理
+	virtual void ActionDodge(void) {}; // 実行処理
 
 	void CalcGravityPow(void);
 

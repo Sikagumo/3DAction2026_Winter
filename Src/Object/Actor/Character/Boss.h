@@ -12,6 +12,13 @@ class Boss : public EnemyBase
 {
 public:
 
+	enum class PATTERN_STATE
+	{
+		NONE = -1, //
+		SLASH_1,
+		MAX,
+	};
+
 	enum class ANIMATION_TYPE
 	{
 		NONE = -1, // 無効状態
@@ -86,12 +93,12 @@ private:
 	void AttackHeavy(void);
 
 	/// @brief アニメーション再生
-	/// @param type アニメーションの種類
+	/// @param animationType アニメーションの種類
 	/// @param isLoop ループ再生するか否か
 	/// @param playPoint 再生位置(
 	/// @param isReStart 再スタートするか否か
 	/// @param isReversePlay 逆再生するか否か
-	void PlayAnimation(ANIMATION_TYPE type, bool isLoop = true, float playPoint = 0.0f, bool isReStart = false, bool isReversePlay = false);
+	void PlayAnimation(ANIMATION_TYPE animationType, bool isLoop = true, float playPoint = 0.0f, bool isReStart = false, bool isReversePlay = false);
 
 	ANIMATION_TYPE GetAnimationType(void)const;
 
@@ -105,4 +112,7 @@ private:
 
 	void UpdateProcessPerformance(void);
 	void UpdateProcessGameActive(void);
+
+	void ChangeActionPattern(PATTERN_STATE patternState);
+	PATTERN_STATE GetActionPattern(void)const;
 };

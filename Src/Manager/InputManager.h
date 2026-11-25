@@ -68,7 +68,7 @@ public:
 	static InputManager& GetInstance(void) { return *instance_; };
 	static void DestroyInstance(void);
 
-	void Init(void);
+	void Initialize(void);
 	void Update(void);
 	void Release(void);
 

@@ -42,26 +42,26 @@ void Vector2::operator*=(const Vector2& vec)
 	x *= vec.x;
 	y *= vec.y;
 }
-void Vector2::operator*=(int _value)
+void Vector2::operator*=(int value)
 {
-	if (_value == 0)
+	if (value == 0)
 	{
 		OutputDebugString("\nêîílÇ™0Ç…Ç»Ç¡ÇƒÇ¢Ç‹Ç∑ÅB\n");
 	}
-	x *= _value;
-	y *= _value;
+	x *= value;
+	y *= value;
 }
-void Vector2::operator*=(float _value)
+void Vector2::operator*=(float value)
 {
-	if (_value == 0.0f)
+	if (value == 0.0f)
 	{
 		OutputDebugString("\nêîílÇ™0Ç…Ç»Ç¡ÇƒÇ¢Ç‹Ç∑ÅB\n");
 	}
 	float xF = static_cast<float>(x);
 	float yF = static_cast<float>(y);
 
-	xF *= _value;
-	yF *= _value;
+	xF *= value;
+	yF *= value;
 
 	x = static_cast<int>(xF);
 	y = static_cast<int>(yF);
@@ -85,16 +85,16 @@ void Vector2::operator/=(const Vector2& vec)
 	y = ((vec.y != 0) ? (y / vec.y) : 0);
 }
 
-void Vector2::operator/=(int _value)
+void Vector2::operator/=(int value)
 {
-	if (_value == 0)
+	if (value == 0)
 	{
 		OutputDebugString("\nêîílÇ™0Ç…Ç»Ç¡ÇƒÇ¢Ç‹Ç∑ÅB\n");
 	}
 
 	// É[ÉçèúéZëŒçÙ
-	x = ((_value != 0) ? (x / _value) : 0);
-	y = ((_value != 0) ? (y / _value) : 0);
+	x = ((value != 0) ? (x / value) : 0);
+	y = ((value != 0) ? (y / value) : 0);
 }
 
 
@@ -116,10 +116,10 @@ void Vector2F::operator+=(const Vector2F& vec)
 	x += vec.x;
 	y += vec.y;
 }
-void Vector2F::operator+=(float _value)
+void Vector2F::operator+=(float value)
 {
-	x += _value;
-	y += _value;
+	x += value;
+	y += value;
 }
 
 Vector2F Vector2F::operator-(const Vector2F& vec)const
@@ -131,10 +131,10 @@ void Vector2F::operator-=(const Vector2F& vec)
 	x -= vec.x;
 	y -= vec.y;
 }
-void Vector2F::operator-=(float _value)
+void Vector2F::operator-=(float value)
 {
-	x -= _value;
-	y -= _value;
+	x -= value;
+	y -= value;
 }
 
 Vector2F Vector2F::operator*(const Vector2F& vec)const
@@ -146,10 +146,10 @@ void Vector2F::operator*=(const Vector2F& vec)
 	x *= vec.x;
 	y *= vec.y;
 }
-void Vector2F::operator*=(float _value)
+void Vector2F::operator*=(float value)
 {
-	x *= _value;
-	y *= _value;
+	x *= value;
+	y *= value;
 }
 
 Vector2F Vector2F::operator/(const Vector2F& vec)const
@@ -167,9 +167,9 @@ void Vector2F::operator/=(const Vector2F& vec)
 	x /= vec.x;
 	y /= vec.y;
 }
-void Vector2F::operator/=(float _value)
+void Vector2F::operator/=(float value)
 {
 	// É[ÉçèúéZëŒçÙ
-	x = ((_value != 0) ? (x / _value) : 0);
-	y = ((_value != 0) ? (y / _value) : 0);
+	x = ((value != 0) ? (x / value) : 0);
+	y = ((value != 0) ? (y / value) : 0);
 }

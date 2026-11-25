@@ -2,7 +2,7 @@
 #include "UIImage.h"
 #include <string>
 #include <memory>
-#include <vector>
+#include <map>
 #include <DxLib.h>
 #include "UIController.h"
 
@@ -20,13 +20,13 @@ void UIController::Update(void)
 }
 void UIController::Draw(void)
 {
-    for (auto& ui : uiList_)
+    for (auto& [type, ui] : uiList_)
     {
         ui->Draw();
     }
 }
 
-void UIController::AddImage(int handle, const Vector2& pos, float scale)
+void UIController::AddImage(const std::string& type, int handle, const Vector2& pos, float scale)
 {
 #ifdef _DEBUG
     if (handle == -1)
@@ -40,7 +40,7 @@ void UIController::AddImage(int handle, const Vector2& pos, float scale)
     // •`‰æUIŠi”[
     std::unique_ptr<UIBase> ui;
     ui = std::make_unique<UIImage>(UIBase::UI_TYPE::IMAGE, handle, pos, scale);
-    uiList_.emplace_back(std::move(ui));
+    uiList_.emplace(type, std::move(ui));
 }
 
 void UIController::AddBer(int handle, Vector2 offset, float berRateLeft, float berRateRight)
@@ -50,4 +50,17 @@ void UIController::AddBer(int handle, Vector2 offset, float berRateLeft, float b
 void UIController::ClearAll(void)
 {
     uiList_.clear();
+}
+
+UIBase& UIController::GetUI(const std::string& type)
+{
+    if (!IsSuccessFind(type)) { return *dummyUI_; }
+
+    return *uiList_.at(type);
+}
+
+bool UIController::IsSuccessFind(const std::string& type)
+{
+    auto it = uiList_.find(type);
+    return (it != uiList_.end());
 }

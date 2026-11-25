@@ -247,6 +247,11 @@ void Player::InitAnimationPost(void)
 		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_DEFENSE)
 		, actionStatus_.at(ACTION_TYPE::DEFENSE).animationSpeed);
 
+	// 回避アニメーション
+	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::DODGE)
+		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_DODGE)
+		, actionStatus_.at(ACTION_TYPE::DODGE).animationSpeed);
+
 	// 被ダメージアニメーション
 	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::DAMAGE)
 		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_DAMAGE)
@@ -257,7 +262,7 @@ void Player::InitAnimationPost(void)
 		, ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::ANIMATION_DEFEAT)
 		, actionStatus_.at(ACTION_TYPE::DEFEAT).animationSpeed);
 
-	PlayAnimation(ANIMATION_TYPE::IDLE);
+	PlayAnimation(ANIMATION_TYPE::IDLE, true);
 }
 
 void Player::InitActionPost(void)
@@ -297,6 +302,12 @@ void Player::InitActionPost(void)
 		, MakeActionCommand([this]() { ActionNone(); })
 		);
 
+	// 回避
+	actionController_->SetAction(static_cast<int>(ACTION_TYPE::DODGE)
+		, ToControllerParam(actionMap, ACTION_TYPE::DODGE)
+		, MakeActionCommand([this]() { ActionDodge(); })
+		);
+
 	// 撃破
 	actionController_->SetAction(static_cast<int>(ACTION_TYPE::DEFEAT)
 		, ToControllerParam(actionMap, ACTION_TYPE::DEFEAT)
@@ -318,7 +329,22 @@ void Player::UpdateProcess(void)
 {
 	// 演出中は動作を無効化する
 	if (hp_ <= 0
-		|| SceneManager::GetInstance().IsActivePerformance()) { return; }
+		|| SceneManager::GetInstance().IsActivePerformance()) {
+		return;
+	}
+
+	// 回避処理
+	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PLAYER_DODGE))
+	{
+		ResetMove();
+		PlayAnimation(ANIMATION_TYPE::DODGE, false);
+		ActiveAction(ACTION_TYPE::DODGE);
+	}
+	if (GetActionType() == ACTION_TYPE::DODGE)
+	{
+		ProcessDodge();
+		return;
+	}
 
 	// 移動操作
 	if (!actionController_->IsActiveAction()
@@ -342,8 +368,6 @@ void Player::UpdateProcess(void)
 	{
 		ResetMove();
 	}
-
-	//ProcessDodge();
 
 	// 抜刀処理
 	ProcessDrawingSword();
@@ -442,7 +466,14 @@ void Player::CollisionReserve(void)
 
 void Player::SetDamage(int damageHp, int damageStamina)
 {
-	if (timeInv_ > 0.0f || hp_ <= 0 || !isAction_) {
+	if (timeInv_ > 0.0f || hp_ <= 0 || !isAction_)
+	{
+		return;
+	}
+
+	if (timeInvDodge_ > 0.0f)
+	{
+		// 回避処理
 		return;
 	}
 
@@ -546,12 +577,12 @@ void Player::ProcessMove(void)
 		if (IS_DASH)
 		{
 			actionState_ = ACTION_STATE::DASH;
-			PlayAnimation(ANIMATION_TYPE::RUN);
+			PlayAnimation(ANIMATION_TYPE::RUN, true);
 		}
 		else
 		{
 			actionState_ = ACTION_STATE::WALK;
-			PlayAnimation(ANIMATION_TYPE::WALK);
+			PlayAnimation(ANIMATION_TYPE::WALK, true);
 		}
 
 		// カメラの方向で進行
@@ -567,16 +598,17 @@ void Player::ProcessMove(void)
 	{
 		ResetMove();
 
-		PlayAnimation(ANIMATION_TYPE::IDLE);
+		PlayAnimation(ANIMATION_TYPE::IDLE, true);
 	}
 }
 
-void Player::ProcessDodge(void)
-{
-	
-}
 void Player::ActionDodge(void)
 {
+	timeInvDodge_ = actionStatus_.at(ACTION_TYPE::DODGE).timeActive;
+	dodgePowXZ_ = Vector2F((moveDir_.x * status_.dodgePower), (moveDir_.z * status_.dodgePower));
+	timeDodge_ = 0.0f;
+	timeDodgeMax_ = actionStatus_.at(ACTION_TYPE::DODGE).timeActive;
+	termDodge_ = 0.0f;
 }
 
 void Player::ProcessDefense(void)
@@ -730,11 +762,11 @@ bool Player::IsActiveSheathingSword(void)
 		&& GetActionType() != ACTION_TYPE::SHEATHING_SWORD);
 }
 
-void Player::PlayAnimation(Player::ANIMATION_TYPE _type, bool isLoop, float playPoint, bool isReversePlay, bool isReStart, bool isBlendAnimation)
+void Player::PlayAnimation(Player::ANIMATION_TYPE animationType, bool isLoop, float playPoint, bool isReversePlay, bool isReStart, bool isBlendAnimation)
 {
-	int type = static_cast<int>(_type);
+	int type = static_cast<int>(animationType);
 
-	if (isReStart && GetAnimationType() == _type)
+	if (isReStart && GetAnimationType() == animationType)
 	{
 		animation_->ReStart();
 	}
@@ -742,9 +774,9 @@ void Player::PlayAnimation(Player::ANIMATION_TYPE _type, bool isLoop, float play
 	// 指定したアニメーションが割り当てられているとき、処理終了
 	if (type == animation_->GetPlayType() && !animation_->IsEnd()) { return; }
 
-	constexpr float BLEND_TIME_DEFENSE = 0.05f;
+	constexpr float BLEND_TIME_FAST_ACTION = 0.05f;
 	float blendTime = (isBlendAnimation ? AnimationController::BLEND_TIME_DEFAULT : 0.0f);
-	blendTime = ((_type == ANIMATION_TYPE::DEFENSE && isBlendAnimation) ? BLEND_TIME_DEFENSE : blendTime);
+	blendTime = ((IsFastBlendTime(isBlendAnimation, animationType)) ? BLEND_TIME_FAST_ACTION : blendTime);
 
 	animation_->Play(type, isLoop, playPoint, isReversePlay, -1, blendTime);
 }
@@ -763,6 +795,13 @@ Player::ANIMATION_TYPE Player::GetAnimationType(void)
 	}
 
 	return static_cast<ANIMATION_TYPE>(actionNum);
+}
+
+bool Player::IsFastBlendTime(bool isBlendActive, ANIMATION_TYPE type) const
+{
+	if (!isBlendActive) { return false; }
+
+	return (type == ANIMATION_TYPE::DEFENSE || type == ANIMATION_TYPE::DODGE);
 }
 
 void Player::ActiveAction(Player::ACTION_TYPE type)
@@ -784,7 +823,9 @@ Player::ACTION_TYPE Player::GetActionType(void)
 	if (actionNum < 0 || actionNum >= static_cast<int>(ACTION_TYPE::MAX))
 	{
 #ifdef _DEBUG
-		OutputDebugString("\nプレイヤーの行動の種類が取得できませんでした\n");
+		std::string text = "\nプレイヤーの行動の種類が取得できませんでした。取得しようとした値";
+		text += std::to_string(actionNum);
+		OutputDebugString(text.c_str());
 #endif
 		return ACTION_TYPE::NONE;
 	}

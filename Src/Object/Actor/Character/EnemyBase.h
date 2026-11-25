@@ -1,6 +1,8 @@
 #pragma once
 #include "CharaBase.h"
 #include "../../Status/StatusEnemy.h"
+#include <memory>
+class ActionPatternController;
 class CharaBase;
 class StatsEnemy;
 class Player;
@@ -27,7 +29,7 @@ protected:
 	static constexpr float ACTIVE_MOVE_RANGE = 100.0f;
 
 	// モデルスケール
-	static constexpr float SWORD_SCALE    = 0.85f; // 刀
+	static constexpr float SWORD_SCALE = 0.85f; // 刀
 	static constexpr float SCABBARD_SCALE = 0.85f; // 鞘
 
 	// プレイヤー
@@ -35,6 +37,9 @@ protected:
 
 	// 敵ステータス
 	const StatusEnemy::EnemyParam& status_;
+
+	// 行動パターン
+	std::unique_ptr<ActionPatternController> actionPattern_ = nullptr;
 
 	int curActionNum_ = -1;
 

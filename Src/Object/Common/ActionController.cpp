@@ -47,7 +47,11 @@ void ActionController::Active(int actionNum)
 	auto it = actions_.find(actionNum);
 	if (it == actions_.end())
 	{
-		OutputDebugString("\n有効にしようとした行動が見つかりませんでした。\n");
+#ifdef _DEBUG
+		std::string text = "\n有効にしようとした行動が見つかりませんでした。行動番号:";
+		text += std::to_string(actionNum);
+		OutputDebugString(text.c_str());
+#endif
 		return;
 	}
 
@@ -75,6 +79,12 @@ bool ActionController::IsActiveInput(void) const
 	if (actions_.at(curActionNum_).param.timeInput <= 0.0f) { return false; }
 
 	return (curTimeInput_ <= 0.0f && actionState_ == ACTION_STATE::ACTION);
+}
+
+float ActionController::GetActionAllTime(int actionNum) const
+{
+	auto param = actions_.at(actionNum).param;
+	return (param.timeActive + param.timeEnd);
 }
 
 void ActionController::Update(void)
@@ -115,7 +125,6 @@ void ActionController::Update_Action(void)
 		}
 	}
 
-	//if (animation_ != nullptr && animation_->IsStop()) { return; }
 
 	curTimeInput_ = ((curTimeInput_ > 0.0f) ? (curTimeInput_ - delta) : 0.0f);
 

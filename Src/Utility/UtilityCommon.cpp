@@ -281,5 +281,5 @@ float UtilityCommon::EaseInOutQuart(float term)
     term = std::clamp(term, 0.0f, 1.0f);
     const float unit = (1.0f - term);
 
-    return 1.0f - unit * unit * unit * unit;
+    return 1.0f - (unit * unit * unit * unit);
 }

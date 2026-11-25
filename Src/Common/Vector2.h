@@ -25,13 +25,13 @@ public:
 	/// @brief æZˆ—
 	Vector2 operator*(const Vector2& vec)const;
 	void operator*=(const Vector2& vec);
-	void operator*=(int _value);
-	void operator*=(float _value);
+	void operator*=(int value);
+	void operator*=(float value);
 
 	/// @brief œZˆ—
 	Vector2 operator/(const Vector2& vec)const;
 	void operator/=(const Vector2& vec);
-	void operator/=(int _value);
+	void operator/=(int value);
 };
 
 
@@ -52,20 +52,20 @@ public:
 	/// @brief ‰ÁZˆ—
 	Vector2F operator+(const Vector2F& vec)const;
 	void operator+=(const Vector2F& vec);
-	void operator+=(float _value);
+	void operator+=(float value);
 
 	/// @brief Œ¸Zˆ—
 	Vector2F operator-(const Vector2F& vec)const;
 	void operator-=(const Vector2F& vec);
-	void operator-=(float _value);
+	void operator-=(float value);
 
 	/// @brief æZˆ—
 	Vector2F operator*(const Vector2F& vec)const;
 	void operator*=(const Vector2F& vec);
-	void operator*=(float _value);
+	void operator*=(float value);
 
 	/// @brief œZˆ—
 	Vector2F operator/(const Vector2F& vec)const;
 	void operator/=(const Vector2F& vec);
-	void operator/=(float _value);
+	void operator/=(float value);
 };

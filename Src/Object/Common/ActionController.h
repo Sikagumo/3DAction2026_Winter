@@ -41,7 +41,11 @@ public:
 		float timeInput = 0.0f;
 	};
 
+	/// @brief コンストラクタ
+	/// @param animation アニメーション管理クラス
 	ActionController(std::unique_ptr<AnimationController>& animation);
+
+	/// @brief デストラクタ
 	~ActionController(void) = default;
 
 	void Update(void);
@@ -76,6 +80,10 @@ public:
 	ACTION_STATE GetActionState(void) const { return actionState_; }
 
 	void SetSpeedPlayBack(float speedPlayBack) { speedPlayBack_ = speedPlayBack; }
+
+	/// @brief 指定した行動の総行動時間
+	/// @param actionNum 指定番号
+	float GetActionAllTime(int actionNum)const;
 
 
 private:

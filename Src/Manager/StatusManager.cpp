@@ -19,9 +19,9 @@ namespace
 	constexpr size_t BINARY_FILE_SIZE = 4;
 	struct StatusDatHeader
 	{
-		char signature[4]; // "stdt"
+		char signature[4];          // シグネチャ("stdt");
 		const float version = 1.0f; // ファイルのバージョン
-		uint32_t dataNum;  // セクション数
+		uint32_t dataNum;           // セクション数
 	};
 	static_assert(sizeof(StatusDatHeader) == 12);
 }
@@ -206,7 +206,7 @@ bool StatusManager::OpenDat(const std::string& path, uint32_t expectedSections, 
 
 	reader = BinaryReader(std::move(buffer));
 
-	// ヘッダ(書き出し側はstruct丸ごとだが、パディングなしの12byteなので個別に読めば一致する)
+	// ヘッダ
 	char signature[4]{};
 	float version = 0.0f;
 	uint32_t dataNum = 0;
@@ -299,8 +299,9 @@ bool StatusManager::ReadBinaryPlayerStatus(BinaryReader& reader, StatusPlayer& p
 		reader.Read(param.speedAccTime) &&
 		reader.Read(param.speedWalk) &&
 		reader.Read(param.speedDash) &&
-		reader.Read(param.timeEvasion) &&
 		reader.Read(param.timeInv) &&
+		reader.Read(param.dodgeTimeInv) &&
+		reader.Read(param.dodgePower) &&
 		reader.Read(animationSpeed.idle) &&
 		reader.Read(animationSpeed.walk) &&
 		reader.Read(animationSpeed.run)
@@ -481,6 +482,7 @@ void StatusManager::WritePlayerStatus(std::ofstream& ofs) const
 	WriteString(ofs, playerParam.handlePath);
 	WriteValue(ofs, playerParam.scale);
 	WriteValue(ofs, playerParam.scaleSword);
+	WriteValue(ofs, playerParam.scaleScabbard);
 	WriteValue(ofs, playerParam.radius);
 	WriteValue(ofs, playerParam.hp);
 	WriteValue(ofs, playerParam.stamina);
@@ -490,8 +492,9 @@ void StatusManager::WritePlayerStatus(std::ofstream& ofs) const
 	WriteValue(ofs, playerParam.speedAccTime);
 	WriteValue(ofs, playerParam.speedWalk);
 	WriteValue(ofs, playerParam.speedDash);
-	WriteValue(ofs, playerParam.timeEvasion);
 	WriteValue(ofs, playerParam.timeInv);
+	WriteValue(ofs, playerParam.dodgeTimeInv);
+	WriteValue(ofs, playerParam.dodgePower);
 
 	// PlayerParam外のアニメーション速度
 	const auto& animationSpeed = player_->GetAnimationSpeed();

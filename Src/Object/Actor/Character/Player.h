@@ -71,6 +71,9 @@ protected:
 
 	void UpdateSwordParam(void)override;
 
+	/// @brief 回避有効
+	void ActionDodge(void)override;
+
 
 private:
 
@@ -98,10 +101,6 @@ private:
 	// 操作
 	void ProcessMove(void);
 
-	/// @brief 回避
-	void ProcessDodge(void);
-	void ActionDodge(void);
-
 	/// @brief 守備
 	void ProcessDefense(void);
 	void ActionDefense(void);
@@ -126,15 +125,20 @@ private:
 	bool IsActiveSheathingSword(void);
 
 	/// @brief アニメーション再生
-	/// @param type アニメーションの種類
+	/// @param animationType アニメーションの種類
 	/// @param isLoop ループ再生するか否か
 	/// @param playPoint 再生位置(0.0～1.0)
 	/// @param isReStart 再スタートするか否か
 	/// @param isReversePlay 逆再生するか否か
 	/// @param isBlendAnimation ブレンドアニメーションをするか否か
-	void PlayAnimation(ANIMATION_TYPE type, bool isLoop = true, float playPoint = 0.0f, bool isReversePlay = false, bool isReStart = false, bool isBlendAnimation = true);
+	void PlayAnimation(ANIMATION_TYPE animationType, bool isLoop, float playPoint = 0.0f, bool isReversePlay = false, bool isReStart = false, bool isBlendAnimation = true);
 
 	ANIMATION_TYPE GetAnimationType(void);
+
+	/// @brief ブレンドアニメーション速度を早めるか否か
+	/// @param isBlendActive ブレンドするか否か
+	/// @param type アニメーションの種類
+	bool IsFastBlendTime(bool isBlendActive, ANIMATION_TYPE type)const;
 
 	void ActiveAction(ACTION_TYPE type);
 

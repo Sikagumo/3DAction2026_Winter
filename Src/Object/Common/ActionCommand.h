@@ -4,7 +4,7 @@
 #include <memory>
 #include <utility>
 
-/// @brief 行動コマンドの基底(Commandパターンの Command)
+/// @brief 行動コマンドの基底
 class IActionCommand
 {
 public:
@@ -15,13 +15,13 @@ public:
 	virtual void Execute(void) = 0;
 };
 
-/// @brief std::function を包む汎用コマンド
+/// @brief 関数ポインタを包む汎用コマンド
 class FunctionActionCommand final : public IActionCommand
 {
 public:
 
-	explicit FunctionActionCommand(std::function<void(void)> _func)
-		: func_(std::move(_func))
+	FunctionActionCommand(std::function<void(void)> func)
+		: func_(std::move(func))
 	{
 	}
 
@@ -35,9 +35,8 @@ private:
 	std::function<void(void)> func_;
 };
 
-/// @brief 呼び出し可能オブジェクト(ラムダ等)からコマンドを生成する (C++20 concepts)
-template<std::invocable Func>
-std::unique_ptr<IActionCommand> MakeActionCommand(Func&& _func)
+/// @brief 呼び出し可能オブジェクトからコマンドを生成
+inline std::unique_ptr<IActionCommand> MakeActionCommand(std::function<void(void)> _func)
 {
-	return std::make_unique<FunctionActionCommand>(std::function<void(void)>(std::forward<Func>(_func)));
+	return std::make_unique<FunctionActionCommand>(std::move(_func));
 }

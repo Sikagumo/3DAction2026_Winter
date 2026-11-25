@@ -16,7 +16,7 @@ void ImGuiWrapper::CreateInstance(void)
 	{
 		instance_ = new ImGuiWrapper();
 	}
-	instance_->Init();
+	instance_->Initialize();
 }
 
 ImGuiWrapper& ImGuiWrapper::GetInstance(void)
@@ -37,7 +37,7 @@ bool ImGuiWrapper::IsCaptureMouse(void) const
 	return ImGui::GetIO().WantCaptureMouse;
 }
 
-void ImGuiWrapper::Init(void)
+void ImGuiWrapper::Initialize(void)
 {
 	// ウインドウへのメッセージ(イベント)を
 	// フックするウインドウプロージャを登録する

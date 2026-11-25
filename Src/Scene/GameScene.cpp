@@ -66,7 +66,7 @@ void GameScene::Initialize(void)
 	player_ = std::make_unique<Player>();
 	player_->Initialize();
 
-	// プレイヤー
+	// ボス
 	boss_ = std::make_unique<Boss>(player_);
 	boss_->Initialize();
 
@@ -99,7 +99,7 @@ void GameScene::Initialize(void)
 
 	// UI登録
 	auto& ui = SceneManager::GetInstance().GetUIController();
-	ui.AddImage(ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::IMAGE_INFO)
+	ui.AddImage("info", ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::IMAGE_INFO)
 		, { Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y }, 1.0f);
 
 	// 演出時間割り当て

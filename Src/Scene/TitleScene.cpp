@@ -35,10 +35,10 @@ void TitleScene::Initialize(void)
 	// UIìoò^
 	auto& ui = SceneManager::GetInstance().GetUIController();
 	auto& res = ResourceManager::GetInstance();
-	ui.AddImage(res.LoadHandleId(ResourceManager::SRC::IMAGE_TITLE)
+	ui.AddImage("title", res.LoadHandleId(ResourceManager::SRC::IMAGE_TITLE)
 		, { Application::SCREEN_HALF_X, UI_POS_TITLE }, TITLE_SCALE);
 
-	ui.AddImage(res.LoadHandleId(ResourceManager::SRC::IMAGE_UI_PUSH_SPACE)
+	ui.AddImage("push_space", res.LoadHandleId(ResourceManager::SRC::IMAGE_UI_PUSH_SPACE)
 		, { Application::SCREEN_HALF_X, UI_POS_PUSH }, PUSH_SCALE);
 
 	// BGMçƒê∂

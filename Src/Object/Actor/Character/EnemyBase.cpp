@@ -3,6 +3,7 @@
 #include "../../../Manager/StatusManager.h"
 #include "../../Status/StatusEnemy.h"
 #include "../../Common/ActionController.h"
+#include "../../Common/ActionPatternController.h"
 #include "../../../Common/Performance.h"
 #include "Player.h"
 #include <memory>
@@ -27,6 +28,8 @@ void EnemyBase::UpdateProcess(void)
 
 	// スタン中は行動速度を低下
 	actionController_->SetSpeedPlayBack((IsStanActive()) ? STAN_MULT : 1.0f);
+
+	actionPattern_->Update();
 
 	UpdateProcessPost();
 }

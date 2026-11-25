@@ -14,7 +14,7 @@ public:
 	/// @brief インスタンスの取得
 	static ImGuiWrapper& GetInstance(void);
 
-	void Init(void);
+	void Initialize(void);
 	void Update(void);
 	void Draw(void);
 	void DestroyInstance(void);

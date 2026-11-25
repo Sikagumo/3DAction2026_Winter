@@ -37,6 +37,7 @@ CharaBase::CharaBase(void)
 	, moveDir_(UtilityMath::VECTOR_ZERO)
 	, movePow_(UtilityMath::VECTOR_ZERO)
 	, jumpPow_(UtilityMath::VECTOR_ZERO)
+	, dodgePowXZ_(UtilityMath::VECTOR2F_ZERO)
 	, sword_(Transform())
 	, swordScabbard_(Transform())
 {
@@ -315,18 +316,10 @@ void CharaBase::DrawShadowRound(void)
 	// テクスチャアドレスモードを CLAMP にする( テクスチャの端より先は端のドットが延々続く )
 	SetTextureAddressMode(DX_TEXADDRESS_CLAMP);
 
-	// 影を落とすモデルの数だけ繰り返し
 	for (auto& col : hitColliders_)
 	{
-		// チェックするモデルは、jが0の時はステージモデル、1以上の場合はコリジョンモデル
-		/*if (j == 0)
-		{
-			ModelHandle = stg.ModelHandle;
-		}
-		else
-		{
-			ModelHandle = stg.CollObjModelHandle[j - 1];
-		}*/
+		// 影を落とすモデルの数だけ繰り返し
+		if (col->GetShape() != ColliderBase::SHAPE::MODEL) { continue; }
 
 		// プレイヤーの直下に存在する地面のポリゴンを取得
 		HitResDim = MV1CollCheck_Capsule(col->GetFollow()->modelId, -1, transform_.pos,
@@ -476,4 +469,30 @@ void CharaBase::ResetMove(void)
 
 	timeMove_ = 0.0f;
 	moveSpeed_ = 0.0f;
+}
+
+void CharaBase::ProcessDodge(void)
+{
+	constexpr float DODGE_TERM_MAX = 0.875f;
+
+	if (UtilityMath::EqualsVZero(dodgePowXZ_)) { return; }
+
+	float term = UtilityCommon::EaseInOutQuart((timeDodge_ / timeDodgeMax_));
+	if (term < DODGE_TERM_MAX)
+	{
+		// 経過時間を補正値に割り当て
+		timeDodge_ += SceneManager::GetInstance().GetDeltaTime();
+		float power = (term - termDodge_);
+		termDodge_ = term;
+
+		// 瞬発的な回避量を位置に加算
+		VECTOR dodgePow = { dodgePowXZ_.x, 0.0f, dodgePowXZ_.y };
+		dodgePow = VScale(dodgePow, power);
+		transform_.pos = VAdd(transform_.pos, dodgePow);
+	}
+	else if (!UtilityMath::EqualsVZero(dodgePowXZ_))
+	{
+		timeDodge_ = timeDodgeMax_;
+		dodgePowXZ_ = UtilityMath::VECTOR2F_ZERO;
+	}
 }

@@ -151,6 +151,7 @@
     <ClInclude Include="Src\Camera\Camera.h" />
     <ClInclude Include="Src\Common\Fader.h" />
     <ClInclude Include="Src\Common\FrameRate.h" />
+    <ClInclude Include="Src\Object\Common\ActionPatternController.h" />
     <ClInclude Include="Src\UI\ImGuiWrapper.h" />
     <ClInclude Include="Src\Common\Performance.h" />
     <ClInclude Include="Src\Common\Quaternion.h" />
@@ -211,6 +212,7 @@
     <ClCompile Include="Src\Camera\Camera.cpp" />
     <ClCompile Include="Src\Common\Fader.cpp" />
     <ClCompile Include="Src\Common\FrameRate.cpp" />
+    <ClCompile Include="Src\Object\Common\ActionPatternController.cpp" />
     <ClCompile Include="Src\UI\ImGuiWrapper.cpp" />
     <ClCompile Include="Src\Common\Performance.cpp" />
     <ClCompile Include="Src\Common\Quaternion.cpp" />

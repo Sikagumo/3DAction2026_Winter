@@ -26,8 +26,9 @@ public:
 		SPEED_ACC_TIME,  // 最高速度到達度
 		SPEED_WALK,      // 歩行速度
 		SPEED_DASH,      // ダッシュ速度
-		TIME_INVINCIBLE, // 無敵時間
-		TIME_EVASION,    // 回避時間
+		INVINCIBLE_TIME, // 無敵時間
+		DODGE_TIME_INVINCIBLE, // 回避無敵時間時間
+		DODGE_POWER,           // 回避量
 
 		ANIM_SPEED_IDLE, // 待機アニメーション速度
 		ANIM_SPEED_WALK, // 移動アニメーション速度
@@ -83,43 +84,38 @@ public:
 		int stamina = 0;
 
 		// 攻撃力
-		int powerLight = 0;
-		int powerHeavy = 0;
+		int powerLight = 0; // 弱攻撃
+		int powerHeavy = 0; // 強攻撃
 
-		// 初速
-		float speedInit = 0.0f;
+		// 移動速度
+		float speedInit    = 0.0f; // 初速
+		float speedAccTime = 0.0f; // 最高速度到達度
+		float speedWalk    = 0.0f; // 歩行速度
+		float speedDash    = 0.0f; // ダッシュ速度
 
-		// 最高速度到達度
-		float speedAccTime = 0.0f;
-
-		// 歩行速度
-		float speedWalk = 0.0f;
-
-		// ダッシュ速度
-		float speedDash = 0.0f;
-
-		float timeEvasion = 0.0f;
-
-		// 回避時間
+		// 無敵時間
 		float timeInv = 0.0f;
+
+		// 回避
+		float dodgeTimeInv    = 0.0f; // 無敵時間
+		float dodgePower      = 0.0f; // 回避量
 	};
 
 	struct ActionParam
 	{
 		std::string actionName = "";
 
-		float timeActive = 0.0f;
+		// 行動時間
+		float timeActive  = 0.0f; // 有効時間
+		float timeInput   = 0.0f; // 入力有効時間
+		float timeEnd     = 0.0f; // 終了時間(後隙)
+		float timeHitStop = 0.0f; // ヒットストップ有効時間
 
-		float timeInput = 0.0f;
+		// 行動有効時間
+		float timeTimingActive = 0.0f; // 行動実行時間
+		float timeTimingHitStop = 0.0f; // ヒットストップ実行時間
 
-		float timeEnd = 0.0f;
-
-		float timeHitStop = 0.0f;
-
-		float timeTimingActive = 0.0f;
-
-		float timeTimingHitStop = 0.0f;
-
+		// アニメーション速度
 		float animationSpeed = 0.0f;
 	};
 
@@ -151,8 +147,9 @@ public:
 		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::SPEED_ACC_TIME)], playerParam_.speedAccTime, 0.0f);
 		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::SPEED_WALK)], playerParam_.speedWalk, 0.0f);
 		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::SPEED_DASH)], playerParam_.speedDash, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::TIME_INVINCIBLE)], playerParam_.timeInv, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::TIME_EVASION)], playerParam_.timeEvasion, 0.0f);
+		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::INVINCIBLE_TIME)], playerParam_.timeInv, 0.0f);
+		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::DODGE_TIME_INVINCIBLE)], playerParam_.dodgeTimeInv, 0.0f);
+		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::DODGE_POWER)], playerParam_.dodgePower, 0.0f);
 
 		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::ANIM_SPEED_IDLE)], animationSpeed_.idle, 0.0f);
 		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::ANIM_SPEED_WALK)], animationSpeed_.walk, 0.0f);

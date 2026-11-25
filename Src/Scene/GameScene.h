@@ -61,14 +61,14 @@ public:
 
 private:
 
-	// ステージ
-	std::unique_ptr<Stage> stage_ = nullptr;
-
 	// プレイヤー
 	std::unique_ptr<Player> player_ = nullptr;
 
 	// ボス
 	std::unique_ptr<Boss> boss_ = nullptr;
+
+	// ステージ
+	std::unique_ptr<Stage> stage_ = nullptr;
 
 	// スカイドーム
 	std::unique_ptr<SkyDome> skyDome_ = nullptr;
