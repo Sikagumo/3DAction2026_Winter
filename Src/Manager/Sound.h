@@ -74,7 +74,7 @@ public:
 
 
 	/// @brief 2Dサウンドの再生処
-	/// @param _times 再生種類を取得
+	/// @param times 再生種類を取得
 	/// @param isPitch ピッチを上げるか否か
 	/// @param pitchRange ピッチの増加範囲
 	/// @param isForce

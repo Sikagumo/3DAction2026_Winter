@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "SceneBase.h"
 #include <memory>
 #include <map>
@@ -9,8 +9,8 @@ class Stage;
 class SkyDome;
 class Player;
 class Boss;
-//class PixelMaterial;
-//class PixelRenderer;
+class PixelMaterial;
+class PixelRenderer;
 //class Shield;
 //class PointLightObj;
 //class RimPlanet;
@@ -21,26 +21,26 @@ public:
 
 	enum class GAME_STATE
 	{
-		NONE = -1,   // –³Œø
-		PERFORMANCE, // ‰‰o
-		GAME_ACTIVE, // ƒQ[ƒ€—LŒø
-		GAME_CLEAR,  // ƒNƒŠƒA
-		GAME_OVER,    // ƒQ[ƒ€ƒI[ƒo[
+		NONE = -1,   // ç„¡åŠ¹
+		PERFORMANCE, // æ¼”å‡º
+		GAME_ACTIVE, // ã‚²ãƒ¼ãƒ æœ‰åŠ¹
+		GAME_CLEAR,  // ã‚¯ãƒªã‚¢
+		GAME_OVER,    // ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼
 
 		MAX
 	};
 
-	/// @brief ƒ‚ƒfƒ‹‚Ìí—Ş(•`‰æ‡)
+	/// @brief ãƒ¢ãƒ‡ãƒ«ã®ç¨®é¡(æç”»é †)
 	enum class OBJECT_TYPE
 	{
-		STAGE,   // ƒXƒe[ƒW
-		PLAYER,  // ƒvƒŒƒCƒ„[
-		ENEMY,   // G‹›“G
-		BOSS,    // ƒ{ƒX“G
-		SKYDOME, // ƒXƒJƒCƒh[ƒ€
+		STAGE,   // ã‚¹ãƒ†ãƒ¼ã‚¸
+		PLAYER,  // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼
+		ENEMY,   // é›‘é­šæ•µ
+		BOSS,    // ãƒœã‚¹æ•µ
+		SKYDOME, // ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ 
 	};
 
-	// ƒ|ƒXƒgƒGƒtƒFƒNƒgƒ‚[ƒh
+	// ãƒã‚¹ãƒˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒ¢ãƒ¼ãƒ‰
 	enum class MODE
 	{
 		MAIN,
@@ -61,36 +61,38 @@ public:
 
 private:
 
-	// ƒvƒŒƒCƒ„[
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼
 	std::unique_ptr<Player> player_ = nullptr;
 
-	// ƒ{ƒX
+	// ãƒœã‚¹
 	std::unique_ptr<Boss> boss_ = nullptr;
 
-	// ƒXƒe[ƒW
+	// ã‚¹ãƒ†ãƒ¼ã‚¸
 	std::unique_ptr<Stage> stage_ = nullptr;
 
-	// ƒXƒJƒCƒh[ƒ€
+	// ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ 
 	std::unique_ptr<SkyDome> skyDome_ = nullptr;
 
 	GAME_STATE gameState_ = GAME_STATE::NONE;
 
-	// ƒ|ƒXƒgƒGƒtƒFƒNƒgƒ‚[ƒh
+	// ãƒã‚¹ãƒˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒ¢ãƒ¼ãƒ‰
 	MODE mode_;
 
-	// ƒ|ƒXƒgƒGƒtƒFƒNƒg—pƒXƒNƒŠ[ƒ“
-	//int postEffectScreen_ = -1;
-	
-	// ƒ|ƒXƒgƒGƒtƒFƒNƒg—p(ƒ‚ƒmƒNƒ)
-	//std::unique_ptr<PixelMaterial> monoMaterial_;
-	//std::unique_ptr<PixelRenderer> monoRenderer_;
+	// ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼æ™‚ã®ã‚¬ãƒ©ã‚¹ç ´ç •ãƒã‚¹ãƒˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨
+	int postEffectScreen_ = -1;
+	int gameOverCaptureScreen_ = -1;
+	bool isCapturedGameOver_ = false;
+	std::unique_ptr<PixelMaterial> shatterMaterial_ = nullptr;
+	std::unique_ptr<PixelRenderer> shatterRenderer_ = nullptr;
+	float gameOverShatterTime_ = 0.0f;
+	float gameOverSeed_ = 0.0f;
 
-	/// @brief ƒVƒF[ƒ_[‚ğ‰æ–Ê‚ÉŠ„‚è“–‚Ä
+	/// @brief ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚’ç”»é¢ã«å‰²ã‚Šå½“ã¦
 	void SetShaderScreen(void);
 
 	void Collision(void);
 
-	/// @brief ó‘Ô•ÊXVˆ—
-	void UpdateStatePerformance(void); // ‰‰o
-	void UpdateStateGameActive(void); // ƒQ[ƒ€Às
+	/// @brief çŠ¶æ…‹åˆ¥æ›´æ–°å‡¦ç†
+	void UpdateStatePerformance(void); // æ¼”å‡º
+	void UpdateStateGameActive(void); // ã‚²ãƒ¼ãƒ å®Ÿè¡Œ
 };

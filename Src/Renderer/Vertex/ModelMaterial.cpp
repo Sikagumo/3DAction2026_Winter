@@ -1,160 +1,87 @@
-#include "../../Application.h"
+#include "../../Manager/ResourceManager.h"
 #include "ModelMaterial.h"
 #include <cassert>
 
-ModelMaterial::ModelMaterial(
-	std::string shaderFileNameVS, int constBufFloat4SizeVS, 
-	std::string shaderFileNamePS, int constBufFloat4SizePS)
-	: constBufPS_(-1), constBufVS_(-1)
+ModelMaterial::ModelMaterial(const std::string& shaderFileNameVS, int constBufFloat4SizeVS
+	, const std::string& shaderFileNamePS, int constBufFloat4SizePS)
+	: constBufFloat4SizeVS_(constBufFloat4SizeVS)
+	, constBufFloat4SizePS_(constBufFloat4SizePS)
+	, texAddress_(TEXADDRESS::CLAMP)
 {
-
-	// í∏ì_ÉVÉFÅ[É_ÇÃÉçÅ[Éh
+	// È†ÇÁÇπ„Ç∑„Çß„Éº„ÉÄ„ÅÆ„É≠„Éº„Éâ
 	shaderVS_ = LoadVertexShader(
-		(Application::PATH_SHADER + shaderFileNameVS).c_str());
+		(ResourceManager::PATH_SHADER + shaderFileNameVS).c_str());
 
-	// í∏ì_íËêîÉoÉbÉtÉ@ÇÃämï€ÉTÉCÉY(FLOAT4ÇÇ¢Ç≠Ç¬çÏÇÈÇ©)
-	constBufFloat4SizeVS_ = constBufFloat4SizeVS;
-
-	// í∏ì_ÉVÉFÅ[É_Å[ópÇÃíËêîÉoÉbÉtÉ@ÇçÏê¨
+	// È†ÇÁÇπ„Ç∑„Çß„Éº„ÉÄ„ÉºÁî®„ÅÆÂÆöÊï∞„Éê„ÉÉ„Éï„Ç°„Çí‰ΩúÊàê
 	if (constBufFloat4SizeVS_ > 0)
 	{
 		assert(shaderVS_ != -1);
-		constBufVS_ = CreateShaderConstantBuffer(sizeof(FLOAT4) * constBufFloat4SizeVS);
+		constBufVS_ = CreateShaderConstantBuffer(sizeof(FLOAT4) * constBufFloat4SizeVS_);
 	}
 
-
-
-	// ÉsÉNÉZÉãÉVÉFÅ[É_ÇÃÉçÅ[Éh
+	// „Éî„ÇØ„Çª„É´„Ç∑„Çß„Éº„ÉÄ„ÅÆ„É≠„Éº„Éâ
 	shaderPS_ = LoadPixelShader(
-		(Application::PATH_SHADER + shaderFileNamePS).c_str());
+		(ResourceManager::PATH_SHADER + shaderFileNamePS).c_str());
 
-	// ÉsÉNÉZÉãíËêîÉoÉbÉtÉ@ÇÃämï€ÉTÉCÉY(FLOAT4ÇÇ¢Ç≠Ç¬çÏÇÈÇ©)
-	constBufFloat4SizePS_ = constBufFloat4SizePS;
-
-	// ÉsÉNÉZÉãÉVÉFÅ[É_Å[ópÇÃíËêîÉoÉbÉtÉ@ÇçÏê¨
+	// „Éî„ÇØ„Çª„É´„Ç∑„Çß„Éº„ÉÄ„ÉºÁî®„ÅÆÂÆöÊï∞„Éê„ÉÉ„Éï„Ç°„Çí‰ΩúÊàê
 	if (constBufFloat4SizePS_ > 0)
 	{
 		assert(shaderPS_ != -1);
-		constBufPS_ = CreateShaderConstantBuffer(sizeof(FLOAT4) * constBufFloat4SizePS);
+		constBufPS_ = CreateShaderConstantBuffer(sizeof(FLOAT4) * constBufFloat4SizePS_);
 	}
-
-
-
-	// ÉeÉNÉXÉ`ÉÉÉAÉhÉåÉX
-	texAddress_ = TEXADDRESS::CLAMP;
-
 }
 
 ModelMaterial::~ModelMaterial(void)
 {
-	DeleteShader(shaderVS_);
-	DeleteShaderConstantBuffer(constBufVS_);
-	DeleteShader(shaderPS_);
-	DeleteShaderConstantBuffer(constBufPS_);
+	if (shaderVS_ != -1) { DeleteShader(shaderVS_); }
+	if (constBufVS_ != -1) { DeleteShaderConstantBuffer(constBufVS_); }
+	if (shaderPS_ != -1) { DeleteShader(shaderPS_); }
+	if (constBufPS_ != -1) { DeleteShaderConstantBuffer(constBufPS_); }
 }
 
-
-void ModelMaterial::AddConstBufVS(const FLOAT4& contBuf)
+void ModelMaterial::AddConstBufVS(const FLOAT4& constBuf)
 {
-
-	if (constBufFloat4SizeVS_ > constBufsVS_.size())
+	if (constBufFloat4SizeVS_ > static_cast<int>(constBufsVS_.size()))
 	{
-		constBufsVS_.emplace_back(contBuf);
+		constBufsVS_.emplace_back(constBuf);
 	}
-
 }
 
-void ModelMaterial::AddConstBufPS(const FLOAT4& contBuf)
+void ModelMaterial::AddConstBufPS(const FLOAT4& constBuf)
 {
-
-	if (constBufFloat4SizePS_ > constBufsPS_.size())
+	if (constBufFloat4SizePS_ > static_cast<int>(constBufsPS_.size()))
 	{
-		constBufsPS_.emplace_back(contBuf);
+		constBufsPS_.emplace_back(constBuf);
 	}
-
 }
 
-void ModelMaterial::SetConstBufVS(int idx, const FLOAT4& contBuf)
+void ModelMaterial::SetConstBufVS(int index, const FLOAT4& constBuf)
 {
-
-	if (idx >= constBufsVS_.size())
+	if (index < 0 || index >= static_cast<int>(constBufsVS_.size()))
 	{
-		OutputDebugString("\néwíËÇ≥ÇÍÇΩÉLÅ[ÇÕñ¢äÑìñÇ≈Ç∑ÅB\n");
+#ifdef _DEBUG
+		OutputDebugString("\nÊåáÂÆö„Åï„Çå„Åü„Ç≠„Éº„ÅØÊú™Ââ≤ÂΩì„Åß„Åô„ÄÇ\n");
+#endif
 		return;
 	}
 
-	constBufsVS_[idx] = contBuf;
-
+	constBufsVS_[index] = constBuf;
 }
 
-void ModelMaterial::SetConstBufPS(int idx, const FLOAT4& contBuf)
+void ModelMaterial::SetConstBufPS(int index, const FLOAT4& constBuf)
 {
-
-	if (idx >= constBufsPS_.size())
+	if (index < 0 || index >= static_cast<int>(constBufsPS_.size()))
 	{
-		OutputDebugString("\néwíËÇ≥ÇÍÇΩÉLÅ[ÇÕñ¢äÑìñÇ≈Ç∑ÅB\n");
+#ifdef _DEBUG
+		OutputDebugString("\nÊåáÂÆö„Åï„Çå„Åü„Ç≠„Éº„ÅØÊú™Ââ≤ÂΩì„Åß„Åô„ÄÇ\n");
+#endif
 		return;
 	}
 
-	constBufsPS_[idx] = contBuf;
-
+	constBufsPS_[index] = constBuf;
 }
 
 void ModelMaterial::SetTextureBuf(int slot, int texDiffuse)
 {
-
-	if (textures_.count(slot) == 0)
-	{
-		textures_.emplace(slot, texDiffuse);
-	}
-	else
-	{
-		textures_[slot] = texDiffuse;
-	}
-
-}
-
-const std::vector<FLOAT4>& ModelMaterial::GetConstBufsVS(void) const
-{
-	return constBufsVS_;
-}
-
-const std::vector<FLOAT4>& ModelMaterial::GetConstBufsPS(void) const
-{
-	return constBufsPS_;
-}
-
-const std::map<int, int>& ModelMaterial::GetTextures(void) const
-{
-	return textures_;
-}
-
-ModelMaterial::TEXADDRESS ModelMaterial::GetTextureAddress(void) const
-{
-	return texAddress_;
-}
-
-void ModelMaterial::SetTextureAddress(TEXADDRESS texA)
-{
-	texAddress_ = texA;
-}
-
-int ModelMaterial::GetShaderVS(void) const
-{
-	return shaderVS_;
-}
-
-int ModelMaterial::GetShaderPS(void) const
-{
-	return shaderPS_;
-}
-
-int ModelMaterial::GetConstBufVS(void) const
-{
-	return constBufVS_;
-}
-
-int ModelMaterial::GetConstBufPS(void) const
-{
-	return constBufPS_;
+	textures_.insert_or_assign(slot, texDiffuse);
 }

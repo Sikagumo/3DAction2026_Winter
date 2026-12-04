@@ -12,10 +12,12 @@ public:
     /// @param handle 画像ハンドル
     /// @param pos 画像位置
     /// @param scale 画像スケール
+    /// @param isVisibleBackImage 背景画像を表示させるか否か
     /// @param remapRangeLeft 
     /// @param remapRangeRight 
     UIBer(UIBase::UI_TYPE uiType, int handle, const Vector2& pos
-        , float scale = 1.0f, float remapRangeLeft = 0.0f, float remapRangeRight = 1.0f);
+        , float scale = 1.0f, int handleBack = -1, bool isVisibleBackImage = true
+        , float remapRangeLeft = 0.0f, float remapRangeRight = 1.0f);
 
     /// @brief デストラクタ
     ~UIBer(void)override = default;
@@ -30,9 +32,13 @@ public:
 
 private:
 
+    int handleBack_ = -1;
+
     float rate_ = 0.0f;
 
+    bool isVisibleBackImage_ = true;
+
     // リマップ範囲
-    float remapRangeLeft_  = 0.0f; // 左側
-    float remapRangeRight_ = 1.0f; // 右側
+    float remapRangeMin_  = 0.0f; // 左側
+    float remapRangeMax_ = 1.0f; // 右側
 };

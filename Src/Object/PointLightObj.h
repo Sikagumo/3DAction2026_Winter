@@ -12,7 +12,7 @@ class PointLightObj : public ActorBase
 {
 public:
 
-    PointLightObj(const VECTOR& _pos, float _scale);
+    PointLightObj(const VECTOR& pos, float scale);
 
     ~PointLightObj(void);
     void Init(void)override;

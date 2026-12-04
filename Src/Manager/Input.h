@@ -156,7 +156,7 @@ public:
 	bool IsClickMouseRight(void) const { return (mouseInput_ == MOUSE_INPUT_RIGHT); };
 
 	// カーソル状態変更
-	void SetCursorMode(CURSOR_MODE _mode) { cursorMode_ = _mode;  };
+	void SetCursorMode(CURSOR_MODE mode) { cursorMode_ = mode;  };
 
 	// コントローラの入力情報を取得する
 	JOYPAD_IN_STATE GetJPadInputState(JOYPAD_NO no);

@@ -49,9 +49,9 @@ void UtilityCommon::ChangeString(const std::string& text, int& target, int minNu
     }
     else
     {
-        // エラー
-        OutputDebugString("\n！！int→文字列変換の値に誤りがあります。！！\n");
-        assert(false);
+        std::string assertText = "int→文字列変換の値に誤りがあります。原因の文字列:";
+        assertText += text;
+        SetAssert(assertText.c_str(), false);
     }
 }
 
@@ -100,8 +100,9 @@ void UtilityCommon::ChangeString(const std::string& text, int& target)
     else
     {
         // エラー
-        OutputDebugString("\n！！int→文字列変換の値に誤りがあります。！！\n");
-        assert(false);
+        std::string assertText = "int→文字列変換の値に誤りがあります。原因の文字列:";
+        assertText += text;
+        SetAssert(assertText.c_str(), false);
     }
 }
 
@@ -152,9 +153,9 @@ void UtilityCommon::ChangeString(const std::string& text, float& target, float m
     else
     {
         // エラー
-        OutputDebugString("\n！！float→文字列変換の値に誤りがあります。！！\n");
-        assert(false);
-
+        std::string assertText = "float→文字列変換の値に誤りがあります。原因の文字列:";
+        assertText += text;
+        SetAssert(assertText.c_str(), false);
     }
 }
 
@@ -207,58 +208,59 @@ void UtilityCommon::ChangeString(const std::string& text, float& target)
     else
     {
         // エラー
-        OutputDebugString("\n！！float→文字列変換の値に誤りがあります。！！\n");
-        assert(false);
+        std::string assertText = "float→文字列変換の値に誤りがあります。原因の文字列:";
+        assertText += text;
+        SetAssert(assertText.c_str(), false);
     }
 }
 
 
-bool UtilityCommon::WrapValue(VECTOR& _vec, const VECTOR& maxVec, const VECTOR& minVec)
+bool UtilityCommon::WrapValue(VECTOR& vec, const VECTOR& maxVec, const VECTOR& minVec)
 {
     // 最小値を超えている場合は最大値に、最大値を超えている場合は最小値で返す
-    bool isWrap = (WrapValue(_vec.x, maxVec.x, minVec.x) ||
-                   WrapValue(_vec.y, maxVec.y, minVec.y) ||
-                   WrapValue(_vec.z, maxVec.z, minVec.z));
+    bool isWrap = (WrapValue(vec.x, maxVec.x, minVec.x) ||
+                   WrapValue(vec.y, maxVec.y, minVec.y) ||
+                   WrapValue(vec.z, maxVec.z, minVec.z));
     return isWrap;
 }
-bool UtilityCommon::WrapValue(Vector2& _vec, const Vector2& maxVec, const Vector2& minVec)
+bool UtilityCommon::WrapValue(Vector2& vec, const Vector2& maxVec, const Vector2& minVec)
 {
-    bool isWrap = (WrapValue(_vec.x, maxVec.x, minVec.x) ||
-                   WrapValue(_vec.y, maxVec.y, minVec.y));
+    bool isWrap = (WrapValue(vec.x, maxVec.x, minVec.x) ||
+                   WrapValue(vec.y, maxVec.y, minVec.y));
     return isWrap;
 }
-bool UtilityCommon::WrapValue(int& _num, int maxNum, int minNum)
+bool UtilityCommon::WrapValue(int& num, int maxNum, int minNum)
 {
     bool isWrap = false;
 
     // 最小値を超えている場合は最大値に、最大値を超えている場合は最小値で返す
-    if (_num < minNum)
+    if (num < minNum)
     {
         isWrap = true;
-        _num = maxNum;
+        num = maxNum;
     }
-    else if (_num > maxNum)
+    else if (num > maxNum)
     {
         isWrap = true;
-        _num = minNum;
+        num = minNum;
     }
 
     return isWrap;
 }
-bool UtilityCommon::WrapValue(float& _num, float maxNum, float minNum)
+bool UtilityCommon::WrapValue(float& num, float maxNum, float minNum)
 {
     bool isWrap = false;
 
     // 最小値を超えている場合は最大値に、最大値を超えている場合は最小値で返す
-    if (_num < minNum)
+    if (num < minNum)
     {
         isWrap = true;
-        _num = maxNum;
+        num = maxNum;
     }
-    else if (_num > maxNum)
+    else if (num > maxNum)
     {
         isWrap = true;
-        _num = minNum;
+        num = minNum;
     }
 
     return isWrap;
@@ -282,4 +284,20 @@ float UtilityCommon::EaseInOutQuart(float term)
     const float unit = (1.0f - term);
 
     return 1.0f - (unit * unit * unit * unit);
+}
+
+void UtilityCommon::SetAssert(const std::string& assertText, bool isActiveAssert)
+{
+    if (isActiveAssert) { return; }
+
+#ifdef _DEBUG
+    // アサート文章出力
+    std::string text = "\n";
+    text += assertText;
+    text += "\n";
+    OutputDebugString(text.c_str());
+#endif
+
+    // エラー
+    assert(isActiveAssert);
 }

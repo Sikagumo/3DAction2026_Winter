@@ -159,14 +159,14 @@ StatusManager::CsvTable StatusManager::ReadCsvTable(const std::string& fileName,
 
 	CsvTable table;
 	std::string line;
-	bool isHeader = true;
+	bool isHeaderSkip = true;
 
 	while (std::getline(fileStream, line))
 	{
-		if (isHeader)
+		if (isHeaderSkip)
 		{
 			// ラベル行はスキップ
-			isHeader = false;
+			isHeaderSkip = false;
 			continue;
 		}
 
@@ -234,14 +234,10 @@ void StatusManager::LoadPlayerStatus(void)
 void StatusManager::LoadPlayerAction(void)
 {
 	constexpr size_t COLS_MAX = static_cast<size_t>(StatusPlayer::ACTION_PARAM::MAX);
-	constexpr size_t TYPES = static_cast<size_t>(StatusPlayer::ACTION_TYPE::MAX);
 
 	LoadCsv<COLS_MAX>(PATH_PLAYER_ACTION, [this](size_t i, const auto& row)
-		{
-			// 行が多すぎる場合の範囲外対策
-			if (i >= TYPES) { return; }
-			
-			player_->LoadActionParam(static_cast<StatusPlayer::ACTION_TYPE>(i), row);
+		{	
+			player_->LoadActionParam(row);
 		}
 	);
 }
@@ -266,15 +262,11 @@ void StatusManager::LoadEnemy(void)
 void StatusManager::LoadBossAction(void)
 {
 	constexpr size_t COLS_MAX = static_cast<size_t>(StatusBoss::ACTION_PARAM::MAX);
-	constexpr size_t TYPES = static_cast<size_t>(StatusBoss::ACTION_TYPE::MAX);
 
 	boss_ = std::make_unique<StatusBoss>();
 	LoadCsv<COLS_MAX>(PATH_BOSS_ACTION, [this](size_t i, const auto& row)
 		{
-			// 行が多すぎる場合の範囲外対策
-			if (i >= TYPES) { return; }
-
-			boss_->LoadActionParam(static_cast<StatusBoss::ACTION_TYPE>(i), row);
+			boss_->LoadActionParam(row);
 		}
 	);
 }
@@ -295,6 +287,8 @@ bool StatusManager::ReadBinaryPlayerStatus(BinaryReader& reader, StatusPlayer& p
 		reader.Read(param.stamina) &&
 		reader.Read(param.powerLight) &&
 		reader.Read(param.powerHeavy) &&
+		reader.Read(param.powerStaminaLight) &&
+		reader.Read(param.powerStaminaHeavy) &&
 		reader.Read(param.speedInit) &&
 		reader.Read(param.speedAccTime) &&
 		reader.Read(param.speedWalk) &&
@@ -302,6 +296,8 @@ bool StatusManager::ReadBinaryPlayerStatus(BinaryReader& reader, StatusPlayer& p
 		reader.Read(param.timeInv) &&
 		reader.Read(param.dodgeTimeInv) &&
 		reader.Read(param.dodgePower) &&
+		reader.Read(param.recoveryCount) &&
+		reader.Read(param.recoveryRate) &&
 		reader.Read(animationSpeed.idle) &&
 		reader.Read(animationSpeed.walk) &&
 		reader.Read(animationSpeed.run)
@@ -322,20 +318,19 @@ bool StatusManager::ReadBinaryPlayerAction(BinaryReader& reader, StatusPlayer& p
 	for (uint32_t i = 0; i < count; i++)
 	{
 		int32_t type = 0;
-		StatusPlayer::ActionParam a{};
+		StatusPlayer::ActionParam action{};
 		const bool IS_OK =
-			reader.Read(type) &&
-			reader.ReadString(a.actionName) &&
-			reader.Read(a.timeActive) &&
-			reader.Read(a.timeInput) &&
-			reader.Read(a.timeEnd) &&
-			reader.Read(a.timeHitStop) &&
-			reader.Read(a.timeTimingActive) &&
-			reader.Read(a.timeTimingHitStop) &&
-			reader.Read(a.animationSpeed);
+			reader.ReadString(action.actionName) &&
+			reader.Read(action.timeActive) &&
+			reader.Read(action.timeInput) &&
+			reader.Read(action.timeEnd) &&
+			reader.Read(action.timeHitStop) &&
+			reader.Read(action.timeTimingActive) &&
+			reader.Read(action.timeTimingHitStop) &&
+			reader.Read(action.animationSpeed);
 		if (!IS_OK) { return false; }
 
-		player_->SetActionParam(static_cast<StatusPlayer::ACTION_TYPE>(type), a);
+		player_->SetActionParam(action.actionName, action);
 	}
 	return true;
 }
@@ -362,10 +357,9 @@ bool StatusManager::ReadBinaryEnemyData(BinaryReader& reader, StatusManager::Ene
 			reader.Read(param.radius) &&
 			reader.Read(param.hp) &&
 			reader.Read(param.stamina) &&
-			reader.Read(param.power) &&
 			reader.Read(param.speedInit) &&
+			reader.Read(param.speedAccTime) &&
 			reader.Read(param.speedMax) &&
-			reader.Read(param.speedAcc) &&
 			reader.Read(param.atkInterval) &&
 			reader.Read(param.atkRange) &&
 			reader.Read(param.searchRange) &&
@@ -396,14 +390,20 @@ bool StatusManager::ReadBinaryBossAction(BinaryReader& reader, StatusBoss& boss)
 	for (uint32_t i = 0; i < count; i++)
 	{
 		int32_t type = 0;
-		StatusBoss::ActionParam a{};
+		StatusBoss::ActionParam action{};
 		const bool IS_OK =
-			reader.Read(type) && reader.ReadString(a.actionName) &&
-			reader.Read(a.timeActive) && reader.Read(a.timeEnd) && reader.Read(a.timeTimingActive) &&
-			reader.Read(a.animationSpeed) && reader.Read(a.attackRadius);
+			reader.ReadString(action.actionName) &&
+			reader.Read(action.timeActive) &&
+			reader.Read(action.timeEnd) &&
+			reader.Read(action.timeTimingActive) &&
+			reader.Read(action.animationSpeed) &&
+			reader.Read(action.attackRadius) &&
+			reader.Read(action.attackPower) &&
+			reader.Read(action.attackStaminaPower);
+			
 		if (!IS_OK) { return false; }
 
-		boss.SetActionParam(static_cast<StatusBoss::ACTION_TYPE>(type), a);
+		boss.SetActionParam(action.actionName, action);
 	}
 	return true;
 }
@@ -479,6 +479,7 @@ void StatusManager::WritePlayerStatus(std::ofstream& ofs) const
 {
 	const auto& playerParam = player_->GetPlayerParam();
 
+	// プレイヤーパラメータ書き出し
 	WriteString(ofs, playerParam.handlePath);
 	WriteValue(ofs, playerParam.scale);
 	WriteValue(ofs, playerParam.scaleSword);
@@ -488,6 +489,8 @@ void StatusManager::WritePlayerStatus(std::ofstream& ofs) const
 	WriteValue(ofs, playerParam.stamina);
 	WriteValue(ofs, playerParam.powerLight);
 	WriteValue(ofs, playerParam.powerHeavy);
+	WriteValue(ofs, playerParam.powerStaminaLight);
+	WriteValue(ofs, playerParam.powerStaminaHeavy);
 	WriteValue(ofs, playerParam.speedInit);
 	WriteValue(ofs, playerParam.speedAccTime);
 	WriteValue(ofs, playerParam.speedWalk);
@@ -495,8 +498,10 @@ void StatusManager::WritePlayerStatus(std::ofstream& ofs) const
 	WriteValue(ofs, playerParam.timeInv);
 	WriteValue(ofs, playerParam.dodgeTimeInv);
 	WriteValue(ofs, playerParam.dodgePower);
+	WriteValue(ofs, playerParam.recoveryCount);
+	WriteValue(ofs, playerParam.recoveryRate);
 
-	// PlayerParam外のアニメーション速度
+	// アニメーション速度書き出し
 	const auto& animationSpeed = player_->GetAnimationSpeed();
 	WriteValue(ofs, animationSpeed.idle);
 	WriteValue(ofs, animationSpeed.walk);
@@ -507,13 +512,14 @@ void StatusManager::WritePlayerAction(std::ofstream& ofs) const
 {
 	// ACTION_TYPE順に並べ替えて出力を安定させる
 	const auto& SRC = player_->GetPlayerAction();
-	const std::map<StatusPlayer::ACTION_TYPE, StatusPlayer::ActionParam> SORTED(SRC.begin(), SRC.end());
+	const std::map<std::string, StatusPlayer::ActionParam> SORTED(SRC.begin(), SRC.end());
 
 	WriteValue(ofs, static_cast<uint32_t>(SORTED.size()));
 
+	int32_t empty = 0;
 	for (const auto& [type, param] : SORTED)
 	{
-		WriteValue(ofs, static_cast<int32_t>(type));
+		WriteValue(ofs, empty);
 		WriteString(ofs, param.actionName);
 		WriteValue(ofs, param.timeActive);
 		WriteValue(ofs, param.timeInput);
@@ -542,10 +548,9 @@ void StatusManager::WriteEnemyData(std::ofstream& ofs) const
 		WriteValue(ofs, param.radius);
 		WriteValue(ofs, param.hp);
 		WriteValue(ofs, param.stamina);
-		WriteValue(ofs, param.power);
 		WriteValue(ofs, param.speedInit);
+		WriteValue(ofs, param.speedAccTime);
 		WriteValue(ofs, param.speedMax);
-		WriteValue(ofs, param.speedAcc);
 		WriteValue(ofs, param.atkInterval);
 		WriteValue(ofs, param.atkRange);
 		WriteValue(ofs, param.searchRange);
@@ -563,19 +568,22 @@ void StatusManager::WriteBossAction(std::ofstream& ofs) const
 {
 	// unordered_mapは順序が不定なので、ACTION_TYPE順に並べ替えて出力を安定させる
 	const auto& SRC = boss_->GetBossAction();
-	const std::map<StatusBoss::ACTION_TYPE, StatusBoss::ActionParam> SORTED(SRC.begin(), SRC.end());
+	const std::map<std::string, StatusBoss::ActionParam> SORTED(SRC.begin(), SRC.end());
 
 	WriteValue(ofs, static_cast<uint32_t>(SORTED.size()));
 
+	int32_t empty = 0;
 	for (const auto& [type, param] : SORTED)
 	{
-		WriteValue(ofs, static_cast<int32_t>(type));
+		WriteValue(ofs, empty);
 		WriteString(ofs, param.actionName);
 		WriteValue(ofs, param.timeActive);
 		WriteValue(ofs, param.timeEnd);
 		WriteValue(ofs, param.timeTimingActive);
 		WriteValue(ofs, param.animationSpeed);
 		WriteValue(ofs, param.attackRadius);
+		WriteValue(ofs, param.attackPower);
+		WriteValue(ofs, param.attackStaminaPower);
 	}
 }
 

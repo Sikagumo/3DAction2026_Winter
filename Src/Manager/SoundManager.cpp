@@ -46,6 +46,9 @@ void SoundManager::SetSounds(void)
 	SetSound(SRC::SE_PARRY, static_cast<int>(RESOURCE::SE_PARRY)
 		, Sound::TYPE::SOUND_2D, VOLUME_PARRY);
 
+	SetSound(SRC::SE_RECOVERY, static_cast<int>(RESOURCE::SE_RECOVERY)
+		, Sound::TYPE::SOUND_2D, VOLUME_RECOVERY);
+
 	//　BGM
 	SetSound(SRC::BGM_TITLE, static_cast<int>(RESOURCE::BGM_TITLE)
 		, Sound::TYPE::SOUND_2D, VOLUME_TITLE, true);
@@ -114,7 +117,7 @@ bool SoundManager::Play(SRC src, bool isLoop, bool isPitch, float pitchRange, bo
 	Sound::TIMES times = ((isLoop) ? Sound::TIMES::LOOP : Sound::TIMES::ONCE);
 	return findSound->second->Play(times, isPitch, static_cast<int>(pitchRange * 255.0f),isForce);
 }
-bool SoundManager::Play(SRC src, bool isLoop, VECTOR _pos, float radius)
+bool SoundManager::Play(SRC src, bool isLoop, VECTOR pos, float radius)
 {
 	/* 3D音声を再生 */
 	const auto& lPair = sounds_.find(src);
@@ -136,7 +139,7 @@ bool SoundManager::Play(SRC src, bool isLoop, VECTOR _pos, float radius)
 
 	// 3Dサウンド再生処理
 	Sound::TIMES times = ((isLoop) ? Sound::TIMES::LOOP : Sound::TIMES::ONCE);
-	return lPair->second->Play(times, _pos, radius);
+	return lPair->second->Play(times, pos, radius);
 }
 
 void SoundManager::Stop(SRC src)

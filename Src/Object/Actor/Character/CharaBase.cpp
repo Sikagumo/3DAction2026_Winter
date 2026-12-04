@@ -1,6 +1,7 @@
 #include "CharaBase.h"
+#include "../../Action/ActionPatternController.h"
 #include "../../Common/AnimationController.h"
-#include "../../Common/ActionController.h"
+#include "../../Action/ActionController.h"
 #include "../../../Utility/Utilitymath.h"
 #include "../../../Utility/UtilityCommon.h"
 #include "../../../Manager/SceneManager.h"
@@ -53,7 +54,7 @@ void CharaBase::InitLoad(void)
 	// 丸影画像
 	shadowHandle_ = ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::IMAGE_SHADOW);
 
-	isSwordActive_ = false;
+	timeDrawingSword_ = 0.0f;
 
 	// 各読み込み処理
 	InitLoadPost();
@@ -63,14 +64,11 @@ void CharaBase::InitAnimation(void)
 {
 	if (transform_.modelId != -1)
 	{
-		animation_ = std::make_unique<AnimationController>(transform_.modelId);
+		actionPattern_ = std::make_unique<ActionPatternController>(transform_.modelId);
 	}
 
 	// 各アニメーション初期化
 	InitAnimationPost();
-
-	// 行動
-	actionController_ = std::make_unique<ActionController>(animation_);
 
 	InitActionPost();
 }
@@ -80,8 +78,8 @@ void CharaBase::Update(void)
 	// 移動前座標を更新
 	prevPos_ = transform_.pos;
 
-	actionController_->Update();
-
+	actionPattern_->Update();
+	
 
 	//functionAction_();
 
@@ -94,7 +92,7 @@ void CharaBase::Update(void)
 		transform_.pos.y = -(LIMIT_POS_Y);
 	}
 
-	if (actionController_->GetActionState() == ActionController::ACTION_STATE::END)
+	if (actionPattern_->GetAction()->GetActionState() == ActionController::ACTION_STATE::END)
 	{
 		// 攻撃当たり判定初期化
 		ResetColliderAttackArea();
@@ -115,7 +113,7 @@ void CharaBase::Update(void)
 	transform_.Update();
 
 	// アニメーション再生
-	animation_->Update();
+	actionPattern_->UpdateAnimation();
 
 	// 剣更新処理
 	UpdateSwordParam();

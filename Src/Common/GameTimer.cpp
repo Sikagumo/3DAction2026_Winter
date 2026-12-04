@@ -8,8 +8,8 @@
 constexpr int TIME_POS_X = (Application::SCREEN_HALF_X - 350);
 constexpr int TIME_POS_Y = (Application::SCREEN_HALF_Y + 10);
 
-GameTimer::GameTimer(float _gameTime)
-	: curTimer_(_gameTime)
+GameTimer::GameTimer(float gameTime)
+	: curTimer_(gameTime)
 	, isTimeActive_(false)
 {
 	std::fill(timeText_.begin(), timeText_.end(), -1);
@@ -76,20 +76,20 @@ void GameTimer::Draw(void)
 		UI_TEXT_SCALE, 0.0, timeText_.at(STORAGE_NUM_SECOND), true);
 }
 
-void GameTimer::DrawCountDown(float _time, int _uiHandle)
+void GameTimer::DrawCountDown(float time, int uiHandle)
 {
 	/* カウントダウン描画処理 */
 
 	// 画像スケール(カウントが０の場合は2倍、[げーむすたーと]描画時、1倍)
-	const double SCALE = ((_time > 0.0f) ? 2.0 : 1.0);
+	const double SCALE = ((time > 0.0f) ? 2.0 : 1.0);
 
 	// 現在時間
-	int arrayNum = static_cast<int>(_time);
+	int arrayNum = static_cast<int>(time);
 
 	// カウントが0の時以外は[現在カウント+1]0未満では[げーむすたーと]を描画
-	int image = ((_time > 0.0f)
+	int image = ((time > 0.0f)
 		? timeText_.at(arrayNum + 1)
-		: _uiHandle);
+		: uiHandle);
 
 
 	DrawRotaGraph(Application::SCREEN_HALF_X, TIME_POS_Y
@@ -97,8 +97,8 @@ void GameTimer::DrawCountDown(float _time, int _uiHandle)
 
 }
 
-void GameTimer::SetTime(float _time)
+void GameTimer::SetTime(float time)
 {
-	float time = _time;
+	float time = time;
 	curTimer_ = ((time > 0.0f) ? time : 0.0f);
 }

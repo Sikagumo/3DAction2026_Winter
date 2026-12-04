@@ -34,7 +34,7 @@ public:
 	void ClearTargetFrame(void);
 
 	/// @brief 対象フレーム判定
-	bool IsTargetFrame(int _frameIdx) const;
+	bool IsTargetFrame(int frameIdx) const;
 
 	/// @brief 線分とモデルの最近接(startに近い)衝突ポリゴンを取得
 	/// @param start 線分始点

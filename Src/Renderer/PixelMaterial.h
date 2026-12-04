@@ -22,59 +22,64 @@ public:
 		MAX
 	};
 
-	/// <summary>
-	/// コンストラクタ
-	/// </summary>
-	/// <param name="shaderFileName">シェーダーファイル名</param>
-	/// <param name="constBufFloat4Size">定数バッファの確保サイズ(FLOAT4をいくつ作るか)</param>
-	PixelMaterial(std::string shaderFileName, int constBufFloat4Size);
+	/// @brief コンストラクタ
+	/// @param shaderFileName シェーダーファイル名
+	/// @param constBufFloat4Size 定数バッファの確保サイズ(FLOAT4をいくつ作るか)
+	PixelMaterial(const std::string& shaderFileName, int constBufFloat4Size);
 
-	// デストラクタ
+	/// @brief デストラクタ
 	~PixelMaterial(void);
 
-	// 定数バッファを追加
-	void AddConstBuf(const FLOAT4& contBuf);
+	/// @brief 定数バッファを追加
+	/// @param constBuf 追加する定数データ
+	void AddConstBuf(const FLOAT4& constBuf);
 
-	// 定数バッファを更新
-	void SetConstBuf(int idx, const FLOAT4& contBuf);
+	/// @brief 定数バッファを更新
+	/// @param idx 更新するインデックス
+	/// @param constBuf 更新する定数データ
+	void SetConstBuf(int idx, const FLOAT4& constBuf);
 
-	// テクスチャバッファを追加
+	/// @brief テクスチャバッファを追加
+	/// @param texDiffuse 追加するテクスチャハンドル
 	void AddTextureBuf(int texDiffuse);
 
-	// テクスチャを更新
+	/// @brief テクスチャを更新
+	/// @param idx 更新するインデックス
+	/// @param texDiffuse 更新するテクスチャハンドル
 	void SetTextureBuf(int idx, int texDiffuse);
 
-	// シェーダ
-	int GetShader(void) const;
+	/// @brief シェーダハンドル取得
+	int GetShader(void) const { return shader_; }
 
-	// 定数バッファハンドル
-	int GetConstBuf(void) const;
+	/// @brief 定数バッファハンドル取得
+	int GetConstBuf(void) const { return constBuf_; }
 
-	// 定数バッファ
-	const std::vector<FLOAT4>& GetConstBufs(void) const;
+	/// @brief 定数バッファ配列取得
+	const std::vector<FLOAT4>& GetConstBufs(void) const { return constBufs_; }
 
-	// 画像
-	const std::vector<int>& GetTextures(void) const;
+	/// @brief テクスチャ配列取得
+	const std::vector<int>& GetTextures(void) const { return textures_; }
 
-	// テクスチャアドレスを取得
-	TEXADDRESS GetTextureAddress(void) const;
+	/// @brief テクスチャアドレス取得
+	TEXADDRESS GetTextureAddress(void) const { return texAddress_; }
 
-	// テクスチャアドレスを設定
-	void SetTextureAddress(TEXADDRESS texA);
+	/// @brief テクスチャアドレス設定
+	void SetTextureAddress(TEXADDRESS texA) { texAddress_ = texA; }
+
 
 private:
 
-	// シェーダ
-	int shader_;
+	// シェーダハンドル
+	int shader_ = -1;
 
 	// 定数バッファの確保サイズ(FLOAT4をいくつ作るか)
-	int constBufFloat4Size_;
+	int constBufFloat4Size_ = 0;
 
 	// 定数バッファハンドル
-	int constBuf_;
+	int constBuf_ = -1;
 
 	// テクスチャアドレス
-	TEXADDRESS texAddress_;
+	TEXADDRESS texAddress_ = TEXADDRESS::CLAMP;
 
 	// 定数バッファ
 	std::vector<FLOAT4> constBufs_;

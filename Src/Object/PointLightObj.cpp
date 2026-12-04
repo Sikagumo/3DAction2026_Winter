@@ -9,11 +9,11 @@
 #include "Player.h"
 #include "ActorBase.h"
 
-PointLightObj::PointLightObj(const VECTOR& _pos, float _scale)
+PointLightObj::PointLightObj(const VECTOR& pos, float scale)
 	: ActorBase::ActorBase()
-	, scale_(_scale)
+	, scale_(scale)
 {
-	transform_.pos = _pos;
+	transform_.pos = pos;
 }
 
 PointLightObj::~PointLightObj(void)

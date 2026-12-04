@@ -6,120 +6,120 @@
 #include "../Object/Collider/ColliderCapsule.h"
 
 
-bool UtilityCollision::IsHitBoxToBox(const Vector2& pos1, const Vector2& _size1, const Vector2& pos2, const Vector2& _size2)
+bool UtilityCollision::IsHitBoxToBox(const Vector2& pos1, const Vector2& size1, const Vector2& pos2, const Vector2& size2)
 {
-	/*@2D‹éŒ`“–‚½‚è”»’èˆ—@*/
-	bool isX = (pos1.x < (pos2.x + _size2.x)) && ((pos1.x + _size1.x) > pos2.x);
-	bool isY = (pos1.y < (pos2.y + _size2.y)) && ((pos1.y + _size1.y) > pos2.y);
+	/*ã€€2DçŸ©å½¢å½“ãŸã‚Šåˆ¤å®šå‡¦ç†ã€€*/
+	bool isX = (pos1.x < (pos2.x + size2.x)) && ((pos1.x + size1.x) > pos2.x);
+	bool isY = (pos1.y < (pos2.y + size2.y)) && ((pos1.y + size1.y) > pos2.y);
 
 	return (isX && isY);
 }
-bool UtilityCollision::IsHitBoxToBox(const VECTOR& pos1, const VECTOR& _size1, const VECTOR& pos2, const VECTOR& _size2)
+bool UtilityCollision::IsHitBoxToBox(const VECTOR& pos1, const VECTOR& size1, const VECTOR& pos2, const VECTOR& size2)
 {
-	/*@3D‹éŒ`“–‚½‚è”»’èˆ—@*/
+	/*ã€€3DçŸ©å½¢å½“ãŸã‚Šåˆ¤å®šå‡¦ç†ã€€*/
 
-	bool isX = (pos1.x < (pos2.x + _size2.x)) && ((pos1.x + _size1.x) > _size2.x);
-	bool isY = (pos1.y < (pos2.y + _size2.y)) && ((pos1.y + _size1.y) > _size2.y);
-	bool isZ = (pos1.z < (pos2.z + _size2.z)) && ((pos1.z + _size1.z) > _size2.z);
+	bool isX = (pos1.x < (pos2.x + size2.x)) && ((pos1.x + size1.x) > size2.x);
+	bool isY = (pos1.y < (pos2.y + size2.y)) && ((pos1.y + size1.y) > size2.y);
+	bool isZ = (pos1.z < (pos2.z + size2.z)) && ((pos1.z + size1.z) > size2.z);
 
 	return (isX && isY && isZ);
 }
 
 bool UtilityCollision::IsHitCircleCollision2D(const Vector2& pos1, float capsuleRadius1, const Vector2& pos2, float capsuleRadius2)
 {
-	/*@2D‰~Œ`“–‚½‚è”»’èˆ—@*/
+	/*ã€€2Då††å½¢å½“ãŸã‚Šåˆ¤å®šå‡¦ç†ã€€*/
 
-	// —¼Ò‚ÌÀ•W‚Ì‹——£‚ğæ“¾
+	// ä¸¡è€…ã®åº§æ¨™ã®è·é›¢ã‚’å–å¾—
 	Vector2 dis = pos1;
 	dis.x -= pos2.x;
 	dis.y -= pos2.y;
 
 
 	float midPos = static_cast<float>((dis.x * dis.x) + (dis.y * dis.y));
-	float rad = (capsuleRadius1 + capsuleRadius2); // —¼Ò‚Ì”¼Œa
+	float rad = (capsuleRadius1 + capsuleRadius2); // ä¸¡è€…ã®åŠå¾„
 
-	// —¼Ò‚Ì‹——£‚ª”¼Œa‚æ‚è‚à’Z‚¢Atrue
+	// ä¸¡è€…ã®è·é›¢ãŒåŠå¾„ã‚ˆã‚Šã‚‚çŸ­ã„æ™‚ã€true
 	return (midPos <= (rad * rad));
 }
 
 bool UtilityCollision::IsHitSphereToSphere(const VECTOR& pos1, float capsuleRadius1,
 	                                       const VECTOR& pos2, float capsuleRadius2)
 {
-	/*@3D‰~Œ`“¯m‚Ì“–‚½‚è”»’èˆ—@*/
+	/*ã€€3Då††å½¢åŒå£«ã®å½“ãŸã‚Šåˆ¤å®šå‡¦ç†ã€€*/
 
-	// —¼Ò‚ÌÀ•W‚Ì‹——£‚ğæ“¾
+	// ä¸¡è€…ã®åº§æ¨™ã®è·é›¢ã‚’å–å¾—
 	VECTOR dis = pos1;
 
-	// À•W‚ğŒ¸Z
+	// åº§æ¨™ã‚’æ¸›ç®—
 	dis = VSub(dis, pos2);
 
 
-	// ƒxƒNƒgƒ‹ŠÔ‚Ì’·‚³
+	// ãƒ™ã‚¯ãƒˆãƒ«é–“ã®é•·ã•
 	float length = ((dis.x * dis.x) + (dis.y * dis.y) + (dis.z * dis.z));
 
-	// —¼Ò‚Ì”¼Œa
+	// ä¸¡è€…ã®åŠå¾„
 	float rad = (capsuleRadius1 + capsuleRadius2);
 
-	// —¼Ò‚Ì‹——£‚ª”¼Œa‚æ‚è‚à’Z‚¢Atrue
+	// ä¸¡è€…ã®è·é›¢ãŒåŠå¾„ã‚ˆã‚Šã‚‚çŸ­ã„æ™‚ã€true
 	return (length <= (rad * rad));
 }
 
 bool UtilityCollision::IsHitSphereToCapsule(const VECTOR& spherePos, float sphereRadius,
 	                                        const VECTOR& capTopPos1, const VECTOR& capBottomPos2, float capRadius)
 {
-	/*@‹…‘Ì‚ÆƒJƒvƒZƒ‹‚Ì“–‚½‚è”»’è@*/
+	/*ã€€çƒä½“ã¨ã‚«ãƒ—ã‚»ãƒ«ã®å½“ãŸã‚Šåˆ¤å®šã€€*/
 
-	// “–‚½‚è”»’è”¼Œa‚ª0‚Ìê‡Afalse
+	// å½“ãŸã‚Šåˆ¤å®šåŠå¾„ãŒ0ã®å ´åˆã€false
 	if (sphereRadius <= 0.0f || capRadius <= 0.0f) { return false; }
 
 	bool ret = false;
 
-	// ƒJƒvƒZƒ‹‹…‘Ì‚Ì’†S‚ğŒq‚®ƒxƒNƒgƒ‹
+	// ã‚«ãƒ—ã‚»ãƒ«çƒä½“ã®ä¸­å¿ƒã‚’ç¹‹ããƒ™ã‚¯ãƒˆãƒ«
 	VECTOR cap1to2 = VSub(capBottomPos2, capTopPos1);
 
-	// ƒxƒNƒgƒ‹‚ğ³‹K‰»
+	// ãƒ™ã‚¯ãƒˆãƒ«ã‚’æ­£è¦åŒ–
 	VECTOR cap1to2ENor = VNorm(cap1to2);
 
 
-	// ƒJƒvƒZƒ‹Œq‚¬‚Ì’PˆÊƒxƒNƒgƒ‹‚ÆA
-	// ‚»‚ÌƒxƒNƒgƒ‹Œ³‚©‚ç‹…‘Ì‚Ö‚ÌƒxƒNƒgƒ‹‚Ì“àÏ‚ğæ‚é
+	// ã‚«ãƒ—ã‚»ãƒ«ç¹‹ãã®å˜ä½ãƒ™ã‚¯ãƒˆãƒ«ã¨ã€
+	// ãã®ãƒ™ã‚¯ãƒˆãƒ«å…ƒã‹ã‚‰çƒä½“ã¸ã®ãƒ™ã‚¯ãƒˆãƒ«ã®å†…ç©ã‚’å–ã‚‹
 	float dot = VDot(cap1to2ENor, VSub(spherePos, capTopPos1));
 
-	// “àÏ‚Å‹‚ß‚½Ë‰e‹——£‚ğg‚Á‚ÄAƒJƒvƒZƒ‹Œq‚¬ã‚ÌÀ•W‚ğæ‚é
+	// å†…ç©ã§æ±‚ã‚ãŸå°„å½±è·é›¢ã‚’ä½¿ã£ã¦ã€ã‚«ãƒ—ã‚»ãƒ«ç¹‹ãä¸Šã®åº§æ¨™ã‚’å–ã‚‹
 	VECTOR capRidePos = VAdd(capTopPos1, VScale(cap1to2ENor, dot));
 
-	// ƒJƒvƒZƒ‹Œq‚¬‚ÌƒxƒNƒgƒ‹‚Ì’·‚³‚ğæ‚é
+	// ã‚«ãƒ—ã‚»ãƒ«ç¹‹ãã®ãƒ™ã‚¯ãƒˆãƒ«ã®é•·ã•ã‚’å–ã‚‹
 	float len = static_cast<float>(UtilityMath::Magnitude(cap1to2));
 
-	// ‹…‘Ì‚ªƒJƒvƒZƒ‹Œq‚¬ã‚É‚¢‚é‚©”»•Ê‚·‚é‚½‚ßA”ä—¦‚ğæ‚é
+	// çƒä½“ãŒã‚«ãƒ—ã‚»ãƒ«ç¹‹ãä¸Šã«ã„ã‚‹ã‹åˆ¤åˆ¥ã™ã‚‹ãŸã‚ã€æ¯”ç‡ã‚’å–ã‚‹
 	float rate = (dot / len);
 
 	VECTOR centerPos;
 
 
-	// ‹…‘Ì‚ÌˆÊ’u‚ª‚RƒGƒŠƒA‚É•ªŠ„‚³‚ê‚½ƒJƒvƒZƒ‹Œ`ó‚Ì‚Ç‚±‚É‚¢‚é‚©”»•Ê
+	// çƒä½“ã®ä½ç½®ãŒï¼“ã‚¨ãƒªã‚¢ã«åˆ†å‰²ã•ã‚ŒãŸã‚«ãƒ—ã‚»ãƒ«å½¢çŠ¶ã®ã©ã“ã«ã„ã‚‹ã‹åˆ¤åˆ¥
 	if (rate > 0.0f && rate <= 1.0f)
 	{
-		// ‡@‹…‘Ì‚ªƒJƒvƒZƒ‹Œq‚¬ã‚É‚¢‚é
+		// â‘ çƒä½“ãŒã‚«ãƒ—ã‚»ãƒ«ç¹‹ãä¸Šã«ã„ã‚‹
 		centerPos = VAdd(capTopPos1, VScale(cap1to2ENor, dot));
 	}
 	else if (rate > 1.0f)
 	{
-		// ‡A‹…‘Ì‚ªƒJƒvƒZƒ‹‚ÌI“_‘¤‚É‚¢‚é
+		// â‘¡çƒä½“ãŒã‚«ãƒ—ã‚»ãƒ«ã®çµ‚ç‚¹å´ã«ã„ã‚‹
 		centerPos = capBottomPos2;
 	}
 	else if (rate < 0.0f)
 	{
-		// ‡B‹…‘Ì‚ªƒJƒvƒZƒ‹‚Ìn“_‘¤‚É‚¢‚é
+		// â‘¢çƒä½“ãŒã‚«ãƒ—ã‚»ãƒ«ã®å§‹ç‚¹å´ã«ã„ã‚‹
 		centerPos = capTopPos1;
 	}
 	else
 	{
-		// ‚±‚±‚É‚«‚Ä‚Í‚¢‚¯‚È‚¢
+		// ã“ã“ã«ãã¦ã¯ã„ã‘ãªã„
 		return false;
 	}
 
-	// ‹…‘Ì“¯m‚Ì“–‚½‚è”»’è
+	// çƒä½“åŒå£«ã®å½“ãŸã‚Šåˆ¤å®š
 	if (IsHitSphereToSphere(centerPos, capRadius, spherePos, sphereRadius))
 	{
 		ret = true;
@@ -131,7 +131,7 @@ bool UtilityCollision::IsHitSphereToCapsule(const ColliderSphere& sphere, const 
 {
 	if (sphere.GetRadius() <= 0.0f || capsule.GetRadius() <= 0.0f)
 	{
-		// ”¼Œa‚ª0ˆÈ‰º‚ÌAfalse
+		// åŠå¾„ãŒ0ä»¥ä¸‹ã®æ™‚ã€false
 		return false;
 	}
 
@@ -144,14 +144,14 @@ bool UtilityCollision::IsHitCapsuleToCapsule(const VECTOR& capsuleTop1, const VE
 {
 	bool ret = false;
 
-	// Å’Z‹——£
+	// æœ€çŸ­è·é›¢
 	VECTOR near1, near2;
 
 	float dis = _CapPointBitween(
 		capsuleTop1, capBottom1, near1,
 		capsuleTop2, capBottom2, near2);
 
-	// ƒJƒvƒZƒ‹‚ÌÅ’Z‹——£‚ª”¼Œa‚Ì‡ŒvˆÈ‰º‚ÌAÕ“Ë
+	// ã‚«ãƒ—ã‚»ãƒ«ã®æœ€çŸ­è·é›¢ãŒåŠå¾„ã®åˆè¨ˆä»¥ä¸‹ã®æ™‚ã€è¡çª
 	if (dis <= (capsuleRadius1 + capsuleRadius2))
 	{
 		ret = true;
@@ -162,60 +162,60 @@ bool UtilityCollision::IsHitCapsuleToCapsule(const ColliderCapsule& capsule1, co
 {
 	if (capsule1.GetRadius() <= 0.0f || capsule2.GetRadius() <= 0.0f)
 	{
-		// ”¼Œa‚ª0ˆÈ‰º‚ÌAfalse
+		// åŠå¾„ãŒ0ä»¥ä¸‹ã®æ™‚ã€false
 		return false;
 	}
 
-	return IsHitCapsuleToCapsule(capsule1.GetLocalPosTop(), capsule1.GetLocalPosDown(), capsule1.GetRadius()
-		, capsule2.GetLocalPosTop(), capsule2.GetLocalPosDown(), capsule2.GetRadius());
+	return IsHitCapsuleToCapsule(capsule1.GetPosTop(), capsule1.GetPosDown(), capsule1.GetRadius()
+		, capsule2.GetPosTop(), capsule2.GetPosDown(), capsule2.GetRadius());
 }
 
 void UtilityCollision::CollisionsReflectXZ(VECTOR& targetPos1, float targetRad1, VECTOR& targetPos2, float targetRad2)
 {
 	VECTOR target1XZ = { targetPos1.x, 0.0f, targetPos1.z };
 	VECTOR target2XZ = { targetPos2.x, 0.0f, targetPos2.z };;
-	// ”½”­•ûŒü
+	// åç™ºæ–¹å‘
 	VECTOR target1RefDir = VNorm(VSub(target2XZ, target1XZ));
 	VECTOR target2RefDir = VNorm(VSub(target1XZ, target2XZ));
 
-	// ƒIƒuƒWƒFƒNƒgŠÔ‚Ì‹——£
+	// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆé–“ã®è·é›¢
 	float size = VSize(VSub(target1XZ, target2XZ));
 
 	float offset = ((targetRad1 + targetRad2) - abs(size));
 
-	// —¼Ò‚ğ‹Ï“™‚É”½”­‚³‚¹‚é
+	// ä¸¡è€…ã‚’å‡ç­‰ã«åç™ºã•ã›ã‚‹
 	target1XZ = VAdd(target1XZ, VScale(target1RefDir, (offset / 2)));
 	target2XZ = VAdd(target2XZ, VScale(target2RefDir, (offset / 2)));
 
-	// ˆÊ’u‚ğ”½‰f
+	// ä½ç½®ã‚’åæ˜ 
 	targetPos1 = { target1XZ.x, targetPos1.y, target1XZ.z };
 	targetPos2 = { target2XZ.x, targetPos2.y, target2XZ.z };
 }
-VECTOR UtilityCollision::CollisionReflectXZ(float targetPosY, const VECTOR& fromPos, float fromRad, const VECTOR& _toPos, float _toRad)
+VECTOR UtilityCollision::CollisionReflectXZ(float targetPosY, const VECTOR& fromPos, float fromRad, const VECTOR& toPos, float toRad)
 {
 	VECTOR ret = UtilityMath::VECTOR_ZERO;
 
-	// ƒIƒuƒWƒFƒNƒgŠÔ‚Ì‹——£
-	VECTOR diff = VSub(fromPos, _toPos);
+	// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆé–“ã®è·é›¢
+	VECTOR diff = VSub(fromPos, toPos);
 	diff.y = 0.0f;
 
-	// ”½”­•ûŒü
+	// åç™ºæ–¹å‘
 	VECTOR refDir = VNorm(diff);
 
 	float size = VSize(diff);
 	/*
-	// ”½”­‚·‚é’l(ƒIƒuƒWƒFƒNƒg“¯m‚Ì”¼Œa-‹——£)
-	float offset = ((fromRad + _toRad) - size)	;
+	// åç™ºã™ã‚‹å€¤(ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆåŒå£«ã®åŠå¾„-è·é›¢)
+	float offset = ((fromRad + toRad) - size)	;
 
 	if (offset > 0.0f)
 	{
-		// ‰¡”½”­•ûŒü‚ğ³‹K‰»
+		// æ¨ªåç™ºæ–¹å‘ã‚’æ­£è¦åŒ–
 		VECTOR refDirXZ = VNorm(diff);
 		ret = VScale(refDirXZ, offset);
 		ret.y = 0.0f;
 	}*/
 
-	// ”½”­Œã‚ÌˆÊ’u‚ğŠ„‚è“–‚Ä
+	// åç™ºå¾Œã®ä½ç½®ã‚’å‰²ã‚Šå½“ã¦
 	ret = VAdd(refDir, ret);
 	ret.y = targetPosY;
 
@@ -225,92 +225,91 @@ VECTOR UtilityCollision::CollisionReflectXZ(float targetPosY, const VECTOR& from
 float UtilityCollision::_CapPointBitween(const VECTOR& capsuleTop1, const VECTOR& capBottom1, VECTOR& capCtc1,
 	                                     const VECTOR& capsuleTop2, const VECTOR& capBottom2, VECTOR& capCtc2)
 {
-	/*@ƒJƒvƒZƒ‹“¯m‚Ì“–‚½‚è”»’è@*/
+	/* ã‚«ãƒ—ã‚»ãƒ«åŒå£«ã®æœ€çŸ­è·é›¢è¨ˆç®— */
 
+	// ã‚¼ãƒ­é™¤ç®—ãƒ»ç¸®é€€åˆ¤å®šç”¨ã®å¾®å°å€¤
+	constexpr float EPSILON = 1e-6f;
 
-	bool ret = false;
+	// å„ã‚«ãƒ—ã‚»ãƒ«ã®å§‹ç‚¹(Top)ã‹ã‚‰çµ‚ç‚¹(Bottom)ã¸ã®æ–¹å‘ãƒ™ã‚¯ãƒˆãƒ«
+	VECTOR capVec1 = VSub(capBottom1, capsuleTop1);
+	VECTOR capVec2 = VSub(capBottom2, capsuleTop2);
 
-	// ƒJƒvƒZƒ‹‚P‚Ì•ûŒüƒxƒNƒgƒ‹
-	VECTOR capVec1 = VSub(capsuleTop1, capBottom1);
+	// ã‚«ãƒ—ã‚»ãƒ«2ã®å§‹ç‚¹ã‹ã‚‰ã‚«ãƒ—ã‚»ãƒ«1ã®å§‹ç‚¹ã¸å‘ã‹ã†ãƒ™ã‚¯ãƒˆãƒ«
+	VECTOR r = VSub(capsuleTop1, capsuleTop2);
 
-	// ƒJƒvƒZƒ‹‚Q‚Ì•ûŒüƒxƒNƒgƒ‹
-	VECTOR capVec2 = VSub(capsuleTop2, capBottom2);
-
-	// ‚Q‚Â‚Ì”¼Œa‚Ì‡Œv
-	VECTOR radius = VSub(capsuleTop1, capsuleTop2);
-
-
-	// “àÏ
+	// å„ç·šåˆ†ã®é•·ã•ã®2ä¹—ã¨å†…ç©
 	float capLine1 = VDot(capVec1, capVec1);
 	float capLine2 = VDot(capVec2, capVec2);
-	float capRad = VDot(capVec2, radius);
+	float f = VDot(capVec2, r);
 
+	float start = 0.0f;
+	float term = 0.0f;
 
-	float s, t;
-
-	// —¼•û‚Ìü•ª‚ª“_‚Ìê‡(ŒvZŒë·‚ğl—¶)
-	if (capLine1 <= 1e-6f && capLine2 <= 1e-6f)
+	// ä¸¡æ–¹ã®ç·šåˆ†ãŒç‚¹ã«ç¸®é€€ã—ã¦ã„ã‚‹å ´åˆ
+	if (capLine1 <= EPSILON && capLine2 <= EPSILON)
 	{
-		s = t = 0.0f;
-
+		start = 0.0f;
+		term = 0.0f;
 		capCtc1 = capsuleTop1;
 		capCtc2 = capsuleTop2;
-
-		// ƒxƒNƒgƒ‹“¯m‚ÌÚ“_“¯m‚Ì‹——£‚ğ•Ô‚·
 		return VSize(VSub(capCtc1, capCtc2));
 	}
 
-	// ü•ª‚P‚ª“_‚Ìê‡(ŒvZŒë·‚ğl—¶)
-	if (capLine1 <= 1e-6f)
+	// ç·šåˆ†1ã®ã¿ãŒç‚¹ã«ç¸®é€€ã—ã¦ã„ã‚‹å ´åˆ
+	if (capLine1 <= EPSILON)
 	{
-		s = 0.0f;
-		t = (capRad / capLine1);
-
-
-		t = fmaxf(0.0f, fminf(1.0f, t));
+		start = 0.0f;
+		// ç·šåˆ†2ä¸Šã§ç·šåˆ†1(ç‚¹)ã«æœ€ã‚‚è¿‘ã„ä½ç½®ã‚’æ±‚ã‚ã‚‹
+		term = fmaxf(0.0f, fminf(1.0f, f / capLine2));
 	}
-
-	// ü•ª‚Q‚ª“_‚Ìê‡(ŒvZŒë·‚ğl—¶)
-	else if (capLine2 <= 1e-6f)
-	{
-		t = 0.0f;
-		s = -VDot(capVec1, radius) / capLine1;
-
-		t = fmaxf(0.0f, fminf(1.0f, s));
-	}
-
-	// ’Êí
 	else
 	{
-		float b = VDot(capVec1, capVec2);
+		float c = VDot(capVec1, r);
 
-		float denom = (capLine1 * capLine2) - (b * b);
-
-		if (denom != 0)
+		// ç·šåˆ†2ã®ã¿ãŒç‚¹ã«ç¸®é€€ã—ã¦ã„ã‚‹å ´åˆ
+		if (capLine2 <= EPSILON)
 		{
-			s = fmaxf(0.0f, fminf(1.0f, (b * capRad - VDot(capVec1, radius) * capLine2)));
+			term = 0.0f;
+			// ç·šåˆ†1ä¸Šã§ç·šåˆ†2(ç‚¹)ã«æœ€ã‚‚è¿‘ã„ä½ç½®ã‚’æ±‚ã‚ã‚‹
+			start = fmaxf(0.0f, fminf(1.0f, -c / capLine1));
 		}
+		// ä¸¡æ–¹ã¨ã‚‚ç·šåˆ†ã¨ã—ã¦é•·ã•ã‚’æŒã¤é€šå¸¸æ™‚
 		else
 		{
-			s = 0.0f;
-		}
+			float b = VDot(capVec1, capVec2);
+			float denom = (capLine1 * capLine2) - (b * b);
 
-		t = (b * s + capRad) / capLine2;
+			// 2ç·šåˆ†ãŒå¹³è¡Œã§ãªã„å ´åˆã¯æœ€çŸ­è·é›¢ã¨ãªã‚‹sã‚’ç®—å‡º(å¹³è¡Œæ™‚ã¯s = 0.0fã‚’ä»®ç½®ã)
+			if (denom > EPSILON)
+			{
+				start = fmaxf(0.0f, fminf(1.0f, (b * f - c * capLine2) / denom));
+			}
+			else
+			{
+				start = 0.0f;
+			}
 
-		if (t < 0.0f)
-		{
-			t = 0.0f;
-			s = fmaxf(0.0f, fminf(1.0f, -VDot(capVec1, radius) / capLine1));
-		}
-		else if (t > 1.0f)
-		{
-			t = 1.0f;
-			s = fmaxf(0.0f, fminf(1.0f, (b - VDot(capVec1, radius)) / capLine1));
+			// ç®—å‡ºã—ãŸsã«å¯¾å¿œã™ã‚‹ç·šåˆ†2ä¸Šã®ä½ç½®tã‚’ç®—å‡º
+			term = (b * start + f) / capLine2;
+
+			// termãŒ[0, 1]ã®ç¯„å›²å¤–ã«å‡ºãŸå ´åˆã¯ç«¯ã«ã‚¯ãƒ©ãƒ³ãƒ—ã—ã€sã‚’å†è¨ˆç®—ã™ã‚‹
+			if (term < 0.0f)
+			{
+				term = 0.0f;
+				start = fmaxf(0.0f, fminf(1.0f, -c / capLine1));
+			}
+			else if (term > 1.0f)
+			{
+				term = 1.0f;
+				start = fmaxf(0.0f, fminf(1.0f, (b - c) / capLine1));
+			}
 		}
 	}
 
-	capCtc1 = VAdd(capsuleTop1, VScale(capVec1, s));
-	capCtc2 = VAdd(capsuleTop2, VScale(capVec2, t));
+	// ãã‚Œãã‚Œã®ç·šåˆ†ä¸Šã®æœ€è¿‘æ¥ç‚¹ã‚’ç®—å‡º
+	capCtc1 = VAdd(capsuleTop1, VScale(capVec1, start));
+	capCtc2 = VAdd(capsuleTop2, VScale(capVec2, term));
 
+	// æœ€è¿‘æ¥ç‚¹åŒå£«ã®è·é›¢ã‚’è¿”ã™
 	return VSize(VSub(capCtc1, capCtc2));
 }

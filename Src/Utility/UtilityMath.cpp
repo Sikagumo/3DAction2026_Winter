@@ -546,16 +546,16 @@ float UtilityMath::RandRangeF(float min, float max)
 	return (min + static_cast<float>(rand()) / static_cast<float>(RAND_MAX) * (max - min));
 }
 
-VECTOR UtilityMath::GetNearestPointOnSegment(const VECTOR& _startPos, const VECTOR& _endPos, const VECTOR& targetPos)
+VECTOR UtilityMath::GetNearestPointOnSegment(const VECTOR& startPos, const VECTOR& endPos, const VECTOR& targetPos)
 {
-	VECTOR segmentVec = VSub(_endPos, _startPos);
-	VECTOR toTargetVec = VSub(targetPos, _startPos);
+	VECTOR segmentVec = VSub(endPos, startPos);
+	VECTOR toTargetVec = VSub(targetPos, startPos);
 
 	float lenSquare = static_cast<float>(SqrMagnitude(segmentVec));
 
 	if (lenSquare < 1e-6)
 	{
-		return _startPos;
+		return startPos;
 	}
 
 	float segmentRatio = VDot(toTargetVec, segmentVec) / lenSquare;
@@ -563,7 +563,7 @@ VECTOR UtilityMath::GetNearestPointOnSegment(const VECTOR& _startPos, const VECT
 	if (segmentRatio < 0.0f) { segmentRatio = 0.0f; }
 	if (segmentRatio > 1.0f) { segmentRatio = 1.0f; }
 
-	VECTOR nearestPos = VAdd(_startPos, VScale(segmentVec, segmentRatio));
+	VECTOR nearestPos = VAdd(startPos, VScale(segmentVec, segmentRatio));
 
 	return nearestPos;
 }

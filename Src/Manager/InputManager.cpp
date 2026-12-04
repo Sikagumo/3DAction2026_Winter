@@ -50,7 +50,7 @@ void InputManager::Initialize(void)
 	RegisterTrigger(TYPE::PLAYER_DASH, { KEY_INPUT_LSHIFT, KEY_INPUT_RSHIFT, }, { BTN::L_STICK }, { });
 	RegisterTrigger(TYPE::PLAYER_DEFENSE, { }, { BTN::RB_LEFT }, { }, MOUSE::CLICK_RIGHT);
 	RegisterTrigger(TYPE::PLAYER_DODGE, { KEY_INPUT_SPACE }, { BTN::RB_BOTTOM }, { });
-	RegisterTrigger(TYPE::PLAYER_DRAIN, { KEY_INPUT_C }, { BTN::RB_BOTTOM }, { });
+	RegisterTrigger(TYPE::PLAYER_RECOVERY, { KEY_INPUT_E }, { BTN::CROSS_TOP }, { });
 
 	RegisterTrigger(TYPE::CAMERA_TILT_UP, { }, { }, { STICK::R_STICK_UP }, MOUSE::MOVE_UP);
 	RegisterTrigger(TYPE::CAMERA_TILT_DOWN, { }, { }, { STICK::R_STICK_DOWN }, MOUSE::MOVE_UP);
@@ -140,9 +140,9 @@ void InputManager::SetMousePos(const Vector2& pos)
 	input_->SetMousePos(pos);
 }
 
-void InputManager::SetCursorMode(Input::CURSOR_MODE _mode)
+void InputManager::SetCursorMode(Input::CURSOR_MODE mode)
 {
-	input_->SetCursorMode(_mode);
+	input_->SetCursorMode(mode);
 }
 
 Vector2 InputManager::GetMousePos(void) const
@@ -166,7 +166,7 @@ Vector2 InputManager::GetKnockRStickSize(Input::JOYPAD_NO num) const
 	return Vector2(padInfo.AKeyRX, padInfo.AKeyRY);
 }
 
-VECTOR InputManager::GetDirXZ_LStick(Input::JOYPAD_NO num, float _threshold) const
+VECTOR InputManager::GetDirXZ_LStick(Input::JOYPAD_NO num, float threshold) const
 {
 	VECTOR ret = {};
 
@@ -180,13 +180,13 @@ VECTOR InputManager::GetDirXZ_LStick(Input::JOYPAD_NO num, float _threshold) con
 
 	// 平方根により、おおよその最大値が1.0となる
 	float len = sqrtf((dirX * dirX) + (dirZ * dirZ));
-	if (len < _threshold)
+	if (len < threshold)
 	{
 		return ret;
 	}
 
 	// デッドゾーン境界から再スケーリング(可変デッドゾーン)
-	float scale = (len - _threshold) / (1.0f - _threshold);
+	float scale = (len - threshold) / (1.0f - threshold);
 	dirX = (dirX / len) * scale;
 	dirZ = (dirZ / len) * scale;
 
@@ -196,7 +196,7 @@ VECTOR InputManager::GetDirXZ_LStick(Input::JOYPAD_NO num, float _threshold) con
 	return ret;
 }
 
-VECTOR InputManager::GetDirXZ_RStick(Input::JOYPAD_NO num, float _threshold) const
+VECTOR InputManager::GetDirXZ_RStick(Input::JOYPAD_NO num, float threshold) const
 {
 	VECTOR ret = {};
 
@@ -211,13 +211,13 @@ VECTOR InputManager::GetDirXZ_RStick(Input::JOYPAD_NO num, float _threshold) con
 
 	// 平方根により、おおよその最大値が1.0となる
 	float len = sqrtf((dirX * dirX) + (dirZ * dirZ));
-	if (len < _threshold)
+	if (len < threshold)
 	{
 		return ret;
 	}
 
 	// デッドゾーン境界から再スケーリング(可変デッドゾーン)
-	float scale = (len - _threshold) / (1.0f - _threshold);
+	float scale = (len - threshold) / (1.0f - threshold);
 	dirX = (dirX / len) * scale;
 	dirZ = (dirZ / len) * scale;
 

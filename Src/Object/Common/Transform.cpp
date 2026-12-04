@@ -20,24 +20,24 @@ Transform::Transform(void)
 
 void Transform::Update(void)
 {
-	// ëÂÇ´Ç≥
+	// Â§ß„Åç„Åï
 	matScl = MGetScale(scl);
 
-	// âÒì]
+	// ÂõûËª¢
 	rot = quaRot.ToEuler();
 	matRot = quaRot.ToMatrix();
 
-	// à íu
+	// ‰ΩçÁΩÆ
 	matPos = MGetTranslate(VAdd(pos, localPos));
 
-	// çsóÒÇÃçáê¨
+	// Ë°åÂàó„ÅÆÂêàÊàê
 	MATRIX mat = MGetIdent();
 	mat = MMult(mat, matScl);
 	Quaternion q = quaRot.Mult(quaRotLocal);
 	mat = MMult(mat, q.ToMatrix());
 	mat = MMult(mat, matPos);
 
-	// çsóÒÇÉÇÉfÉãÇ…îªíË
+	// Ë°åÂàó„Çí„É¢„Éá„É´„Å´Âà§ÂÆö
 	if (modelId != -1)
 	{
 		MV1SetMatrix(modelId, mat);
@@ -57,19 +57,19 @@ void Transform::DrawModelDir(void)
 	VECTOR drawPos;
 	unsigned int drawColor;
 
-	// Xé≤
+	// XËª∏
 	drawPos = VAdd(pos, VScale(GetRight(), DRAW_OFFSET));
 	drawColor = 0xaa0000;
 	DrawSphere3D(drawPos, DRAW_RADIUS, DRAW_DIM, drawColor, SPEC_COLOR, true);
 	DrawLine3D(pos, drawPos, drawColor);
 
-	// Yé≤
+	// YËª∏
 	drawPos = VAdd(pos, VScale(GetUp(), DRAW_OFFSET));
 	drawColor = 0x00aa00;
 	DrawSphere3D(drawPos, DRAW_RADIUS, DRAW_DIM, drawColor, SPEC_COLOR, true);
 	DrawLine3D(pos, drawPos, drawColor);
 
-	// Zé≤
+	// ZËª∏
 	drawPos = VAdd(pos, VScale(GetForward(), DRAW_OFFSET));
 	drawColor = 0x0000aa;
 	DrawSphere3D(drawPos, DRAW_RADIUS, DRAW_DIM, drawColor, SPEC_COLOR, true);
@@ -85,30 +85,33 @@ void Transform::SetModel(int modelHandleId)
 	Update();
 }
 
-void Transform::InitTransform(const VECTOR& _scl, const Quaternion& _rot, const Quaternion& _rotLocal
-								, const VECTOR& _pos, const VECTOR& _posLocal)
+void Transform::InitTransform(const VECTOR& scale, const Quaternion& rotation, const Quaternion& rotLocal
+								, const VECTOR& position, const VECTOR& posLocal)
 {
-	scl = _scl;
-	quaRot = _rot;
-	quaRotLocal = _rotLocal;
-	pos = _pos;
-	localPos = _posLocal;
+	scl = scale;
+	quaRot = rotation;
+	quaRotLocal = rotLocal;
+	pos = position;
+	localPos = posLocal;
 
 	Update();
 }
-void Transform::InitTransform(float _scl, const Quaternion& _rot, const Quaternion& _rotLocal
-								, const VECTOR& _pos, const VECTOR& _posLocal)
+
+void Transform::InitTransform(float scaleNum, const Quaternion& rotation, const Quaternion& rotLocal
+								, const VECTOR& pos, const VECTOR& posLocal)
 {
-	InitTransform({ _scl,_scl,_scl }, _rot, _rotLocal, _pos, _posLocal);
+	InitTransform({ scaleNum,scaleNum,scaleNum }, rotation, rotLocal, pos, posLocal);
 }
-void Transform::InitTransform(float _scl, const Quaternion& _rot, const Quaternion& _rotLocal)
+
+void Transform::InitTransform(float scaleNum, const Quaternion& rotation, const Quaternion& rotationLocal)
 {
-	scl = VGet(_scl, _scl, _scl);
-	quaRot = _rot;
-	quaRotLocal = _rotLocal;
+	scl = VGet(scaleNum, scaleNum, scaleNum);
+	quaRot = rotation;
+	quaRotLocal = rotationLocal;
 
 	Update();
 }
+
 void Transform::InitTransform(void)
 {
 	InitTransform(UtilityMath::VECTOR_ONE,
@@ -116,39 +119,38 @@ void Transform::InitTransform(void)
 				  UtilityMath::VECTOR_ZERO);
 }
 
-
-void Transform::Translate(const VECTOR& _movePow)
+void Transform::Translate(const VECTOR& movePow)
 {
-	pos = VAdd(pos, _movePow);
+	pos = VAdd(pos, movePow);
 	Update();
 }
-void Transform::Translate(const VECTOR& _dir, float _movePow)
+void Transform::Translate(const VECTOR& dir, float movePow)
 {
-	// ê≥ãKâªÇµÇƒà⁄ìÆ
-	VECTOR dir = UtilityMath::VNormalize(_dir);
-	VECTOR moveVec = VScale(dir, _movePow);
+	// Ê≠£Ë¶èÂåñ„Åó„Å¶ÁßªÂãï
+	VECTOR normDir = UtilityMath::VNormalize(dir);
+	VECTOR moveVec = VScale(normDir, movePow);
 	Translate(moveVec);
 }
 
-void Transform::Rotate(const Quaternion& rot)
+void Transform::Rotate(const Quaternion& rotation)
 {
-	quaRot = Quaternion::Mult(quaRot, rot);
+	quaRot = Quaternion::Mult(quaRot, rotation);
 	Update();
 }
-void Transform::Rotate(const VECTOR& _axis, float pow)
+void Transform::Rotate(const VECTOR& axis, float pow)
 {
-	Quaternion qua = Quaternion::AngleAxis(pow, _axis);
+	Quaternion qua = Quaternion::AngleAxis(pow, axis);
 	Rotate(qua);
 }
 
-void Transform::SetScale(float _scale)
+void Transform::SetScale(float scale)
 {
-	scl = VGet(_scale, _scale, _scale);
+	scl = VGet(scale, scale, scale);
 	Update();
 }
-void Transform::SetScale(float _scaleX, float _scaleY, float _scaleZ)
+void Transform::SetScale(float scaleX, float scaleY, float scaleZ)
 {
-	scl = VGet(_scaleX, _scaleY, _scaleZ);
+	scl = VGet(scaleX, scaleY, scaleZ);
 	Update();
 }
 

@@ -11,8 +11,8 @@
 #include "../../../Utility/MatrixUtility.h"
 #include "../../../Utility/ModelFrameUtility.h"
 #include "../../Common/AnimationController.h"
-#include "../../Common/ActionController.h"
-#include "../../Common/ActionPatternController.h"
+#include "../../Action/ActionController.h"
+#include "../../Action/ActionPatternController.h"
 #include "../../../Manager/InputManager.h"
 #include "../../../Manager/SceneManager.h"
 #include "../../../Camera/Camera.h"
@@ -28,21 +28,29 @@
 
 namespace
 {
+	constexpr const char* NAME_SLASH_SWEEP      = "Slash_Sweep";      // 薙ぎ払い残g気
+	constexpr const char* NAME_SLASH_UPWARD     = "Slash_Upward";     // 切り上げ斬撃
+	constexpr const char* NAME_SLASH_LEAPSTRIKE = "Slash_LeapStrike"; // 跳び斬撃
+	constexpr const char* NAME_SLASH_SLAMDOWN   = "Slash_SlamDown";   // 叩き斬撃
+	constexpr const char* NAME_STABBING_STAND   = "StabbingStand";    // その場突き刺し
+	constexpr const char* NAME_STABBING_HOLD    = "StabbingHold";     // 突進突き刺し
+	constexpr const char* NAME_DAMAGE = "Damage";
+	constexpr const char* NAME_DEFEAT = "Defeat";
+
 	constexpr float LOCAL_ROT_Y = 180.0f;
 	constexpr VECTOR START_POS = { 0.0f, 2.5f, 500.0f };
 	const float ATTACK_RADIUS = 10.0f;
 
 	// ローカル座標
 	static constexpr VECTOR LOCAL_POS_SWORD    = { 0.0f, 0.0f, 0.0f }; // 刀
-	static constexpr VECTOR LOCAL_POS_SCABBARD = { 0.0f, -16.5f, -10.0f }; // 鞘
+	static constexpr VECTOR LOCAL_POS_SCABBARD = { 0.0f, -0.0f, -10.0f }; // 鞘
 
 	// ローカル角度
 	static constexpr VECTOR LOCAL_ROT_SWORD    = { 175.0f, 0.0f, 0.0f }; // 刀
 	static constexpr VECTOR LOCAL_ROT_SCABBARD = { 72.5f, 0.0f, -90.0f }; // 鞘
 
 	// 剣の位置のフレーム
-	constexpr int FRAME_NUM_SWORD_POINT = 21;
-	constexpr int FRAME_NUM_SWORD = 21;
+	constexpr int FRAME_NUM_SWORD = 45;
 
 	// 衝突判定用線分開始
 	constexpr VECTOR COL_LINE_START_LOCAL_POS = { 0.0f, 100.0f, 0.0f };
@@ -59,17 +67,13 @@ namespace
 	// 攻撃位置ローカル座標
 	constexpr VECTOR COL_ATTACK_AREA_LOCAL_POS = { 0.0f, -60.0f, 0.0f };
 
-
-	// 衝突判定用カプセル球体半径
-	constexpr float COL_CAPSULE_RADIUS = 20.0f;
-
 	constexpr float PARRY_TIME = 0.875f;
 
 
 	/// @brief CSV由来のパラメータを行動コントローラに変換
 	ActionController::ActionParam ToControllerParam(
-		const std::unordered_map<StatusBoss::ACTION_TYPE, StatusBoss::ActionParam>& map,
-		StatusBoss::ACTION_TYPE type)
+		const std::unordered_map<std::string, StatusBoss::ActionParam>& map,
+		std::string type)
 	{
 		const auto it = map.find(type);
 		if (it == map.end())
@@ -127,7 +131,7 @@ void Boss::InitTransform(void)
 
 void Boss::UpdateSwordParam(void)
 {
-	VECTOR scl = {};
+	VECTOR scl = UtilityMath::VECTOR_ZERO;
 
 	// 刀を本体追従
 	ModelFrameUtility::GetFrameWorldMatrix(transform_.modelId, FRAME_NUM_SWORD, scl, sword_.matRot, sword_.pos);
@@ -181,40 +185,55 @@ void Boss::InitAnimationPost(void)
 {
 	constexpr VECTOR ANIMATION_LOCAL_POS = { 0.0f, 50.0f, 0.0f };
 
+	auto& animation = actionPattern_->GetAnimation();
 	// 立ち上がりアニメーション
-	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::STAND_UP)
-		, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::ANIMATION_STAND_UP)
+	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::STAND_UP)
 		, 30.0f);
 
 	// 待機アニメーション
-	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::IDLE)
-		, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::ANIMATION_IDLE)
+	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::IDLE)
 		, 30.0f);
 
 	// 歩行アニメーション
-	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::WALK)
-		, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::ANIMATION_WALK)
-		, ANIMATION_LOCAL_POS, 30.0f);
+	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::WALK)
+		, 30.0f);
 
-	// 弱攻撃アニメーション
-	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::ATTACK_LIGHT)
-		, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::ANIMATION_SLASH_LIGHT_1)
-		, actionStatus_.at(ACTION_TYPE::ATTACK_LIGHT).animationSpeed);
+	// 薙ぎ払い斬撃アニメーション
+	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::SLASH_SWEEP)
+		, GetActionParam(NAME_SLASH_SWEEP).animationSpeed);
 
-	// 強攻撃アニメーション
-	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::ATTACK_HEAVY)
-		, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::ANIMATION_SLASH_HEAVY)
-		, actionStatus_.at(ACTION_TYPE::ATTACK_HEAVY).animationSpeed);
+	// 切り上げ斬撃アニメーション
+	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::SLASH_UPWARD)
+		, GetActionParam(NAME_SLASH_UPWARD).animationSpeed);
+
+	// 跳び斬撃アニメーション
+	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::SLASH_LEAPSTRIKE)
+		, GetActionParam(NAME_SLASH_LEAPSTRIKE).animationSpeed);
+
+	// 叩きつけ斬撃アニメーション
+	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::SLASH_SLAMDOWN)
+		, GetActionParam(NAME_SLASH_SLAMDOWN).animationSpeed);
 
 	// 被ダメージアニメーション
-	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::DAMAGE)
+	animation->AddExternal(static_cast<int>(ANIMATION_TYPE::DAMAGE)
 		, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::ANIMATION_DAMAGE)
-		, actionStatus_.at(ACTION_TYPE::DAMAGE).animationSpeed);
+		, GetActionParam(NAME_DAMAGE).animationSpeed);
 
 	// 撃破アニメーション
-	animation_->AddExternal(static_cast<int>(ANIMATION_TYPE::DEFEAT)
+	animation->AddExternal(static_cast<int>(ANIMATION_TYPE::DEFEAT)
 		, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::ANIMATION_DEFEAT)
-		, actionStatus_.at(ACTION_TYPE::DEFEAT).animationSpeed);
+		, GetActionParam(NAME_DEFEAT).animationSpeed);
+
+	// その場突き刺しアニメーション
+	animation->AddExternal(static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
+		, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::ANIMATION_STABBING_STAND)
+		, GetActionParam(NAME_STABBING_STAND).animationSpeed);
+
+	// 突進突き刺しアニメーション
+	animation->AddExternal(static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
+		, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::ANIMATION_STABBING_STAND)
+		, GetActionParam(NAME_STABBING_STAND).animationSpeed);
+
 
 	PlayAnimation(ANIMATION_TYPE::STAND_UP, false);
 }
@@ -223,45 +242,76 @@ void Boss::InitActionPost(void)
 {
 	const auto& actionMap = StatusManager::GetInstance().GetBossStatus().GetBossAction();
 
-	// 弱攻撃
-	actionController_->SetAction(static_cast<int>(ACTION_TYPE::ATTACK_LIGHT)
-		, ToControllerParam(actionMap, ACTION_TYPE::ATTACK_LIGHT)
-		, MakeActionCommand([this]() { AttackLight(); })
+	auto& action = actionPattern_->GetAction();
+
+	// 薙ぎ払い斬撃
+	action->SetAction(NAME_SLASH_SWEEP
+		, ToControllerParam(actionMap, NAME_SLASH_SWEEP)
+		, MakeActionCommand([this]() { AttackSlash(NAME_SLASH_SWEEP); })
 	);
 
-	// 強攻撃
-	actionController_->SetAction(static_cast<int>(ACTION_TYPE::ATTACK_HEAVY)
-		, ToControllerParam(actionMap, ACTION_TYPE::ATTACK_HEAVY)
-		, MakeActionCommand([this]() { AttackHeavy(); })
+	// 切り上げ斬撃
+	action->SetAction(NAME_SLASH_UPWARD
+		, ToControllerParam(actionMap, NAME_SLASH_UPWARD)
+		, MakeActionCommand([this]() { AttackSlash(NAME_SLASH_UPWARD); })
+	);
+
+	// 跳び斬撃
+	action->SetAction(NAME_SLASH_LEAPSTRIKE
+		, ToControllerParam(actionMap, NAME_SLASH_LEAPSTRIKE)
+		, MakeActionCommand([this]() { AttackSlash(NAME_SLASH_LEAPSTRIKE); })
+	);
+
+	// 叩きつけ斬撃
+	action->SetAction(NAME_SLASH_SLAMDOWN
+		, ToControllerParam(actionMap, NAME_SLASH_SLAMDOWN)
+		, MakeActionCommand([this]() { AttackSlash(NAME_SLASH_SLAMDOWN); })
+	);
+
+	// 突進突き刺し
+	action->SetAction(NAME_STABBING_HOLD
+		, ToControllerParam(actionMap, NAME_STABBING_HOLD)
+		, MakeActionCommand([this]() { AttackStabbing(); })
+	);
+
+	// その場突き刺し
+	action->SetAction(NAME_STABBING_STAND
+		, ToControllerParam(actionMap, NAME_STABBING_STAND)
+		, MakeActionCommand([this]() { AttackStabbing(); })
 	);
 
 	// 撃破
-	actionController_->SetAction(static_cast<int>(ACTION_TYPE::DEFEAT)
-		, ToControllerParam(actionMap, ACTION_TYPE::DEFEAT)
+	action->SetAction(NAME_DEFEAT
+		, ToControllerParam(actionMap, NAME_DEFEAT)
 		, MakeActionCommand([this]() { ActionNone(); })
 	);
 
-	constexpr int attackLight = static_cast<int>(ACTION_TYPE::ATTACK_LIGHT);
-	constexpr int attackHeavy = static_cast<int>(ACTION_TYPE::ATTACK_HEAVY);
-
-	auto lightSword = ActionPatternController::CreateActionPatternParam(attackLight, static_cast<int>(ANIMATION_TYPE::ATTACK_LIGHT)
-		, 0.5f, actionController_->GetActionAllTime(attackLight));
-
-	auto heavySword = ActionPatternController::CreateActionPatternParam(attackHeavy, static_cast<int>(ANIMATION_TYPE::ATTACK_HEAVY)
-		, 0.0f, actionController_->GetActionAllTime(attackHeavy));
-
-	std::function<bool(void)> func = [this](void)
-		{
-			return false;
-		};
-
+	
 	// 行動パターン管理クラス
-	actionPattern_ = std::make_unique<ActionPatternController>(actionController_, animation_);
-	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::SLASH_1)
-		, {lightSword, heavySword}, { { -1, func} });
 
-	//actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::SLASH_1)
-//		, {lightSword, heavySword}, { { -1, func} });
+	auto slash1_1 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_SWEEP, static_cast<int>(ANIMATION_TYPE::SLASH_SWEEP)
+		, 2.0f, action->GetActionAllTime(NAME_SLASH_SWEEP));
+
+	auto slash1_2 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_UPWARD, static_cast<int>(ANIMATION_TYPE::SLASH_UPWARD)
+		, 1.5f, action->GetActionAllTime(NAME_SLASH_UPWARD));
+
+	auto slash1_3 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_SLAMDOWN, static_cast<int>(ANIMATION_TYPE::SLASH_SLAMDOWN)
+		, 2.0f, action->GetActionAllTime(NAME_SLASH_SLAMDOWN));
+	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::SLASH_1)
+		, { slash1_1, slash1_2, slash1_3 }
+		, {
+			{ static_cast<int>(PATTERN_STATE::RUSH_STABBING), [this](void) { return isMove_; } }
+		});
+
+	auto rushStabbing_1 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_STAND, static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
+		, 1.0f, action->GetActionAllTime(NAME_STABBING_STAND) + 5.0f, true);
+	auto rushStabbing_2 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_STAND, static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
+		, 1.5f, action->GetActionAllTime(NAME_STABBING_STAND) + 5.0f, true);
+	auto rushStabbing_3 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_STAND, static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
+		, 2.0f, action->GetActionAllTime(NAME_STABBING_STAND) + 5.0f, true);
+	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::RUSH_STABBING)
+		, { rushStabbing_1, rushStabbing_2, rushStabbing_3 }
+		, { { -1, [this](void) { return false; } } });
 }
 
 void Boss::InitPost(void)
@@ -270,7 +320,7 @@ void Boss::InitPost(void)
 	stamina_ = status_.stamina;
 
 	constexpr float INIT_ANIMATION_STOP = 0.5f;
-	animation_->Stop(INIT_ANIMATION_STOP);
+	actionPattern_->GetAnimation()->Stop(INIT_ANIMATION_STOP);
 
 	ChangeActionPattern(PATTERN_STATE::NONE);
 }
@@ -293,16 +343,16 @@ void Boss::UpdateProcessPerformance(void)
 
 void Boss::UpdateProcessGameActive(void)
 {
-	if (!animation_->IsEnd()
+	if (!actionPattern_->GetAnimation()->IsEnd()
 		&& GetAnimationType() == ANIMATION_TYPE::STAND_UP)
 	{
 		// 立ち上がりアニメーションを強制的に終了させる
-		animation_->SetAnimationStep(1.0f);
+		actionPattern_->GetAnimation()->SetAnimationStep(1.0f);
 		return;
 	}
 
 	// スタン時、アニメーション速度を減少
-	animation_->SetSpeedPlayBack((IsStanActive()) ? STAN_MULT : 1.0f);
+	actionPattern_->GetAnimation()->SetSpeedPlayBack((IsStanActive()) ? STAN_MULT : 1.0f);
 
 	// スタン処理
 	if (ProcessStan()) { return; }
@@ -311,7 +361,8 @@ void Boss::UpdateProcessGameActive(void)
 		return;
 	}
 
-	if (GetActionPattern() == PATTERN_STATE::NONE)
+	if (GetActionPatternState() == PATTERN_STATE::NONE
+		|| !actionPattern_->GetAction()->IsEndActionActive())
 	{
 		// 移動処理
 		ProcessMove();
@@ -328,7 +379,7 @@ void Boss::UpdateProcessGameActive(void)
 void Boss::DrawPre(void)
 {
 	if (sword_.modelId != -1
-		&& animation_->GetPlayType() != static_cast<int>(ANIMATION_TYPE::STAND_UP))
+		&& actionPattern_->GetAnimation()->GetPlayType() != static_cast<int>(ANIMATION_TYPE::STAND_UP))
 	{
 		// 刀描画
 		MV1DrawModel(sword_.modelId);
@@ -345,9 +396,9 @@ void Boss::DrawDebug(void)
 {
 #ifdef _DEBUG
 	EnemyBase::DrawDebug();
-	DrawFormatString(Application::SCREEN_HALF_X + 75, (8 * 2), 0xffffff, "[pattern:%d(%d/%d), action:%d]"
+	DrawFormatString(Application::SCREEN_HALF_X + 75, (8 * 2), 0xffffff, "[pattern:%d(%d/%d), action:%c]"
 		, actionPattern_->GetCurPatternState(), actionPattern_->GetCurPatternNum() + 1, actionPattern_->GetCurPatternMax()
-		, actionController_->GetCurActionNum());
+		, actionPattern_->GetAction()->GetCurActionName().c_str());
 #endif
 
 	DrawFormatString(Application::SCREEN_HALF_X - 50, (8 * 2), 0xff0000, "師範HP:%d, 体幹%d", hp_, stamina_);
@@ -362,17 +413,34 @@ void Boss::ChangeActionPattern(PATTERN_STATE patternState)
 	actionPattern_->ActiveActionPattern(static_cast<int>(patternState));
 }
 
-Boss::PATTERN_STATE Boss::GetActionPattern(void) const
+Boss::PATTERN_STATE Boss::GetActionPatternState(void) const
 {
 	return static_cast<PATTERN_STATE>(actionPattern_->GetCurPatternState());
 }
+
+const StatusBoss::ActionParam& Boss::GetActionParam(const std::string& actionName)
+{
+	auto it = actionStatus_.find(actionName);
+	if (it == actionStatus_.end())
+	{
+#ifdef _DEBUG
+		std::string text = "\n指定したボスの行動が割り当てられていません。対象：";
+		text += actionName.c_str();
+		OutputDebugString(text.c_str());
+#endif
+		assert(false);
+	}
+
+	return actionStatus_.at(actionName);
+}
+
 
 bool Boss::ProcessStan(void)
 {
 	if (stanTime_ > 0.0f)
 	{
 		if (GetAnimationType() != ANIMATION_TYPE::DAMAGE
-			&& animation_->IsEnd())
+			&& actionPattern_->GetAnimation()->IsEnd())
 		{
 			PlayAnimation(ANIMATION_TYPE::DAMAGE, false);
 			ChangeActionPattern(PATTERN_STATE::NONE);
@@ -391,7 +459,7 @@ void Boss::CollisionReserve(void)
 void Boss::SetDamage(int damageHp, int damageStamina)
 {
 	if (timeInv_ > 0.0f
-		|| animation_->GetPlayType() == static_cast<int>(ANIMATION_TYPE::DEFEAT)) { return; }
+		|| actionPattern_->GetAnimation()->GetPlayType() == static_cast<int>(ANIMATION_TYPE::DEFEAT)) { return; }
 
 	timeInv_ = DAMAGE_INV_TIME;
 
@@ -403,10 +471,11 @@ void Boss::SetDamage(int damageHp, int damageStamina)
 	if (hp_ <= 0)
 	{
 		// 撃破処理
-		ActiveAction(ACTION_TYPE::DEFEAT);
+		ActiveAction(NAME_DEFEAT);
 		PlayAnimation(ANIMATION_TYPE::DEFEAT, false);
 	}
-	else if (actionController_->IsEndActionActive())
+	else if (actionPattern_->GetAction()->IsEndActionActive()
+		&& stamina_ <= (status_.stamina / 2))
 	{
 		// 行動終了時、ダメージアニメーション
 		PlayAnimation(ANIMATION_TYPE::DAMAGE, false, 0.0f, true);
@@ -441,8 +510,8 @@ void Boss::ProcessMove(void)
 		{
 			timeMove_ += SceneManager::GetInstance().GetDeltaTime();
 
-			const float rate = UtilityCommon::EaseInOutQuart(timeMove_ / status_.speedAcc);
-			moveSpeed_ = status_.speedInit + (status_.speedMax - status_.speedInit) * rate;
+			const float rate = UtilityCommon::EaseInOutQuart(timeMove_ / status_.speedAccTime);
+			moveSpeed_ = status_.speedInit + ((status_.speedMax - status_.speedInit) * rate);
 		}
 
 		// アニメーション再生
@@ -453,18 +522,28 @@ void Boss::ProcessMove(void)
 	}
 }
 
-void Boss::AttackLight(void)
+void Boss::AttackSlash(const std::string& actionName)
 {
-	auto& param = actionStatus_.at(StatusBoss::ACTION_TYPE::ATTACK_LIGHT);
+	auto& param = GetActionParam(actionName);
 	curAttackPower_ = param.attackPower;
 	SetColliderAttackArea(param.attackRadius);
 }
 
-void Boss::AttackHeavy(void)
+void Boss::AttackStabbing(void)
 {
-	auto& param = actionStatus_.at(StatusBoss::ACTION_TYPE::ATTACK_HEAVY);
-	curAttackPower_ = param.attackPower;
-	SetColliderAttackArea(param.attackRadius);
+	auto& param = GetActionParam(NAME_STABBING_STAND);
+	const int COL_TYPE_ATTACK = static_cast<int>(COLLIDER_TYPE::ATTACK_AREA);
+	ColliderCapsule& capsule = dynamic_cast<ColliderCapsule&>(*ownColliders_.at(COL_TYPE_ATTACK));
+
+	if (curAttackPower_ != param.attackPower
+		&& capsule.GetRadius() != param.attackRadius)
+	{
+		curAttackPower_ = param.attackPower;
+		SetColliderAttackArea(param.attackRadius);
+	}
+
+	// プレイヤーの向き追従
+	LookPlayerPos();
 }
 
 void Boss::PlayAnimation(Boss::ANIMATION_TYPE animationType, bool isLoop, float playPoint, bool isReStart, bool isReversePlay)
@@ -473,19 +552,19 @@ void Boss::PlayAnimation(Boss::ANIMATION_TYPE animationType, bool isLoop, float 
 
 	if (isReStart && GetAnimationType() == animationType)
 	{
-		animation_->ReStart();
+		actionPattern_->GetAnimation()->ReStart();
 	}
 
 	// 指定したアニメーションが割り当てられているとき、処理終了
-	if (type == animation_->GetPlayType()) { return; }
+	if (type == actionPattern_->GetAnimation()->GetPlayType()) { return; }
 
-	animation_->Play(type, isLoop, playPoint, isReversePlay);
+	actionPattern_->GetAnimation()->Play(type, isLoop, playPoint, isReversePlay);
 }
 
 Boss::ANIMATION_TYPE Boss::GetAnimationType(void) const
 {
-	int actionNum = actionController_->GetCurActionNum();
-	if (actionNum < 0 || actionNum >= static_cast<int>(ANIMATION_TYPE::MAX))
+	int actionName = actionPattern_->GetAnimation()->GetPlayType();
+	if (actionName < 0 || actionName >= static_cast<int>(ANIMATION_TYPE::MAX))
 	{
 #ifdef _DEBUG
 		OutputDebugString("\nボスのアニメーションの種類が取得できませんでした\n");
@@ -493,30 +572,14 @@ Boss::ANIMATION_TYPE Boss::GetAnimationType(void) const
 		return ANIMATION_TYPE::NONE;
 	}
 
-	return static_cast<ANIMATION_TYPE>(actionNum);
+	return static_cast<ANIMATION_TYPE>(actionName);
 }
 
-void Boss::ActiveAction(Boss::ACTION_TYPE type)
+void Boss::ActiveAction(const std::string& actionName)
 {
-	int actionNum = static_cast<int>(type);
-
 	// 指定した行動が割り当てられているとき、処理終了
-	if (actionNum == actionController_->GetCurActionNum()
-		&& !actionController_->IsActionEnd()) { return; }
+	if (actionName == actionPattern_->GetAction()->GetCurActionName()
+		&& !actionPattern_->GetAction()->IsActionEnd()) { return; }
 
-	actionController_->Active(actionNum);
-}
-
-Boss::ACTION_TYPE Boss::GetActionType(void) const
-{
-	int actionNum = actionController_->GetCurActionNum();
-	if (actionNum < 0 || actionNum >= static_cast<int>(ACTION_TYPE::MAX))
-	{
-#ifdef _DEBUG
-		OutputDebugString("\nボスの行動の種類が取得できませんでした\n");
-#endif
-		return ACTION_TYPE::NONE;
-	}
-
-	return static_cast<ACTION_TYPE>(actionNum);
+	actionPattern_->GetAction()->Active(actionName);
 }

@@ -44,7 +44,7 @@ bool ColliderModel::IsExcludeFrame(int frameIdx) const
 	return false;
 }
 
-void ColliderModel::AddTargetFrameIds(const std::string& _name)
+void ColliderModel::AddTargetFrameIds(const std::string& name)
 {
 	// フレーム数を取得
 	int num = MV1GetFrameNum(follow_->modelId);
@@ -52,7 +52,7 @@ void ColliderModel::AddTargetFrameIds(const std::string& _name)
 	{
 		// フレーム名称を除外
 		std::string frameName = MV1GetFrameName(follow_->modelId, i);
-		if (frameName.find(_name) != std::string::npos)
+		if (frameName.find(name) != std::string::npos)
 		{
 			continue;
 		}
@@ -66,11 +66,11 @@ void ColliderModel::ClearTargetFrame(void)
 	targetFrameIds_.clear();
 }
 
-bool ColliderModel::IsTargetFrame(int _frameIdx) const
+bool ColliderModel::IsTargetFrame(int frameIdx) const
 {
 	// 割り当て判定
 	if (std::find(targetFrameIds_.begin(),
-				  targetFrameIds_.end(), _frameIdx) == targetFrameIds_.end())
+				  targetFrameIds_.end(), frameIdx) == targetFrameIds_.end())
 	{
 		// 対象に該当する
 		return true;

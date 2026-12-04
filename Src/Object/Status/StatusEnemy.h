@@ -28,7 +28,6 @@ public:
 		RADIUS,          // 半径
 		HP_MAX,          // HP
 		STAMINA,         // 体幹
-		POWER,           // 攻撃力
 		SPEED_INIT,      // 初期移動速度
 		SPEED_MOVE,      // 移動速度
 		SPEED_ACC,       // 移動時の加速度
@@ -92,16 +91,14 @@ public:
 
 		int stamina = 0;
 
-		int power = 0;
-
 		// 移動速度の初速
 		float speedInit = 0.0f;
 
+		// 移動上昇値
+		float speedAccTime = 0.0f;
+
 		// 移動速度
 		float speedMax = 0.0f;
-
-		// 移動上昇値
-		float speedAcc = 0.0f;
 
 		float atkInterval = 0.0f;
 
@@ -118,35 +115,34 @@ public:
 	virtual ~StatusEnemy(void) = default;
 
 
-	void LoadStatusParam(const std::array<std::string, static_cast<int>(PARAM::MAX)>& _loadString)
+	void LoadStatusParam(const std::array<std::string, static_cast<int>(PARAM::MAX)>& loadString)
 	{
-		enemyParam_.name = _loadString.at(static_cast<int>(PARAM::NAME));
-		enemyParam_.handlePath = _loadString[static_cast<int>(PARAM::HANDLE_PATH)];
-		SetType(_loadString[static_cast<int>(PARAM::ENEMY_TYPE)]);
+		enemyParam_.name = loadString.at(static_cast<int>(PARAM::NAME));
+		enemyParam_.handlePath = loadString[static_cast<int>(PARAM::HANDLE_PATH)];
+		SetType(loadString[static_cast<int>(PARAM::ENEMY_TYPE)]);
 
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::SCALE_MODEL)], enemyParam_.scale, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::RADIUS)], enemyParam_.radius, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::HP_MAX)], enemyParam_.hp, 1);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::STAMINA)], enemyParam_.stamina, 0);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::POWER)], enemyParam_.power, 0);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::SPEED_INIT)], enemyParam_.speedInit, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::SPEED_MOVE)], enemyParam_.speedMax, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::SPEED_ACC)], enemyParam_.speedAcc, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::ATTACK_INTERVAL)], enemyParam_.atkInterval, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::ATTACK_RANEGE)], enemyParam_.atkRange, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::SEARCH_RANGE)], enemyParam_.searchRange, 0.0f);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::SCALE_MODEL)], enemyParam_.scale, 0.0f);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::RADIUS)], enemyParam_.radius, 0.0f);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::HP_MAX)], enemyParam_.hp, 1);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::STAMINA)], enemyParam_.stamina, 0);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::SPEED_INIT)], enemyParam_.speedInit, 0.0f);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::SPEED_ACC)], enemyParam_.speedAccTime, 0.0f);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::SPEED_MOVE)], enemyParam_.speedMax, 0.0f);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::ATTACK_INTERVAL)], enemyParam_.atkInterval, 0.0f);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::ATTACK_RANEGE)], enemyParam_.atkRange, 0.0f);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::SEARCH_RANGE)], enemyParam_.searchRange, 0.0f);
 
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::ANIM_SPEED_IDLE)],
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::ANIM_SPEED_IDLE)],
 			enemyParam_.animationSpeed[static_cast<int>(ANIM_TYPE::IDLE)], 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::ANIM_SPEED_ATTACK)],
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::ANIM_SPEED_ATTACK)],
 			enemyParam_.animationSpeed[static_cast<int>(ANIM_TYPE::ATTACK)], 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::ANIM_SPEED_WALK)],
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::ANIM_SPEED_WALK)],
 			enemyParam_.animationSpeed[static_cast<int>(ANIM_TYPE::WALK)], 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::ANIM_SPEED_HIT_1)],
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::ANIM_SPEED_HIT_1)],
 			enemyParam_.animationSpeed[static_cast<int>(ANIM_TYPE::HIT_1)], 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::ANIM_SPEED_HIT_2)],
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::ANIM_SPEED_HIT_2)],
 			enemyParam_.animationSpeed[static_cast<int>(ANIM_TYPE::HIT_2)], 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(PARAM::ANIM_SPEED_DEATH)],
+		UtilityCommon::ChangeString(loadString[static_cast<int>(PARAM::ANIM_SPEED_DEATH)],
 			enemyParam_.animationSpeed[static_cast<int>(ANIM_TYPE::DEATH)], 0.0f);
 	}
 

@@ -139,13 +139,13 @@ VECTOR Camera::GetForward(void) const
 	return UtilityMath::VNormalize((VSub(targetPos_, transform_.pos)));
 }
 
-void Camera::SetCameraMode(MODE _mode)
+void Camera::SetCameraMode(MODE mode)
 {
 	// カメラの初期設定
 	SetDefault();
 
 	// カメラモードの変更
-	mode_ = _mode;
+	mode_ = mode;
 
 	// 変更時の初期化処理
 	switch (mode_)
@@ -237,16 +237,16 @@ void Camera::FollowLockOnPosition(void)
 	}
 }
 
-void Camera::SetIsLockOn(bool _isLockOn)
+void Camera::SetIsLockOn(bool isLockOn)
 {
 	// 状態が変わらない場合は何もしない
-	if (isLockOn_ == _isLockOn) { return; }
+	if (isLockOn_ == isLockOn) { return; }
 
 	// ロックオン開始は、有効な対象が範囲内にいる場合のみ
-	if (_isLockOn && !CanLockOn()) { return; }
+	if (isLockOn && !CanLockOn()) { return; }
 
 	// ロックオン解除時、アングルとY軸回転を同期
-	if (!_isLockOn)
+	if (!isLockOn)
 	{
 		SyncAngleYFromRotY();
 	}
@@ -257,7 +257,7 @@ void Camera::SetIsLockOn(bool _isLockOn)
 	easing_.term = 0.0f;
 	easing_.endTime = LOCKON_DURATION;
 
-	isLockOn_ = _isLockOn;
+	isLockOn_ = isLockOn;
 }
 
 void Camera::SetDefault(void)
@@ -342,13 +342,13 @@ void Camera::SyncAngleYFromRotY(void)
 	SyncFollow();
 }
 
-void Camera::ProcessRot(bool _isLimit)
+void Camera::ProcessRot(bool isLimit)
 {
 	// マウス回転
-	RotationMouse(_isLimit);
+	RotationMouse(isLimit);
 
 	// 方向回転によるXYZの移動(ゲームパッド)
-	RotationGamePad(_isLimit);
+	RotationGamePad(isLimit);
 }
 
 void Camera::SetBeforeDrawFixedPoint(void)
@@ -444,7 +444,7 @@ void Camera::ProcessMove(void)
 	}
 }
 
-void Camera::RotationMouse(bool _isLimit)
+void Camera::RotationMouse(bool isLimit)
 {
 	// マウス移動量
 	Vector2 mouseMove = InputManager::GetInstance().GetMouseMove();
@@ -475,14 +475,14 @@ void Camera::RotationMouse(bool _isLimit)
 		angles_.x += (mouseMove.y * ROT_POW_MOUSE);
 		angles_.y += (mouseMove.x * ROT_POW_MOUSE);
 
-		if (_isLimit)
+		if (isLimit)
 		{
 			angles_.x = std::clamp(angles_.x, -LIMIT_X_DOWN, LIMIT_X_UP);
 		}
 	}
 }
 
-void Camera::RotationGamePad(bool _isLimit)
+void Camera::RotationGamePad(bool isLimit)
 {
 	VECTOR rightStick = InputManager::GetInstance().GetDirXZ_LStick();
 
@@ -503,7 +503,7 @@ void Camera::RotationGamePad(bool _isLimit)
 		// 右スティック上下の傾き
 		angles_.x += (dir.z * ROT_POW_RAD);
 
-		if (_isLimit)
+		if (isLimit)
 		{
 			// 角度制限
 			angles_.x = std::clamp(angles_.x, -LIMIT_X_DOWN, LIMIT_X_UP);

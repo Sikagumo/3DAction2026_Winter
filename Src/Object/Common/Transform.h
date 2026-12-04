@@ -52,11 +52,13 @@ public:
 	void SetModel(int modelHandleId);
 
 	/// @brief êîílèâä˙
-	void InitTransform(const VECTOR& scl,const Quaternion& rot, const Quaternion& rotLocal
-						, const VECTOR& pos, const VECTOR& posLocal = UtilityMath::VECTOR_ZERO);
-	void InitTransform(float scl,const Quaternion& rot, const Quaternion& rotLocal
-						, const VECTOR& pos, const VECTOR& posLocal = UtilityMath::VECTOR_ZERO);
-	void InitTransform(float scl,const Quaternion& rot, const Quaternion& rotLocal);
+	void InitTransform(const VECTOR& scale,const Quaternion& rotation, const Quaternion& rotationLocal
+						, const VECTOR& position, const VECTOR& positionLocal = UtilityMath::VECTOR_ZERO);
+
+	void InitTransform(float scaleNum,const Quaternion& rotation, const Quaternion& rotationLocal
+						, const VECTOR& position, const VECTOR& positionLocal = UtilityMath::VECTOR_ZERO);
+
+	void InitTransform(float scaleNum,const Quaternion& rotation, const Quaternion& rotationLocal);
 	void InitTransform(void);
 
 	/// @brief à⁄ìÆèàóù

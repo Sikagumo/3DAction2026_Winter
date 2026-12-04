@@ -9,6 +9,7 @@ class Fader;
 class UIController;
 class Camera;
 class Performance;
+class EffectController;
 
 class SceneManager
 {
@@ -52,6 +53,8 @@ public:
 	/// @brief 演出取得
 	Performance& GetPerformance(void) { return *performance_; }
 
+	const std::unique_ptr<EffectController>& GetEffect(void) { return effect_; };
+
 	int GetMainScreen(void) const { return mainScreen_; }
 
 	float GetTotalTime(void) const { return totalTime_; }
@@ -76,6 +79,8 @@ public:
 	void SetPerformTime(float time) { performTime_ = time; };
 
 
+
+
 private:
 
 	// 静的インスタンス
@@ -98,6 +103,10 @@ private:
 
 	// カメラ
 	std::unique_ptr<Camera> camera_ = nullptr;
+
+	// エフェクト
+	std::unique_ptr<EffectController> effect_ = nullptr;
+
 
 	// シーン遷移中判定
 	bool isSceneChanging_ = false;

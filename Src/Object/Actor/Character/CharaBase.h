@@ -1,13 +1,12 @@
 #pragma once
 #include "../ActorBase.h"
 #include "../../../Common/Vector2.h"
-#include "../../Common/ActionController.h"
+#include "../../Action/ActionPatternController.h"
 #include "../../../Utility/UtilityMath.h"
 #include <memory>
 #include <functional>
 
-class AnimationController;
-class ActionController;
+class ActionPatternController;
 class ColliderSphere;
 
 class CharaBase : public ActorBase
@@ -19,23 +18,10 @@ public:
 	{
 		LINE,
 		CAPSULE,
-		ATTACK_AREA, // 攻撃範囲
+		ATTACK_AREA,     // 攻撃範囲
+		ATTACK_AREA_SUB, // 攻撃範囲2
 		VIEW_RANGE,  // 索敵範囲
 		MAX,
-	};
-
-	enum class ACTION_STATE
-	{
-		NONE = -1,
-
-		IDLE,    // 待機
-		WALK,    // 歩行
-		DASH,    // ダッシュ
-		ACTION,  // 行動
-		DEFENSE, // 防御
-		DEFEAT,  // 撃破
-
-		MAX
 	};
 
 	CharaBase(void);
@@ -51,7 +37,7 @@ public:
 
 	float GetTimeInv(void)const { return timeInv_; };
 
-	const std::unique_ptr<AnimationController>& GetAnimation(void)const { return animation_; };
+	const std::unique_ptr<ActionPatternController>& GetActionPattern(void)const { return actionPattern_; };
 
 	// 攻撃判定無効化
 	void ResetColliderAttackArea(void);
@@ -70,12 +56,8 @@ protected:
 	// 鞘のフレーム番号(腰)
 	static constexpr int FRAME_NUM_SCABBARD = 1;
 
-
-	// アニメーション
-	std::unique_ptr<AnimationController> animation_ = nullptr;
-
-	// 行動コントローラ
-	std::unique_ptr<ActionController> actionController_ = nullptr;
+	// 行動管理クラス
+	std::unique_ptr<ActionPatternController> actionPattern_ = nullptr;
 
 	// 行動処理
 	std::map<int, std::function<void(void)>> functionActionMap_;
@@ -91,6 +73,7 @@ protected:
 	int stamina_ = 0;
 
 	float timeInv_ = 0.0f;
+	float timeInvDodge_ = 0.0f;
 
 	float timeMove_ = 0.0f;
 
@@ -118,8 +101,8 @@ protected:
 	// ジャンプ判定
 	bool isFall_ = false;
 
-	// 刀を有効にするか否か
-	bool isSwordActive_ = false;
+	// 抜刀中の現在時間
+	float timeDrawingSword_ = 0.0f;
 
 	bool isAction_ = true;
 	

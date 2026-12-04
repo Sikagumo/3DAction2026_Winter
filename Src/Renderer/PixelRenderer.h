@@ -8,53 +8,60 @@ class PixelRenderer
 
 public:
 
-	// ƒsƒNƒZƒ‹ƒVƒF[ƒ_—pƒIƒŠƒWƒiƒ‹’è”ƒoƒbƒtƒ@‚Ìg—pŠJnƒXƒƒbƒg
+	// ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ç”¨ã‚ªãƒªã‚¸ãƒŠãƒ«å®šæ•°ãƒãƒƒãƒ•ã‚¡ã®ä½¿ç”¨é–‹å§‹ã‚¹ãƒ­ãƒƒãƒˆ
 	static constexpr int CONSTANT_BUF_SLOT_BEGIN_PS = 4;
 
-	// ’¸“_”
+	// é ‚ç‚¹æ•°
 	static constexpr int NUM_VERTEX = 4;
 
-	// ’¸“_ƒCƒ“ƒfƒbƒNƒX”
+	// é ‚ç‚¹ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹æ•°
 	static constexpr int NUM_VERTEX_IDX = 6;
 
-	// ƒ|ƒŠƒSƒ“”
+	// ãƒãƒªã‚´ãƒ³æ•°
 	static constexpr int NUM_POLYGON = 2;
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	/// @brief ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	/// @param pixelMaterial ãƒ”ã‚¯ã‚»ãƒ«ãƒãƒ†ãƒªã‚¢ãƒ«
 	PixelRenderer(PixelMaterial& pixelMaterial);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~PixelRenderer(void);
+	/// @brief ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~PixelRenderer(void) = default;
 
-	// •`‰æ‹éŒ`‚Ì¶¬
+	/// @brief æç”»çŸ©å½¢ã®é ‚ç‚¹ç”Ÿæˆ
+	/// @param pos æç”»é–‹å§‹ä½ç½®
+	/// @param size æç”»ã‚µã‚¤ã‚º
 	void MakeSquereVertex(Vector2 pos, Vector2 size);
+
+	/// @brief ç¾åœ¨ã®åº§æ¨™ãƒ»ã‚µã‚¤ã‚ºã§æç”»çŸ©å½¢ã®é ‚ç‚¹ç”Ÿæˆ
 	void MakeSquereVertex(void);
 
-	// À•Wİ’è
-	void SetPos(Vector2 pos);
+	/// @brief åº§æ¨™è¨­å®š
+	void SetPos(const Vector2& pos) { pos_ = pos; }
 
-	// ‰æ‘œƒTƒCƒYİ’è
-	void SetSize(Vector2 size);
+	/// @brief ç”»åƒã‚µã‚¤ã‚ºè¨­å®š
+	void SetSize(const Vector2& size) { size_ = size; }
 
-	// •`‰æ
+	/// @brief æç”»
 	void Draw(void);
+
+	/// @brief åº§æ¨™ã‚’æŒ‡å®šã—ã¦æç”»
 	void Draw(int x, int y);
 
 private:
 
-	// À•W
+	// åº§æ¨™
 	Vector2 pos_;
 
-	// •`‰æƒTƒCƒY
+	// æç”»ã‚µã‚¤ã‚º
 	Vector2 size_;
 
-	// ’¸“_
-	VERTEX2DSHADER vertexs_[NUM_VERTEX];
+	// é ‚ç‚¹
+	VERTEX2DSHADER vertexs_[NUM_VERTEX]{};
 
-	// ’¸“_ƒCƒ“ƒfƒbƒNƒX
-	WORD indexes_[NUM_VERTEX_IDX];
+	// é ‚ç‚¹ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹
+	WORD indexes_[NUM_VERTEX_IDX]{};
 
-	// ƒsƒNƒZƒ‹ƒ}ƒeƒŠƒAƒ‹
+	// ãƒ”ã‚¯ã‚»ãƒ«ãƒãƒ†ãƒªã‚¢ãƒ«
 	PixelMaterial& pixelMaterial_;
 
 };

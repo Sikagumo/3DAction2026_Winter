@@ -88,11 +88,11 @@ public:
 	void SetCameraMode(MODE mode);
 
 	/// @brief 追従対象の設定
-	/// @param _follow 追従対象
-	void SetFollow(const Transform* _follow) { followTransform_ = _follow; };
+	/// @param follow 追従対象
+	void SetFollow(const Transform* follow) { followTransform_ = follow; };
 
 	/// @brief クォータニオン角度の割り当て
-	void SetQuaternionRot(Quaternion _rot) { transform_.quaRot = _rot; }
+	void SetQuaternionRot(Quaternion rot) { transform_.quaRot = rot; }
 
 	/// @brief ロックオン対象割り当て
 	/// @param targetPos 追従位置
@@ -106,7 +106,7 @@ public:
 	void FollowLockOnPosition(void);
 
 	// ロックオンするか否かの設定
-	void SetIsLockOn(bool _isLockOn);
+	void SetIsLockOn(bool isLockOn);
 	bool GetIsLockOn(void)const { return isLockOn_; };
 
 	/// @brief ロックオン中の対象の位置を取得
@@ -248,13 +248,13 @@ private:
 	bool CanLockOn(void) const;
 
 	/// @brief カメラ操作
-	void ProcessRot(bool _isLimit);
+	void ProcessRot(bool isLimit);
 	void ProcessMove(void);
 
 	/// @brief カメラ回転
-	/// @param _isLimit 
-	void RotationMouse(bool _isLimit);
-	void RotationGamePad(bool _isLimit);
+	/// @param isLimit 
+	void RotationMouse(bool isLimit);
+	void RotationGamePad(bool isLimit);
 
 	/// @brief モード別更新ステップ
 	void SetBeforeDrawFixedPoint(void); // 定点カメラ

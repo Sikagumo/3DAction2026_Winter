@@ -22,7 +22,8 @@ public:
 		SE_SWORD_LIGHT, // 弱攻撃
 		SE_SWORD_HEAVY, // 強攻撃
 		SE_SWORD_SPECIAL, // 必殺攻撃
-		SE_PARRY,  // パリィ成功
+		SE_PARRY,     // パリィ成功
+		SE_RECOVERY,  // 回復
 	};
 
 	// マスターボリューム
@@ -39,6 +40,7 @@ public:
 	static constexpr float VOLUME_LIGHT = 1.0f;  // 弱攻撃
 	static constexpr float VOLUME_HEAVY = 0.95f; // 強攻撃
 	static constexpr float VOLUME_PARRY = 1.0f;  // パリィ
+	static constexpr float VOLUME_RECOVERY = 1.0f;  // 回復
 
 	// ピッチの増減値
 	static constexpr float PITCH_RANGE_DEF = 1.0f;
@@ -77,9 +79,9 @@ public:
 	/// @brief 3Dサウンド再生処理
 	/// @param src 再生するサウンドの種類
 	/// @param isLoop ループするか否か
-	/// @param _pos 音量が出てくる座標
+	/// @param pos 音量が出てくる座標
 	/// @param radius 音量の聞こえる半径
-	bool Play(SRC src, bool isLoop, VECTOR _pos, float radius);
+	bool Play(SRC src, bool isLoop, VECTOR pos, float radius);
 
 	/// @brief サウンドが再生開始しているか判定
 	/// @param src 再生するサウンドの種類
@@ -112,7 +114,7 @@ public:
 	void SetVolumeMaster(float master = 255.0f);
 
 	/// @brief 主音量取得
-	float GetVolumeMaster(void) { return volumeMaster_; };
+	float GetVolumeMaster(void)const { return volumeMaster_; };
 
 
 private:

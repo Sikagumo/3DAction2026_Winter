@@ -1,4 +1,4 @@
-#include "ResourceManager.h"
+ï»¿#include "ResourceManager.h"
 #include "Resource.h"
 #include <DxLib.h>
 #include <string>
@@ -8,16 +8,16 @@
 
 ResourceManager* ResourceManager::instance_ = nullptr;
 
-// ƒŠƒ\[ƒXƒtƒ@ƒCƒ‹‚ÌƒpƒX
+// ãƒªã‚½ãƒ¼ã‚¹ãƒ•ã‚¡ã‚¤ãƒ«ã®ãƒ‘ã‚¹
 #ifdef _DEBUG
 const std::string PATH_DATA = "Data/";
 #else
-// ˆÃ†‰»Ï‚Ý‚ÌƒŠƒ\[ƒXƒtƒHƒ‹ƒ_ƒpƒX
+// æš—å·åŒ–æ¸ˆã¿ã®ãƒªã‚½ãƒ¼ã‚¹ãƒ•ã‚©ãƒ«ãƒ€ãƒ‘ã‚¹
 const std::string PATH_DATA = "ResourceData/";
 #endif
 
 
-// ƒtƒ@ƒCƒ‹ƒpƒX‚ÌŠ„‚è“–‚Ä
+// ãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹ã®å‰²ã‚Šå½“ã¦
 const std::string ResourceManager::PATH_EFFECT    = PATH_DATA + "Effect/";
 const std::string ResourceManager::PATH_IMAGE     = PATH_DATA + "Image/";
 const std::string ResourceManager::PATH_MODEL     = PATH_DATA + "Model/";
@@ -49,114 +49,118 @@ void ResourceManager::Initialize(void)
 {
 	using LOAD_TYPE = Resource::LOAD_TYPE;
 
-	/* ‰æ‘œ */
+	/* ç”»åƒ */
 	
-	// ƒ^ƒCƒgƒ‹‰æ‘œ
+	// ã‚¿ã‚¤ãƒˆãƒ«ç”»åƒ
 	_SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_TITLE, PATH_IMAGE + "Title.png");
 
-	// ŠÛ‰e
+	// ä¸¸å½±
 	_SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_SHADOW, PATH_IMAGE + "Shadow.png");
 	_SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_UI_PUSH_SPACE, PATH_IMAGE + "PushSpace.png");
 
+	// åˆ€ã‚ªãƒ¼ãƒ©ç”¨ãƒ†ã‚¯ã‚¹ãƒãƒ£
+	_SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_AURA_NOISE, PATH_MODEL + "Gate/Noise2.png");
+	_SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_AURA_VEIN, PATH_MODEL + "Gate/Aura03_T.png");
+
 	//_SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_INFO, PATH_IMAGE + "sousa.png");
 
-	/* •¡”‰æ‘œ */
+	/* è¤‡æ•°ç”»åƒ */
 
 	
-	// ‰æ‘œ–‡”
+	// ç”»åƒæžšæ•°
 	int imagesAllNum = 0;
 
-	// ‚P‰æ‘œ‚Ì‰¡–‡”
+	// ï¼‘ç”»åƒã®æ¨ªæžšæ•°
 	int imagesNumX = 0, imagesNumY = 0;
 
-	// ƒvƒŒƒCƒ„[‘ÎÛHPƒo[
-	imagesAllNum = 2;
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼å¯¾è±¡HPãƒãƒ¼
+	imagesAllNum = 3;
 	imagesNumX = 1;
-	imagesNumY = 2;
-	_SetResource(LOAD_TYPE::IMAGES, SRC::IMGS_HP_PLAYER, PATH_IMAGE + "PlayerHpBer.png"
+	imagesNumY = 3;
+	_SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_HP, PATH_IMAGE + "HPBer.png"
 		, imagesAllNum, imagesNumX, imagesNumY);
 
 	/*
 	imagesAllNum = 11;
 	imagesNumX = 1;
 	imagesNumY = 11;
-	_SetResource(LOAD_TYPE::IMAGES, SRC::IMGS_TEXTS, PATH_IMAGE + "Text.png"
+	_SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_TEXTS, PATH_IMAGE + "Text.png"
 				, imagesAllNum, imagesNumX, imagesNumY);
 
-	// ƒ^ƒCƒgƒ‹•¶Žš
+	// ã‚¿ã‚¤ãƒˆãƒ«æ–‡å­—
 	imagesAllNum = 8;
 	imagesNumX = 1;
 	imagesNumY = 8;
-	_SetResource(LOAD_TYPE::IMAGES, SRC::IMGS_TITLE_TEXT, PATH_IMAGE + "TextsTitle.png"
+	_SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_TITLE_TEXT, PATH_IMAGE + "TextsTitle.png"
 				, imagesAllNum, imagesNumX, imagesNumY);
 
-	// ‘I‘ð•¶Žš
+	// é¸æŠžæ–‡å­—
 	imagesAllNum = 18;
 	imagesNumX = 2;
 	imagesNumY = 9;
-	_SetResource(LOAD_TYPE::IMAGES, SRC::IMGS_SELECT, PATH_IMAGE + "SelectImages.png"
+	_SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_SELECT, PATH_IMAGE + "SelectImages.png"
 				, imagesAllNum, imagesNumX, imagesNumY);
 
-	// ƒQ[ƒ€ƒV[ƒ“‚Ì•¶Žš
+	// ã‚²ãƒ¼ãƒ ã‚·ãƒ¼ãƒ³ã®æ–‡å­—
 	imagesAllNum = 1;
 	imagesNumX = 1;
 	imagesNumY = 1;
-	_SetResource(LOAD_TYPE::IMAGES, SRC::IMGS_GAME_TEXT, PATH_IMAGE + "TextsGame.png"
+	_SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_GAME_TEXT, PATH_IMAGE + "TextsGame.png"
 				, imagesAllNum, imagesNumX, imagesNumY);
 
 	imagesAllNum = 4;
 	imagesNumX = 1;
 	imagesNumY = 4;
-	_SetResource(LOAD_TYPE::IMAGES, SRC::IMGS_RESULT, PATH_IMAGE + "EndText.png"
+	_SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_RESULT, PATH_IMAGE + "EndText.png"
 				, imagesAllNum, imagesNumX, imagesNumY);
 	
-	// •Šíà–¾‚Ì•¶Žš
+	// æ­¦å™¨èª¬æ˜Žã®æ–‡å­—
 	imagesAllNum = 4;
 	imagesNumX = 1;
 	imagesNumY = 4;
-	_SetResource(LOAD_TYPE::IMAGES, SRC::IMGS_PLAYER_WEAPON_INFO, PATH_IMAGE + "WeaponInfo.png"
+	_SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_PLAYER_WEAPON_INFO, PATH_IMAGE + "WeaponInfo.png"
 		, imagesAllNum, imagesNumX, imagesNumY);
 
-	// ƒ|[ƒYƒV[ƒ“‚Ì•¶Žš
+	// ãƒãƒ¼ã‚ºã‚·ãƒ¼ãƒ³ã®æ–‡å­—
 	imagesAllNum = 4;
 	imagesNumX = 1;
 	imagesNumY = 4;
-	_SetResource(LOAD_TYPE::IMAGES, SRC::IMGS_POUSE_TEX, PATH_IMAGE + "PauseNomal.png"
+	_SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_POUSE_TEX, PATH_IMAGE + "PauseNomal.png"
 		, imagesAllNum, imagesNumX, imagesNumY);
 
-	// ƒ|[ƒYƒV[ƒ“‚Ì‘I‘ðŽž‚Ì•¶Žš
+	// ãƒãƒ¼ã‚ºã‚·ãƒ¼ãƒ³ã®é¸æŠžæ™‚ã®æ–‡å­—
 	imagesAllNum = 4;
 	imagesNumX = 1;
 	imagesNumY = 4;
-	_SetResource(LOAD_TYPE::IMAGES, SRC::IMGS_SELECT_PUSE_TEX, PATH_IMAGE + "PauseRain.png"
+	_SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_SELECT_PUSE_TEX, PATH_IMAGE + "PauseRain.png"
 		, imagesAllNum, imagesNumX, imagesNumY);
 	*/
 
-	/* ƒGƒtƒFƒNƒg */
+	/* ã‚¨ãƒ•ã‚§ã‚¯ãƒˆ */
 	
 
-	/* ƒ‚ƒfƒ‹ */
+	/* ãƒ¢ãƒ‡ãƒ« */
 	_SetResource(LOAD_TYPE::MODEL, SRC::MODEL_SKYDOME, PATH_MODEL + "SkyDome/SkyDome.mv1");
 
-	// ƒvƒŒƒCƒ„[ƒ‚ƒfƒ‹
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒ¢ãƒ‡ãƒ«
 	_SetResource(LOAD_TYPE::MODEL, SRC::MODEL_PLAYER, PATH_MODEL + "Player/Player.mv1");
 
-	// ƒXƒe[ƒWƒ‚ƒfƒ‹
+	// ã‚¹ãƒ†ãƒ¼ã‚¸ãƒ¢ãƒ‡ãƒ«
 	_SetResource(LOAD_TYPE::MODEL, SRC::MODEL_STAGE, PATH_MODEL + "Stage/Stage.mv1");
 	_SetResource(LOAD_TYPE::MODEL, SRC::MODEL_STAGE_COLLISION, PATH_MODEL + "Stage/StageCollision.mv1");
 
-	// ƒ{ƒXƒ‚ƒfƒ‹
+	// ãƒœã‚¹ãƒ¢ãƒ‡ãƒ«
 	_SetResource(LOAD_TYPE::MODEL, SRC::MODEL_BOSS, PATH_MODEL + "Boss/Boss.mv1");
 
-	// Œ•ƒ‚ƒfƒ‹
+	// å‰£ãƒ¢ãƒ‡ãƒ«
 	_SetResource(LOAD_TYPE::MODEL, SRC::MODEL_PLAYER_SWORD, PATH_MODEL + "Sword/Player/Sword.mv1");
 	_SetResource(LOAD_TYPE::MODEL, SRC::MODEL_ENEMY_SWORD, PATH_MODEL + "Sword/Enemy/Sword.mv1");
 
-	// âƒ‚ƒfƒ‹
+	// éž˜ãƒ¢ãƒ‡ãƒ«
 	_SetResource(LOAD_TYPE::MODEL, SRC::MODEL_PLAYER_SCABBARD, PATH_MODEL + "SwordScabbard/Player/Scabbard.mv1");
 	_SetResource(LOAD_TYPE::MODEL, SRC::MODEL_ENEMY_SCABBARD, PATH_MODEL + "SwordScabbard/Enemy/Scabbard.mv1");
 
-	/* ƒAƒjƒ[ƒVƒ‡ƒ“ */
+	/* ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ */
 	_SetResource(LOAD_TYPE::ANIMATION, SRC::ANIMATION_DAMAGE, PATH_ANIMATION + "Damage.mv1");
 	_SetResource(LOAD_TYPE::ANIMATION, SRC::ANIMATION_DEFEAT, PATH_ANIMATION + "Defeat.mv1");
 	_SetResource(LOAD_TYPE::ANIMATION, SRC::ANIMATION_DRAWING_SWORD, PATH_ANIMATION + "DrawingSword.mv1");
@@ -169,9 +173,11 @@ void ResourceManager::Initialize(void)
 	_SetResource(LOAD_TYPE::ANIMATION, SRC::ANIMATION_SLASH_LIGHT_ACTIVE, PATH_ANIMATION + "SlashLightActive.mv1");
 	_SetResource(LOAD_TYPE::ANIMATION, SRC::ANIMATION_SLASH_LIGHT_1, PATH_ANIMATION + "SlashLight1.mv1");
 	_SetResource(LOAD_TYPE::ANIMATION, SRC::ANIMATION_SLASH_LIGHT_2, PATH_ANIMATION + "SlashLight2.mv1");
-	_SetResource(LOAD_TYPE::ANIMATION, SRC::ANIMATION_SLASH_LIGHT_END, PATH_ANIMATION + "SlashLightEnd.mv1");
+	_SetResource(LOAD_TYPE::ANIMATION, SRC::ANIMATION_SLASH_LIGHT_3, PATH_ANIMATION + "SlashLightEnd.mv1");
 	_SetResource(LOAD_TYPE::ANIMATION, SRC::ANIMATION_SLASH_HEAVY, PATH_ANIMATION + "SlashHeavy.mv1");
 	_SetResource(LOAD_TYPE::ANIMATION, SRC::ANIMATION_STAND_UP, PATH_ANIMATION + "StandUp.mv1");
+	_SetResource(LOAD_TYPE::ANIMATION, SRC::ANIMATION_STABBING_STAND, PATH_ANIMATION + "Stabbing.mv1");
+	_SetResource(LOAD_TYPE::ANIMATION, SRC::ANIMATION_STABBING_HOLD, PATH_ANIMATION + "Stabbing2.mv1");
 
 	/* BGM */
 	_SetResource(LOAD_TYPE::SOUND, SRC::BGM_TITLE, PATH_BGM + "TitleBGM.mp3");
@@ -179,13 +185,18 @@ void ResourceManager::Initialize(void)
 	//_SetResource(LOAD_TYPE::SOUND, SRC::BGM_RESULT, PATH_BGM + "Result.mp3");
 	//_SetResource(LOAD_TYPE::SOUND, SRC::BGM_LOBBY, PATH_BGM + "BGM_LOBBY.mp3");
 
-	/* Œø‰Ê‰¹ */
+	/* åŠ¹æžœéŸ³ */
 	_SetResource(LOAD_TYPE::SOUND, SRC::SE_SELECT, PATH_SE + "Select.mp3");
 	_SetResource(LOAD_TYPE::SOUND, SRC::SE_PARRY, PATH_SE + "Parry.mp3");
 	_SetResource(LOAD_TYPE::SOUND, SRC::SE_SLASH_LIGHT, PATH_SE + "SlashLight.mp3");
+	_SetResource(LOAD_TYPE::SOUND, SRC::SE_RECOVERY, PATH_SE + "Recovery.mp3");
 	_SetResource(LOAD_TYPE::SOUND, SRC::SE_UI_CANCEL, PATH_SE + "Cancel.mp3");
 
-	/* ƒVƒF[ƒ_ */
+	/* ã‚¨ãƒ•ã‚§ã‚¯ãƒˆ */
+	//_SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_STABBING, PATH_SE + "Recovery.mp3");
+	_SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_SLAMDOWN, PATH_SE + "SlamDown.efk");
+
+	/* ã‚·ã‚§ãƒ¼ãƒ€ */
 	//_SetResource(LOAD_TYPE::PIXEL_SHADER, SRC::PS_NORMAL_MAP, PATH_SHADER + "NormalMap.cso");
 	//_SetResource(LOAD_TYPE::PIXEL_SHADER, SRC::PS_RAINY, PATH_SHADER + "Rainy.cso");
 	//_SetResource(LOAD_TYPE::PIXEL_SHADER, SRC::PS_TEX_SCALE, PATH_SHADER + "TexScalePS.cso");
@@ -200,19 +211,19 @@ void ResourceManager::InitializeGameScene(void)
 
 }
 
-void ResourceManager::_SetResource(Resource::LOAD_TYPE _loadType, SRC src, std::string path
+void ResourceManager::_SetResource(Resource::LOAD_TYPE loadType, SRC src, std::string path
 								   , int allNum, int numX, int numY)
 {
 	if (allNum == -1)
 	{
-		// ‚»‚Ì‘¼“Ç‚Ýž‚Ý
-		resourcesMap_.emplace(src, Resource(_loadType, path));
+		// ãã®ä»–èª­ã¿è¾¼ã¿
+		resourcesMap_.emplace(src, Resource(loadType, path));
 	}
 	else
 	{
-		// •¡”‰æ‘œ“Ç‚Ýž‚Ý
+		// è¤‡æ•°ç”»åƒèª­ã¿è¾¼ã¿
 		resourcesMap_.emplace(src,
-			Resource(_loadType, path, allNum, numX, numY));
+			Resource(loadType, path, allNum, numX, numY));
 	}
 	
 }
@@ -220,29 +231,29 @@ void ResourceManager::_SetResource(Resource::LOAD_TYPE _loadType, SRC src, std::
 
 void ResourceManager::Release(void)
 {
-	/* ƒƒ‚ƒŠ‰ð•úˆ— */
+	/* ãƒ¡ãƒ¢ãƒªè§£æ”¾å‡¦ç† */
 
 	if (!resourcesMap_.empty())
 	{
-		// ƒŠƒ\[ƒXƒŠƒXƒg‚ðƒNƒŠƒA(‹ó‚ÌŽž‚Ís‚í‚È‚¢)
+		// ãƒªã‚½ãƒ¼ã‚¹ãƒªã‚¹ãƒˆã‚’ã‚¯ãƒªã‚¢(ç©ºã®æ™‚ã¯è¡Œã‚ãªã„)
 		resourcesMap_.clear();
 	}
 	if (!loadedMap_.empty())
 	{
 		for (auto& [src, resource] : loadedMap_)
 		{
-			// “Ç‚Ýž‚ÝÏ‚ÝƒŠƒ\[ƒX‰ð•ú
+			// èª­ã¿è¾¼ã¿æ¸ˆã¿ãƒªã‚½ãƒ¼ã‚¹è§£æ”¾
 			resource->Release();
 			delete resource;
 		}
 
-		// “Ç‚Ýž‚ÝÏ‚ÝƒŠƒ\[ƒXƒŠƒXƒg‚ðƒNƒŠƒA
+		// èª­ã¿è¾¼ã¿æ¸ˆã¿ãƒªã‚½ãƒ¼ã‚¹ãƒªã‚¹ãƒˆã‚’ã‚¯ãƒªã‚¢
 		loadedMap_.clear();
 	}
 }
 void ResourceManager::DestroyInstance(void)
 {
-	/*@ƒCƒ“ƒXƒ^ƒ“ƒXíœˆ—@*/
+	/*ã€€ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹å‰Šé™¤å‡¦ç†ã€€*/
 	instance_->Release();
 	delete instance_;
 }
@@ -250,7 +261,7 @@ void ResourceManager::DestroyInstance(void)
 
 Resource ResourceManager::Load(SRC src)
 {
-	/* “Ç‚Ýž‚Ýˆ— */
+	/* èª­ã¿è¾¼ã¿å‡¦ç† */
 	Resource* res = _Load(src);
 
 	if (res == nullptr) return Resource();
@@ -259,22 +270,22 @@ Resource ResourceManager::Load(SRC src)
 }
 const int ResourceManager::LoadHandleId(SRC src)
 {
-	// ƒŠƒ\[ƒX‚Ì
+	// ãƒªã‚½ãƒ¼ã‚¹ã®
 	return Load(src).LoadHandleId();
 }
 void ResourceManager::LoadHandleIds(SRC src, int* target)
 {
-	// •¡”‰æ‘œ‚Å‚Í‚È‚¢ê‡Aˆ—I—¹
+	// è¤‡æ•°ç”»åƒã§ã¯ãªã„å ´åˆã€å‡¦ç†çµ‚äº†
 	Resource::LOAD_TYPE loadType = resourcesMap_[src].GetLoadType();
 	if (loadType != Resource::LOAD_TYPE::IMAGES) { return; }
 
-	// •¡”‰æ‘œ‚Ì‘ÎÛ‚ÉƒRƒs[
+	// è¤‡æ•°ç”»åƒã®å¯¾è±¡ã«ã‚³ãƒ”ãƒ¼
 	Load(src).CopyHandle(target);
 
 #ifdef _DEBUG
 	if (*target == -1)
 	{
-		OutputDebugString("\n•¡”‰æ‘œ‚ª“Ç‚Ýž‚Ü‚ê‚Ü‚¹‚ñ‚Å‚µ‚½B‰æ‘œ”/‰æ‘œ‚P–‡‚ÌƒTƒCƒY/‰æ‘œƒpƒX–¼‚ðŠm”F‚µ‚Ä‚­‚¾‚³‚¢B\n");
+		OutputDebugString("\nè¤‡æ•°ç”»åƒãŒèª­ã¿è¾¼ã¾ã‚Œã¾ã›ã‚“ã§ã—ãŸã€‚ç”»åƒæ•°/ç”»åƒï¼‘æžšã®ã‚µã‚¤ã‚º/ç”»åƒãƒ‘ã‚¹åã‚’ç¢ºèªã—ã¦ãã ã•ã„ã€‚\n");
 	}
 #endif
 }
@@ -286,55 +297,55 @@ std::string ResourceManager::GetHandlePath(SRC src)
 
 Resource* ResourceManager::_Load(SRC src)
 {
-	// “Ç‚Ýž‚ÝÏ‚ÝƒŠƒXƒg‚ðŒŸõ
+	// èª­ã¿è¾¼ã¿æ¸ˆã¿ãƒªã‚¹ãƒˆã‚’æ¤œç´¢
 	const auto& loaded = loadedMap_.find(src);
 
-	//“Ç‚Ýž‚ÝÏ‚ÝƒŠƒXƒg‚É‘ÎÛ‚ª‚ ‚éŽžA—v‘f‚ð•Ô‚·
+	//èª­ã¿è¾¼ã¿æ¸ˆã¿ãƒªã‚¹ãƒˆã«å¯¾è±¡ãŒã‚ã‚‹æ™‚ã€è¦ç´ ã‚’è¿”ã™
 	if (loaded != loadedMap_.end()) return loaded->second;
 
 
-	// ƒŠƒ\[ƒXƒŠƒXƒg“à‚ðŒŸõ
+	// ãƒªã‚½ãƒ¼ã‚¹ãƒªã‚¹ãƒˆå†…ã‚’æ¤œç´¢
 	const auto& resource = resourcesMap_.find(src);
 
-	// ƒŠƒ\[ƒXƒŠƒXƒg‚É“o˜^‚³‚ê‚Ä‚È‚¢ŽžANULL‚ð•Ô‚·
+	// ãƒªã‚½ãƒ¼ã‚¹ãƒªã‚¹ãƒˆã«ç™»éŒ²ã•ã‚Œã¦ãªã„æ™‚ã€NULLã‚’è¿”ã™
 	if (resource == resourcesMap_.end()) return nullptr;
 
 
-	// ƒŠƒ\[ƒXƒŠƒXƒg“o˜^Ï‚ÝŽžA“Ç‚Ýž‚Ýˆ—
+	// ãƒªã‚½ãƒ¼ã‚¹ãƒªã‚¹ãƒˆç™»éŒ²æ¸ˆã¿æ™‚ã€èª­ã¿è¾¼ã¿å‡¦ç†
 	resource->second.Load();
 
-	// ”O‚Ì‚½‚ß‚ÉƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// å¿µã®ãŸã‚ã«ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	Resource* ret = new Resource(resource->second);
 
-	// “Ç‚Ýž‚ÝÏ‚ÝƒŠƒXƒg‚ÉŠi”[
+	// èª­ã¿è¾¼ã¿æ¸ˆã¿ãƒªã‚¹ãƒˆã«æ ¼ç´
 	loadedMap_.emplace(src, ret);
 
 	return ret;
 }
 
 
-const int ResourceManager::LoadHandleIdsOnce(SRC src, int _imageNum)
+const int ResourceManager::LoadHandleIdsOnce(SRC src, int imageNum)
 {
-	return Load(src).GetHandleImagesId(_imageNum);
+	return Load(src).GetHandleImagesId(imageNum);
 }
 
 int ResourceManager::LoadModelDuplicate(SRC src)
 {
-	/* 3Dƒ‚ƒfƒ‹d•¡—˜—pŽž‚Ì“Ç‚Ýž‚Ý */
+	/* 3Dãƒ¢ãƒ‡ãƒ«é‡è¤‡åˆ©ç”¨æ™‚ã®èª­ã¿è¾¼ã¿ */
 
-	// “Ç‚Ýž‚Ýˆ—
+	// èª­ã¿è¾¼ã¿å‡¦ç†
 	Resource* resource = _Load(src);
 
-	// “Ç‚Ýž‚ÝŽ¸”s
+	// èª­ã¿è¾¼ã¿å¤±æ•—
 	if (resource == nullptr)
 	{
 		return -1;
 	}
 
-	// d•¡‚·‚éƒ‚ƒfƒ‹‚Ìƒnƒ“ƒhƒ‹‚ðŽæ“¾
+	// é‡è¤‡ã™ã‚‹ãƒ¢ãƒ‡ãƒ«ã®ãƒãƒ³ãƒ‰ãƒ«ã‚’å–å¾—
 	int id = MV1DuplicateModel(resource->LoadHandleId());
 
-	// d•¡ƒ‚ƒfƒ‹ƒŠƒXƒg‚Éƒnƒ“ƒhƒ‹’Ç‰Á
+	// é‡è¤‡ãƒ¢ãƒ‡ãƒ«ãƒªã‚¹ãƒˆã«ãƒãƒ³ãƒ‰ãƒ«è¿½åŠ 
 	resource->SetDuplicateModelId(id);
 
 	return id;

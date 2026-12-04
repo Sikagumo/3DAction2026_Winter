@@ -6,7 +6,6 @@
 
 class ModelMaterial
 {
-
 public:
 
 	struct Param
@@ -47,73 +46,86 @@ public:
 		MAX
 	};
 
-	// コンストラクタ
-	ModelMaterial(std::string shaderFileNameVS, int constBufFloat4SizeVS,
-				   std::string shaderFileNamePS, int constBufFloat4SizePS);
+	/// @brief コンストラクタ
+	/// @param shaderFileNameVS 頂点シェーダーファイル名
+	/// @param constBufFloat4SizeVS 頂点定数バッファの確保サイズ(FLOAT4単位)
+	/// @param shaderFileNamePS ピクセルシェーダーファイル名
+	/// @param constBufFloat4SizePS ピクセル定数バッファの確保サイズ(FLOAT4単位)
+	ModelMaterial(const std::string& shaderFileNameVS, int constBufFloat4SizeVS,
+				  const std::string& shaderFileNamePS, int constBufFloat4SizePS);
 
-	// デストラクタ
+	/// @brief デストラクタ
 	~ModelMaterial(void);
 
+	/// @brief 頂点シェーダ用定数バッファを追加
+	void AddConstBufVS(const FLOAT4& constBuf);
 
-	// 定数バッファを追加
-	void AddConstBufVS(const FLOAT4& contBuf);
-	void AddConstBufPS(const FLOAT4& contBuf);
+	/// @brief ピクセルシェーダ用定数バッファを追加
+	void AddConstBufPS(const FLOAT4& constBuf);
 
-	// 定数バッファを更新
-	void SetConstBufVS(int index, const FLOAT4& contBuf);
-	void SetConstBufPS(int index, const FLOAT4& contBuf);
+	/// @brief 頂点シェーダ用定数バッファを更新
+	void SetConstBufVS(int index, const FLOAT4& constBuf);
 
-	// テクスチャを更新
+	/// @brief ピクセルシェーダ用定数バッファを更新
+	void SetConstBufPS(int index, const FLOAT4& constBuf);
+
+	/// @brief テクスチャを更新
+	/// @param slot テクスチャスロット番号
+	/// @param texDiffuse テクスチャハンドル
 	void SetTextureBuf(int slot, int texDiffuse);
 
-	// シェーダ
-	int GetShaderVS(void) const;
-	int GetShaderPS(void) const;
+	/// @brief 頂点シェーダハンドル取得
+	int GetShaderVS(void) const { return shaderVS_; }
 
-	// 定数バッファハンドル
-	int GetConstBufVS(void) const;
-	int GetConstBufPS(void) const;
+	/// @brief ピクセルシェーダハンドル取得
+	int GetShaderPS(void) const { return shaderPS_; }
 
-	// 定数バッファ
-	const std::vector<FLOAT4>& GetConstBufsVS(void) const;
-	const std::vector<FLOAT4>& GetConstBufsPS(void) const;
+	/// @brief 頂点定数バッファハンドル取得
+	int GetConstBufVS(void) const { return constBufVS_; }
 
-	// 画像
-	const std::map<int, int>& GetTextures(void) const;
+	/// @brief ピクセル定数バッファハンドル取得
+	int GetConstBufPS(void) const { return constBufPS_; }
 
-	// テクスチャアドレスを取得
-	TEXADDRESS GetTextureAddress(void) const;
+	/// @brief 頂点定数バッファ配列取得
+	const std::vector<FLOAT4>& GetConstBufsVS(void) const { return constBufsVS_; }
 
-	// テクスチャアドレスを設定
-	void SetTextureAddress(TEXADDRESS texA);
+	/// @brief ピクセル定数バッファ配列取得
+	const std::vector<FLOAT4>& GetConstBufsPS(void) const { return constBufsPS_; }
+
+	/// @brief テクスチャマップ取得
+	const std::map<int, int>& GetTextures(void) const { return textures_; }
+
+	/// @brief テクスチャアドレス取得
+	TEXADDRESS GetTextureAddress(void) const { return texAddress_; }
+
+	/// @brief テクスチャアドレス設定
+	void SetTextureAddress(TEXADDRESS texA) { texAddress_ = texA; }
 
 
 private:
 
 	// 頂点シェーダ
-	int shaderVS_;
+	int shaderVS_ = -1;
 
 	// ピクセルシェーダ
-	int shaderPS_;
-	
+	int shaderPS_ = -1;
 
 	// 頂点定数バッファの確保サイズ(FLOAT4をいくつ作るか)
-	int constBufFloat4SizeVS_;
+	int constBufFloat4SizeVS_ = 0;
 
 	// 頂点定数バッファハンドル
-	int constBufVS_;
+	int constBufVS_ = -1;
 
 	// ピクセル定数バッファの確保サイズ(FLOAT4をいくつ作るか)
-	int constBufFloat4SizePS_;
+	int constBufFloat4SizePS_ = 0;
 
 	// ピクセル定数バッファハンドル
-	int constBufPS_;
-
+	int constBufPS_ = -1;
 
 	// テクスチャアドレス
-	TEXADDRESS texAddress_;
+	TEXADDRESS texAddress_ = TEXADDRESS::CLAMP;
 
-	// 定数定数バッファ
+	// 頂点定数バッファ
 	std::vector<FLOAT4> constBufsVS_;
 
 	// ピクセル定数バッファ

@@ -2,8 +2,8 @@
 #include "../../../Manager/SceneManager.h"
 #include "../../../Manager/StatusManager.h"
 #include "../../Status/StatusEnemy.h"
-#include "../../Common/ActionController.h"
-#include "../../Common/ActionPatternController.h"
+#include "../../Action/ActionPatternController.h"
+#include "../../Action/ActionController.h"
 #include "../../../Common/Performance.h"
 #include "Player.h"
 #include <memory>
@@ -27,7 +27,7 @@ void EnemyBase::UpdateProcess(void)
 					? (stanTime_ - SceneManager::GetInstance().GetDeltaTime()) : stanTime_);
 
 	// スタン中は行動速度を低下
-	actionController_->SetSpeedPlayBack((IsStanActive()) ? STAN_MULT : 1.0f);
+	actionPattern_->GetAction()->SetSpeedPlayBack((IsStanActive()) ? STAN_MULT : 1.0f);
 
 	actionPattern_->Update();
 
@@ -70,10 +70,10 @@ void EnemyBase::SearchField(void)
 	VECTOR pos = VAdd(transform_.pos, { transform_.localPos.x, 0.0f,transform_.localPos.z });
 	VECTOR vec = VSub(player_->GetTransform().pos, pos);
 
-	float diff = ((vec.x * vec.x) + (vec.z * vec.z));
+	diffDistancePlayer_ = ((vec.x * vec.x) + (vec.z * vec.z));
 
-	float range = (ACTIVE_MOVE_RANGE * ACTIVE_MOVE_RANGE);
+	constexpr float MOVE_RANGE = (ACTIVE_MOVE_RANGE * ACTIVE_MOVE_RANGE);
 
 	// 範囲外にいるとき、移動を有効化
-	isMove_ = (diff > range);
+	isMove_ = (diffDistancePlayer_ > MOVE_RANGE);
 }

@@ -65,6 +65,15 @@ void Resource::Load(void)
 		break;
 	}
 
+#ifdef _DEBUG
+	
+	if (handleId_ == -1)
+	{
+		std::string text = "\nリソースが読み取れませんでした。読み取り方法";
+		text += std::to_string(static_cast<int>(resType_));
+		OutputDebugString(text.c_str());
+	}
+#endif
 }
 
 void Resource::LoadImageAndMovie(void)
@@ -224,31 +233,31 @@ void Resource::ReleaseShaderPixel(void) const
 }
 
 
-void Resource::CopyHandle(int* _images)
+void Resource::CopyHandle(int* images)
 {
 	/* ハンドルコピー処理 */
 	for (int i = 0; i < allNum_; i++)
 	{
-		_images[i] = handleIds_[i];
+		images[i] = handleIds_[i];
 	}
 }
 
-void Resource::SetDuplicateModelId(int _id)
+void Resource::SetDuplicateModelId(int id)
 {
 	// IDをリストの末尾に追加
-	duplicationModelIds_.push_back(_id);
+	duplicationModelIds_.push_back(id);
 }
 
-int Resource::GetHandleImagesId(int _imageNum) const
+int Resource::GetHandleImagesId(int imageNum) const
 {
 	int handle = -1;
-	if (_imageNum >= handleIds_.size() ||
-		_imageNum < 0)
+	if (imageNum >= handleIds_.size() ||
+		imageNum < 0)
 	{
 		return handle;
 	}
 
-	handle = handleIds_[_imageNum];
+	handle = handleIds_[imageNum];
 
 	return handle;
 }

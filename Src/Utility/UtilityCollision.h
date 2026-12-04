@@ -10,42 +10,42 @@ public:
 
 	
 	/// @brief 2D矩形当たり判定
-	/// @param _pos1 対象１の2点座標
-	/// @param _size1 対象１のスケール
-	/// @param _pos2 対象２の2点座標
-	/// @param _size2 対象２のスケール
-	static bool IsHitBoxToBox(const Vector2& _pos1, const Vector2& _size1, const Vector2& _pos2, const Vector2& _size2);
+	/// @param pos1 対象１の2点座標
+	/// @param size1 対象１のスケール
+	/// @param pos2 対象２の2点座標
+	/// @param size2 対象２のスケール
+	static bool IsHitBoxToBox(const Vector2& pos1, const Vector2& size1, const Vector2& pos2, const Vector2& size2);
 
 	/// @brief ボックス同士の当たり判定
-	/// @param _pos1 対象１の中央座標
-	/// @param _size1 対象１のスケール
-	/// @param _pos2 対象２の中央座標
-	/// @param _size2 対象２のスケール
-	static bool IsHitBoxToBox(const VECTOR& _pos1, const VECTOR& _size1, const VECTOR& _pos2, const VECTOR& _size2);
+	/// @param pos1 対象１の中央座標
+	/// @param size1 対象１のスケール
+	/// @param pos2 対象２の中央座標
+	/// @param size2 対象２のスケール
+	static bool IsHitBoxToBox(const VECTOR& pos1, const VECTOR& size1, const VECTOR& pos2, const VECTOR& size2);
 
 
 	/// @brief 2D円形当たり判定
-	/// @param _pos1 対象１の座標
+	/// @param pos1 対象１の座標
 	/// @param capsuleRadius1 対象１の半径
-	/// @param _pos2 対象２の座標
+	/// @param pos2 対象２の座標
 	/// @param capsuleRadius2 対象２の半径
-	static bool IsHitCircleCollision2D(const Vector2& _pos1, float capsuleRadius1, const Vector2& _pos2, float capsuleRadius2);
+	static bool IsHitCircleCollision2D(const Vector2& pos1, float capsuleRadius1, const Vector2& pos2, float capsuleRadius2);
 
 	
 	/// @brief 球形同士の当たり判定
-	/// @param _pos1 対象１の座標
+	/// @param pos1 対象１の座標
 	/// @param capsuleRadius1 対象１の半径
-	/// @param _pos2 対象２の座標
+	/// @param pos2 対象２の座標
 	/// @param capsuleRadius2 対象２の半径
-	static bool IsHitSphereToSphere(const VECTOR& _pos1, float capsuleRadius1, const VECTOR& _pos2, float capsuleRadius2);
+	static bool IsHitSphereToSphere(const VECTOR& pos1, float capsuleRadius1, const VECTOR& pos2, float capsuleRadius2);
 
 	/// @brief 球体とカプセルの衝突判定
-	/// @param _sphPos 球体の位置
-	/// @param _sphRadius 球体の半径
+	/// @param sphPos 球体の位置
+	/// @param sphRadius 球体の半径
 	/// @param capPos1 カプセルの位置１
 	/// @param capPos2 カプセルの位置２
 	/// @param capRadius カプセルの半径
-	static bool IsHitSphereToCapsule(const VECTOR& _sphPos, float _sphRadius,
+	static bool IsHitSphereToCapsule(const VECTOR& sphPos, float sphRadius,
 		                             const VECTOR& capPos1, const VECTOR& capPos2, float capRadius);
 
 	/// @brief 球体とカプセルの衝突判定
@@ -55,13 +55,13 @@ public:
 
 	/// @brief カプセル同士の衝突判定
 	/// @param capTop1 カプセル１の上位置
-	/// @param capBottom1 カプセル１の下位置
+	/// @param capsuleBottom1 カプセル１の下位置
 	/// @param capsuleRadius1 カプセル１の半径
 	/// @param capTop2 カプセル２の上位置
-	/// @param capBottom2 カプセル２の下位置
+	/// @param capsuleBottom2 カプセル２の下位置
 	/// @param capsuleRadius2 カプセル２の半径
-	static bool IsHitCapsuleToCapsule(const VECTOR& capTop1, const VECTOR& capBottom1, float capsuleRadius1,
-		                              const VECTOR& capTop2, const VECTOR& capBottom2, float capsuleRadius2);
+	static bool IsHitCapsuleToCapsule(const VECTOR& capTop1, const VECTOR& capsuleBottom1, float capsuleRadius1,
+		                              const VECTOR& capTop2, const VECTOR& capsuleBottom2, float capsuleRadius2);
 
 	/// @brief カプセル同士の衝突判定
 	/// @param capsule1 カプセル１
@@ -78,21 +78,21 @@ public:
 	/// @brief 横反発処理(反発対象のみ反発)
 	/// @param targetPos 対象の位置
 	/// @param fromRad 反発対象の半径
-	/// @param _toPos 反発しない対象の位置
-	/// @param _toRad 反発しないの半径
+	/// @param toPos 反発しない対象の位置
+	/// @param toRad 反発しないの半径
 	/// @returns 反発ベクトル
-	static VECTOR CollisionReflectXZ(float targetPosY, const VECTOR& fromPos, float fromRad, const VECTOR& _toPos, float _toRad);
+	static VECTOR CollisionReflectXZ(float targetPosY, const VECTOR& fromPos, float fromRad, const VECTOR& toPos, float toRad);
 
 
 private:
 
 	/// @brief カプセル同士の当たり判定
 	/// @param capTop1 カプセル１の上位置
-	/// @param capBottom1 カプセル１の下位置
+	/// @param capsuleBottom1 カプセル１の下位置
 	/// @param capCtc1 カプセル１の接点
 	/// @param capTop2 カプセル２の上位置
-	/// @param capBottom2 カプセル２下位置
+	/// @param capsuleBottom2 カプセル２下位置
 	/// @param capCtc2 カプセル２の接点
-	static float _CapPointBitween(const VECTOR& capTop1, const VECTOR& capBottom1, VECTOR& capCtc1,
-		                          const VECTOR& capTop2, const VECTOR& capBottom2, VECTOR& capCtc2);
+	static float _CapPointBitween(const VECTOR& capTop1, const VECTOR& capsuleBottom1, VECTOR& capCtc1,
+		                          const VECTOR& capTop2, const VECTOR& capsuleBottom2, VECTOR& capCtc2);
 };

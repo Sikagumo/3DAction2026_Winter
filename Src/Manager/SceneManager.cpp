@@ -11,6 +11,7 @@
 #include "../Object/Actor/ActorBase.h"
 #include "../Camera/Camera.h"
 #include "../Common/Performance.h"
+#include "../Common/EffectController.h"
 #include <chrono>
 #include <map>
 #include <DxLib.h>
@@ -73,6 +74,10 @@ void SceneManager::Initialize(void)
 	// UI
 	ui_ = std::make_unique<UIController>();
 
+	// エフェクト
+	effect_ = std::make_unique<EffectController>();
+	effect_->Initialize();
+
 	isSceneChanging_ = false;
 
 	// デルタタイム
@@ -123,6 +128,8 @@ void SceneManager::Update(void)
 	UpdateDeltaTime();
 
 	performance_->Update();
+
+	effect_->Update();
 
 	// 遅延の間引きフレームでは更新しない
 	if (performance_->IsSkipFrame()) { return; }

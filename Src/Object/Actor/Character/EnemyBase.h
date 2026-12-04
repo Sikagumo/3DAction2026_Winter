@@ -29,17 +29,14 @@ protected:
 	static constexpr float ACTIVE_MOVE_RANGE = 100.0f;
 
 	// モデルスケール
-	static constexpr float SWORD_SCALE = 0.85f; // 刀
-	static constexpr float SCABBARD_SCALE = 0.85f; // 鞘
+	static constexpr float SWORD_SCALE = 1.0f; // 刀
+	static constexpr float SCABBARD_SCALE = 0.75f; // 鞘
 
 	// プレイヤー
 	const std::unique_ptr<Player>& player_;
 
 	// 敵ステータス
 	const StatusEnemy::EnemyParam& status_;
-
-	// 行動パターン
-	std::unique_ptr<ActionPatternController> actionPattern_ = nullptr;
 
 	int curActionNum_ = -1;
 
@@ -52,6 +49,9 @@ protected:
 	// スタン
 	float stanTime_ = 0.0f;
 	bool isStan_ = false;
+
+	// プレイヤーとの距離
+	float diffDistancePlayer_ = 0.0f;
 
 	virtual void InitLoadPost(void)override = 0;
 	virtual void InitAnimationPost(void)override = 0;

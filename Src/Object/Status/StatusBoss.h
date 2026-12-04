@@ -22,32 +22,19 @@ public:
 		MAX,
 	};
 
-	enum class ACTION_TYPE
-	{
-		NONE = -1, // 未割当
-
-		STAND_UP,      // 立ち上がり
-		DRAWING_SWORD, // 抜刀
-		ATTACK_LIGHT,  // 弱攻撃
-		ATTACK_HEAVY,  // 強攻撃
-		DEFENSE,       // 防御
-		DAMAGE,        // ダメージ
-		DEFEAT,        // 撃破
-
-		MAX,
-	};
-
 	enum class ACTION_PARAM
 	{
-		NAME = 0,       // モーション名
+		LABEL_NAME = 0, // ラベル名
+		NAME,           // モーション名
 
 		TIME_ACTIVE,    // 有効時間
 		TIME_END,       // 後隙時間
 		TIME_TIMING_ACTIVE,  // 有効のタイミング
 
-		ANIMATION_SPEED, // モーションアニメーション速度
-		ATTACK_RADIUS,   // 攻撃範囲
-		ATTACK_POWER,    // 行動別攻撃力 
+		ANIMATION_SPEED,      // モーションアニメーション速度
+		ATTACK_RADIUS,        // 攻撃範囲
+		ATTACK_POWER,         // 行動別攻撃力 
+		ATTACK_POWER_STAMINA, // 行動別スタミナへの攻撃力 
 
 		MAX,
 	};
@@ -66,35 +53,40 @@ public:
 
 		float attackRadius = 0.0f;
 
+		// 攻撃力
 		int attackPower = 0;
+
+		// スタミナへの攻撃力
+		int attackStaminaPower = 0;
 	};
 
 
 	StatusBoss(void);
 	~StatusBoss(void)override = default;
 
-	void LoadActionParam(ACTION_TYPE type, const std::array<std::string, static_cast<int>(ACTION_PARAM::MAX)>& _loadString)
+	void LoadActionParam(const std::array<std::string, static_cast<int>(ACTION_PARAM::MAX)>& loadString)
 	{
 		ActionParam action = ActionParam();
 
-		action.actionName = _loadString[static_cast<int>(ACTION_PARAM::NAME)];
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(ACTION_PARAM::TIME_ACTIVE)], action.timeActive, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(ACTION_PARAM::TIME_END)], action.timeEnd, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(ACTION_PARAM::TIME_TIMING_ACTIVE)], action.timeTimingActive, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(ACTION_PARAM::ANIMATION_SPEED)], action.animationSpeed, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(ACTION_PARAM::ATTACK_RADIUS)], action.attackRadius, 0.0f);
-		UtilityCommon::ChangeString(_loadString[static_cast<int>(ACTION_PARAM::ATTACK_POWER)], action.attackPower, 0);
-		action_.emplace(type, action);
+		action.actionName = loadString[static_cast<int>(ACTION_PARAM::NAME)];
+		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_ACTIVE)], action.timeActive, 0.0f);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_END)], action.timeEnd, 0.0f);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_TIMING_ACTIVE)], action.timeTimingActive, 0.0f);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::ANIMATION_SPEED)], action.animationSpeed, 0.0f);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::ATTACK_RADIUS)], action.attackRadius, 0.0f);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::ATTACK_POWER)], action.attackPower, 0);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::ATTACK_POWER_STAMINA)], action.attackStaminaPower, 0);
+		action_.emplace(action.actionName, action);
 	}
 	
-	const std::unordered_map<ACTION_TYPE, ActionParam>& GetBossAction(void) { return action_; }
+	const std::unordered_map<std::string, ActionParam>& GetBossAction(void) { return action_; }
 
 	/// @brief 行動パラメータ割り当て
-	void SetActionParam(ACTION_TYPE type, const ActionParam& param) { action_[type] = param; }
+	void SetActionParam(std::string type, const ActionParam& param) { action_[type] = param; }
 
 
 private:
 
 	// モーションパラメータ
-	std::unordered_map<ACTION_TYPE, ActionParam> action_;
+	std::unordered_map<std::string, ActionParam> action_;
 };

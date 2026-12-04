@@ -1,11 +1,10 @@
 #pragma once
 #include <DxLib.h>
-#include "../../Common/Vector2.h"
+#include <vector>
 #include "./ModelMaterial.h"
 
 class ModelRenderer
 {
-
 public:
 
 	// 頂点シェーダ用オリジナル定数バッファの使用開始スロット
@@ -14,14 +13,17 @@ public:
 	// ピクセルシェーダ用オリジナル定数バッファの使用開始スロット
 	static constexpr int CONSTANT_BUF_SLOT_BEGIN_PS = 4;
 
-	// コンストラクタ
-	ModelRenderer(int& modelId_, ModelMaterial& modelMaterial);
+	/// @brief コンストラクタ
+	/// @param modelId モデルハンドルID
+	/// @param modelMaterial モデルマテリアル
+	ModelRenderer(int& modelId, ModelMaterial& modelMaterial);
 
-	// デストラクタ
-	~ModelRenderer(void);
+	/// @brief デストラクタ
+	~ModelRenderer(void) = default;
 
-	// 描画
+	/// @brief シェーダを適用してモデルを描画
 	void Draw(void);
+
 
 private:
 
@@ -31,10 +33,16 @@ private:
 	// モデルマテリアル
 	ModelMaterial& modelMaterial_;
 
-	// シェーダ設定(頂点)
+	/// @brief シェーダ設定(頂点)
 	void SetReserveVS(void);
 
-	// シェーダ設定(ピクセル)
+	/// @brief シェーダ設定(ピクセル)
 	void SetReservePS(void);
+
+	/// @brief 定数バッファを転送してシェーダへ割り当て
+	void ApplyConstantBuffer(int constBufHandle, const std::vector<FLOAT4>& constBufs, int shaderType, int slot) const;
+
+	/// @brief テクスチャをシェーダへ設定または解除
+	void ApplyTextures(bool isBind) const;
 
 };

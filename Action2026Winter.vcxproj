@@ -149,13 +149,22 @@
     <ClInclude Include="Lib\ImGUI\imstb_truetype.h" />
     <ClInclude Include="Src\Application.h" />
     <ClInclude Include="Src\Camera\Camera.h" />
+    <ClInclude Include="Src\Common\EffectController.h" />
     <ClInclude Include="Src\Common\Fader.h" />
     <ClInclude Include="Src\Common\FrameRate.h" />
-    <ClInclude Include="Src\Object\Common\ActionPatternController.h" />
+    <ClInclude Include="Src\Object\Action\ActionPatternController.h" />
+    <ClInclude Include="Src\Renderer\PixelMaterial.h" />
+    <ClInclude Include="Src\Renderer\PixelRenderer.h" />
+    <ClInclude Include="Src\Renderer\Vertex\ModelMaterial.h" />
+    <ClInclude Include="Src\Renderer\Vertex\ModelRenderer.h" />
+    <ClInclude Include="Src\Renderer\Vertex\SwordTrailRenderer.h" />
+    <ClInclude Include="Src\Scene\SubScene\KeyconfigScene.h" />
+    <ClInclude Include="Src\Scene\SubScene\PauseScene.h" />
     <ClInclude Include="Src\UI\ImGuiWrapper.h" />
     <ClInclude Include="Src\Common\Performance.h" />
     <ClInclude Include="Src\Common\Quaternion.h" />
     <ClInclude Include="Src\UI\UIBer.h" />
+    <ClInclude Include="Src\UI\UIButton.h" />
     <ClInclude Include="Src\UI\UILayoutController.h" />
     <ClInclude Include="Src\Common\Vector2.h" />
     <ClInclude Include="Src\main.h" />
@@ -178,8 +187,8 @@
     <ClInclude Include="Src\Object\Collider\ColliderLine.h" />
     <ClInclude Include="Src\Object\Collider\ColliderModel.h" />
     <ClInclude Include="Src\Object\Collider\ColliderSphere.h" />
-    <ClInclude Include="Src\Object\Common\ActionCommand.h" />
-    <ClInclude Include="Src\Object\Common\ActionController.h" />
+    <ClInclude Include="Src\Object\Action\ActionCommand.h" />
+    <ClInclude Include="Src\Object\Action\ActionController.h" />
     <ClInclude Include="Src\Object\Common\AnimationController.h" />
     <ClInclude Include="Src\Object\Common\Transform.h" />
     <ClInclude Include="Src\Object\Actor\SkyDome.h" />
@@ -210,13 +219,22 @@
     <ClCompile Include="Lib\ImGUI\imgui_widgets.cpp" />
     <ClCompile Include="Src\Application.cpp" />
     <ClCompile Include="Src\Camera\Camera.cpp" />
+    <ClCompile Include="Src\Common\EffectController.cpp" />
     <ClCompile Include="Src\Common\Fader.cpp" />
     <ClCompile Include="Src\Common\FrameRate.cpp" />
-    <ClCompile Include="Src\Object\Common\ActionPatternController.cpp" />
+    <ClCompile Include="Src\Object\Action\ActionPatternController.cpp" />
+    <ClCompile Include="Src\Renderer\PixelMaterial.cpp" />
+    <ClCompile Include="Src\Renderer\PixelRenderer.cpp" />
+    <ClCompile Include="Src\Renderer\Vertex\ModelMaterial.cpp" />
+    <ClCompile Include="Src\Renderer\Vertex\ModelRenderer.cpp" />
+    <ClCompile Include="Src\Renderer\Vertex\SwordTrailRenderer.cpp" />
+    <ClCompile Include="Src\Scene\SubScene\KeyconfigScene.cpp" />
+    <ClCompile Include="Src\Scene\SubScene\PauseScene.cpp" />
     <ClCompile Include="Src\UI\ImGuiWrapper.cpp" />
     <ClCompile Include="Src\Common\Performance.cpp" />
     <ClCompile Include="Src\Common\Quaternion.cpp" />
     <ClCompile Include="Src\UI\UIBer.cpp" />
+    <ClCompile Include="Src\UI\UIButton.cpp" />
     <ClCompile Include="Src\UI\UIImage.cpp" />
     <ClCompile Include="Src\UI\UILayoutController.cpp" />
     <ClCompile Include="Src\Common\Vector2.cpp" />
@@ -240,7 +258,7 @@
     <ClCompile Include="Src\Object\Collider\ColliderLine.cpp" />
     <ClCompile Include="Src\Object\Collider\ColliderModel.cpp" />
     <ClCompile Include="Src\Object\Collider\ColliderSphere.cpp" />
-    <ClCompile Include="Src\Object\Common\ActionController.cpp" />
+    <ClCompile Include="Src\Object\Action\ActionController.cpp" />
     <ClCompile Include="Src\Object\Common\AnimationController.cpp" />
     <ClCompile Include="Src\Object\Common\Transform.cpp" />
     <ClCompile Include="Src\Object\Actor\SkyDome.cpp" />
@@ -259,6 +277,46 @@
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Src\Action2026Winter.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="SrcShader\Common\VertexToPixelHeader.hlsli" />
+    <None Include="SrcShader\Common\Pixel\PixelShader3DHeader.hlsli" />
+    <None Include="SrcShader\Common\Vertex\CommonShader3DHeader.hlsli" />
+    <None Include="SrcShader\Common\Vertex\VertexInput.hlsli" />
+    <None Include="SrcShader\Common\Vertex\VertexInputType.hlsli" />
+    <None Include="SrcShader\Common\Vertex\VertexShader3DHeader.hlsli" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="SrcShader\PostEffect\SwordAuraVS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ShaderModel>4.0</ShaderModel>
+      <EntryPointName>main</EntryPointName>
+      <ObjectFileOutput>$(ProjectDir)Data\Shader\%(Filename).cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="SrcShader\PostEffect\SwordAuraPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>4.0</ShaderModel>
+      <EntryPointName>main</EntryPointName>
+      <ObjectFileOutput>$(ProjectDir)Data\Shader\%(Filename).cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="SrcShader\PostEffect\SwordTrailVS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ShaderModel>4.0</ShaderModel>
+      <EntryPointName>main</EntryPointName>
+      <ObjectFileOutput>$(ProjectDir)Data\Shader\%(Filename).cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="SrcShader\PostEffect\SwordTrailPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>4.0</ShaderModel>
+      <EntryPointName>main</EntryPointName>
+      <ObjectFileOutput>$(ProjectDir)Data\Shader\%(Filename).cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="SrcShader\PostEffect\GlassShatterPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>4.0</ShaderModel>
+      <EntryPointName>main</EntryPointName>
+      <ObjectFileOutput>$(ProjectDir)Data\Shader\%(Filename).cso</ObjectFileOutput>
+    </FxCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

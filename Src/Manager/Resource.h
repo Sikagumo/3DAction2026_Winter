@@ -26,12 +26,12 @@ public:
 	Resource(void);
 
 	/// @brief コンストラクタ
-	/// @param _loadType 読み込むファイルの種類
+	/// @param loadType 読み込むファイルの種類
 	/// @param path ファイルパス
-	Resource(LOAD_TYPE _loadType, const std::string& path);
+	Resource(LOAD_TYPE loadType, const std::string& path);
 
 	/// @brief 複数画像時のコンストラクタ
-	/// @param _loadType 読み込むファイルの種類
+	/// @param loadType 読み込むファイルの種類
 	/// @param path ファイルパス
 	/// @param allNum 画像数
 	/// @param numX 横画像数
@@ -46,18 +46,18 @@ public:
 	void Release(void);
 
 	/// @brief ハンドルコピー処理
-	/// @param _images 画像ハンドル
-	void CopyHandle(int* _images);
+	/// @param images 画像ハンドル
+	void CopyHandle(int* images);
 
 	/// @brief 重複させる3DモデルID割り当て処理
-	void SetDuplicateModelId(int _id);
+	void SetDuplicateModelId(int id);
 
 	/// @brief リソースのIDを取得
 	int LoadHandleId(void)const { return handleId_; };
 
 	/// @brief 複数画像の個別取得
 	/// @param 取得する画像番号
-	int GetHandleImagesId(int _imageNum)const;
+	int GetHandleImagesId(int imageNum)const;
 
 	/// @brief リソースのハンドルパスを取得 
 	std::string GetHandlePath(void)const { return path_; };

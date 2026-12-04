@@ -32,8 +32,8 @@ public:
 		PLAYER_ATTACK_HEAVY, // 強攻撃
 		PLAYER_DASH,      // ダッシュ
 		PLAYER_DEFENSE,   // 守備
-		PLAYER_DODGE,   // 回避
-		PLAYER_DRAIN,   // 吸収
+		PLAYER_DODGE,     // 回避
+		PLAYER_RECOVERY,  // 回復
 
 		CAMERA_TILT_UP,   // 上回転
 		CAMERA_TILT_DOWN, // 下回転
@@ -96,7 +96,7 @@ public:
 	void SetMousePos(const Vector2& pos);
 
 	/// @brief カーソル状態遷移
-	void SetCursorMode(Input::CURSOR_MODE _mode);
+	void SetCursorMode(Input::CURSOR_MODE mode);
 
 	/// @brief マウス座標の取得
 	Vector2 GetMousePos(void) const;
@@ -114,11 +114,11 @@ public:
 
 	/// @brief 左スティックの倒れた方向を取得
 	/// @param num パッド番号
-	VECTOR GetDirXZ_LStick(Input::JOYPAD_NO num = Input::JOYPAD_NO::PAD1, float _threshold = STICK_THRESHOLD) const;
+	VECTOR GetDirXZ_LStick(Input::JOYPAD_NO num = Input::JOYPAD_NO::PAD1, float threshold = STICK_THRESHOLD) const;
 	
 	/// @brief 右スティックの倒れた方向を取得
 	/// @param num パッド番号
-	VECTOR GetDirXZ_RStick(Input::JOYPAD_NO num = Input::JOYPAD_NO::PAD1, float _threshold = STICK_THRESHOLD) const;
+	VECTOR GetDirXZ_RStick(Input::JOYPAD_NO num = Input::JOYPAD_NO::PAD1, float threshold = STICK_THRESHOLD) const;
 
 
 private:

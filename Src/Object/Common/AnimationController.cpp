@@ -7,7 +7,7 @@
 
 namespace
 {
-	const char* MIXAMO_ROOT_FRAME_NAME = "mixamorig:Hips";
+	constexpr const char* NAME_MIXAMO_ROOT_FRAME = "mixamorig:Hips";
 
 	VECTOR LerpVector(const VECTOR& aVec, const VECTOR& bVec, float term)
 	{
@@ -21,7 +21,7 @@ AnimationController::AnimationController(int modelId)
 	: modelId_(modelId)
 {
 	// 名前から現在のフレーム番号を検索して取得する
-	frameRootNum_ = MV1SearchFrame(modelId, MIXAMO_ROOT_FRAME_NAME);
+	frameRootNum_ = MV1SearchFrame(modelId, NAME_MIXAMO_ROOT_FRAME);
 }
 
 AnimationController::~AnimationController(void)
@@ -359,15 +359,15 @@ bool AnimationController::IsEnd(void) const
 	return IsReachedEnd(animations_.at(playType_));
 }
 
-bool AnimationController::IsEndPoint(float _pointStart, float _pointEnd)
+bool AnimationController::IsEndPoint(float pointStart, float pointEnd)
 {
 	if (playType_ == -1) { return false; }
 
 	// 再生位置
-	const float START = std::clamp(_pointStart, 0.0f, 1.0f);
+	const float START = std::clamp(pointStart, 0.0f, 1.0f);
 
 	// 終了位置
-	const float END = std::clamp(_pointEnd, 0.0f, 1.0f);
+	const float END = std::clamp(pointEnd, 0.0f, 1.0f);
 
 	// 再生位置の割合
 	const float CUR_RATE = GetProgressRate(animations_.at(playType_));
@@ -399,10 +399,10 @@ float AnimationController::GetProgressRate(const Animation & animation) const
 	return (animation.isReversePlay ? (1.0f - rate) : rate);
 }
 
-void AnimationController::Stop(float _stopTime)
+void AnimationController::Stop(float stopTime)
 {
 	isStop_ = true;
-	timeStop_ = _stopTime;
+	timeStop_ = stopTime;
 }
 
 void AnimationController::SetAnimationStep(float rate)

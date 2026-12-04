@@ -1,157 +1,94 @@
 #include "ModelRenderer.h"
 
-ModelRenderer::ModelRenderer(int& modelId, ModelMaterial& modelMaterial) 
-	: modelId_(modelId), modelMaterial_(modelMaterial)
-{
-}
-
-ModelRenderer::~ModelRenderer(void)
+ModelRenderer::ModelRenderer(int& modelId, ModelMaterial& modelMaterial)
+	: modelId_(modelId)
+	, modelMaterial_(modelMaterial)
 {
 }
 
 void ModelRenderer::Draw(void)
 {
-
-	// ƒIƒŠƒWƒiƒ‹ƒVƒF[ƒ_İ’è(ON)
+	// ã‚ªãƒªã‚¸ãƒŠãƒ«ã‚·ã‚§ãƒ¼ãƒ€è¨­å®š(ON)
 	MV1SetUseOrigShader(true);
-	
-	// ƒVƒF[ƒ_İ’è(’¸“_)
-	SetReserveVS();
 
-	// ƒVƒF[ƒ_İ’è(ƒsƒNƒZƒ‹)
+	// ã‚·ã‚§ãƒ¼ãƒ€è¨­å®š(é ‚ç‚¹ãƒ»ãƒ”ã‚¯ã‚»ãƒ«)
+	SetReserveVS();
 	SetReservePS();
 
-	// ƒeƒNƒXƒ`ƒƒƒAƒhƒŒƒXƒ^ƒCƒv‚Ìæ“¾
-	auto texA = modelMaterial_.GetTextureAddress();
-	int texAType = static_cast<int>(texA);
-
-	// ƒeƒNƒXƒ`ƒƒƒAƒhƒŒƒXƒ^ƒCƒv‚ğ•ÏX
+	// ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚¿ã‚¤ãƒ—ã‚’å¤‰æ›´
+	const int texAType = static_cast<int>(modelMaterial_.GetTextureAddress());
 	SetTextureAddressModeUV(texAType, texAType);
 
-	// •`‰æ
+	// æç”»
 	MV1DrawModel(modelId_);
 
-	// ƒeƒNƒXƒ`ƒƒƒAƒhƒŒƒXƒ^ƒCƒv‚ğŒ³‚É–ß‚·
+	// ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚¿ã‚¤ãƒ—ã‚’å…ƒã«æˆ»ã™
 	SetTextureAddressModeUV(DX_TEXADDRESS_CLAMP, DX_TEXADDRESS_CLAMP);
 
-
-	// Œãn––
-	//-----------------------------------------
-
-	// ƒeƒNƒXƒ`ƒƒ‰ğœ
-	const auto& textures = modelMaterial_.GetTextures();
-	size_t size = textures.size();
-	if (size == 0)
-	{
-		// ‘O‰ñg—p•ª‚ÌƒeƒNƒXƒ`ƒƒ‚ğˆø‚«Œp‚ª‚È‚¢‚æ‚¤‚É
-		SetUseTextureToShader(0, -1);
-	}
-	else
-	{
-		for (const auto& pair : textures)
-		{
-			SetUseTextureToShader(pair.first, -1);
-		}
-	}
-
-	// ’¸“_ƒVƒF[ƒ_‰ğœ
+	// å¾Œå§‹æœ«
+	ApplyTextures(false);
 	SetUseVertexShader(-1);
-	
-	// ƒsƒNƒZƒ‹ƒVƒF[ƒ_‰ğœ
 	SetUsePixelShader(-1);
-
-	// ƒIƒŠƒWƒiƒ‹ƒVƒF[ƒ_İ’è(OFF)
 	MV1SetUseOrigShader(false);
-	//-----------------------------------------
-
 }
 
 void ModelRenderer::SetReserveVS(void)
 {
+	ApplyConstantBuffer(
+		modelMaterial_.GetConstBufVS(),
+		modelMaterial_.GetConstBufsVS(),
+		DX_SHADERTYPE_VERTEX,
+		CONSTANT_BUF_SLOT_BEGIN_VS);
 
-	// ’è”ƒoƒbƒtƒ@ƒnƒ“ƒhƒ‹
-	int constBuf = modelMaterial_.GetConstBufVS();
-
-	if (constBuf != -1)
-	{
-		FLOAT4* constBufsPtr = (FLOAT4*)GetBufferShaderConstantBuffer(constBuf);
-		const auto& constBufs = modelMaterial_.GetConstBufsVS();
-
-		size_t size = constBufs.size();
-		for (int i = 0; i < size; i++)
-		{
-			if (i != 0)
-			{
-				constBufsPtr++;
-			}
-			constBufsPtr->x = constBufs[i].x;
-			constBufsPtr->y = constBufs[i].y;
-			constBufsPtr->z = constBufs[i].z;
-			constBufsPtr->w = constBufs[i].w;
-		}
-
-		// ’¸“_ƒVƒF[ƒ_[—p‚Ì’è”ƒoƒbƒtƒ@‚ğXV‚µ‚Ä‘‚«‚ñ‚¾“à—e‚ğ”½‰f‚·‚é
-		UpdateShaderConstantBuffer(constBuf);
-
-		// ’¸“_ƒVƒF[ƒ_[—p‚Ì’è”ƒoƒbƒtƒ@‚ğ’è”ƒoƒbƒtƒ@ƒŒƒWƒXƒ^‚ÉƒZƒbƒg
-		SetShaderConstantBuffer(
-			constBuf, DX_SHADERTYPE_VERTEX, CONSTANT_BUF_SLOT_BEGIN_VS);
-
-	}
-	// ’¸“_ƒVƒF[ƒ_[İ’è
+	// é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼è¨­å®š
 	SetUseVertexShader(modelMaterial_.GetShaderVS());
-
 }
 
 void ModelRenderer::SetReservePS(void)
 {
+	ApplyTextures(true);
 
-	// ƒsƒNƒZƒ‹ƒVƒF[ƒ_[‚ÉƒeƒNƒXƒ`ƒƒ‚ğ“]‘—
-	const auto& textures = modelMaterial_.GetTextures();
-	size_t size = textures.size();
-	if (size == 0)
-	{
-		// ‘O‰ñg—p•ª‚ÌƒeƒNƒXƒ`ƒƒ‚ğˆø‚«Œp‚ª‚È‚¢‚æ‚¤‚É
-		SetUseTextureToShader(0, -1);
-	}
-	else
-	{
-		for (const auto& pair : textures)
-		{
-			SetUseTextureToShader(pair.first, pair.second);
-		}
-	}
+	ApplyConstantBuffer(
+		modelMaterial_.GetConstBufPS(),
+		modelMaterial_.GetConstBufsPS(),
+		DX_SHADERTYPE_PIXEL,
+		CONSTANT_BUF_SLOT_BEGIN_PS);
 
-	// ’è”ƒoƒbƒtƒ@ƒnƒ“ƒhƒ‹
-	int constBuf = modelMaterial_.GetConstBufPS();
-
-	if (constBuf != -1)
-	{
-		FLOAT4* constBufsPtr = (FLOAT4*)GetBufferShaderConstantBuffer(constBuf);
-		const auto& constBufs = modelMaterial_.GetConstBufsPS();
-
-		size = constBufs.size();
-		for (int i = 0; i < size; i++)
-		{
-			if (i != 0)
-			{
-				constBufsPtr++;
-			}
-			constBufsPtr->x = constBufs[i].x;
-			constBufsPtr->y = constBufs[i].y;
-			constBufsPtr->z = constBufs[i].z;
-			constBufsPtr->w = constBufs[i].w;
-		}
-
-		// ƒsƒNƒZƒ‹ƒVƒF[ƒ_[—p‚Ì’è”ƒoƒbƒtƒ@‚ğXV‚µ‚Ä‘‚«‚ñ‚¾“à—e‚ğ”½‰f‚·‚é
-		UpdateShaderConstantBuffer(constBuf);
-
-		// ƒsƒNƒZƒ‹ƒVƒF[ƒ_[—p‚Ì’è”ƒoƒbƒtƒ@‚ğ’è”ƒoƒbƒtƒ@ƒŒƒWƒXƒ^‚ÉƒZƒbƒg
-		SetShaderConstantBuffer(
-			constBuf, DX_SHADERTYPE_PIXEL, CONSTANT_BUF_SLOT_BEGIN_PS);
-
-	}
-
-	// ƒsƒNƒZƒ‹ƒVƒF[ƒ_[İ’è
+	// ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼è¨­å®š
 	SetUsePixelShader(modelMaterial_.GetShaderPS());
+}
+
+void ModelRenderer::ApplyConstantBuffer(int constBufHandle, const std::vector<FLOAT4>& constBufs, int shaderType, int slot) const
+{
+	if (constBufHandle == -1) { return; }
+
+	FLOAT4* constBufsPtr = static_cast<FLOAT4*>(GetBufferShaderConstantBuffer(constBufHandle));
+	if (constBufsPtr != nullptr)
+	{
+		const size_t size = constBufs.size();
+		for (size_t i = 0; i < size; i++)
+		{
+			constBufsPtr[i] = constBufs[i];
+		}
+	}
+
+	// å®šæ•°ãƒãƒƒãƒ•ã‚¡ã‚’æ›´æ–°ã—ã¦ã‚·ã‚§ãƒ¼ãƒ€ã«å‰²ã‚Šå½“ã¦ã‚‹
+	UpdateShaderConstantBuffer(constBufHandle);
+	SetShaderConstantBuffer(constBufHandle, shaderType, slot);
+}
+
+void ModelRenderer::ApplyTextures(bool isBind) const
+{
+	const auto& textures = modelMaterial_.GetTextures();
+	if (textures.empty())
+	{
+		// å‰å›ä½¿ç”¨åˆ†ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’å¼•ãç¶™ãŒãªã„ã‚ˆã†ã«ã‚¯ãƒªã‚¢
+		SetUseTextureToShader(0, -1);
+		return;
+	}
+
+	for (const auto& [slot, handle] : textures)
+	{
+		SetUseTextureToShader(slot, isBind ? handle : -1);
+	}
 }

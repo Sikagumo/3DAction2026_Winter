@@ -16,24 +16,43 @@ public:
 	{
 		NONE = -1, //
 		SLASH_1,
+		SLASH_2,
+		STABBING_STAND,
+		RUSH_STABBING,
+		RUSH_1,
+		RUSH_2,
 		MAX,
+	};
+
+	enum class PRESET_MODE
+	{
+		DEFAULT,
+		KILLER_DEFENSE,
+		KILLER_DODGE
 	};
 
 	enum class ANIMATION_TYPE
 	{
 		NONE = -1, // 無効状態
 
-		STAND_UP,     // 立ち上がり
-		IDLE,         // 待機
-		WALK,         // 歩行
-		ATTACK_LIGHT, // 弱攻撃
-		ATTACK_HEAVY, // 強攻撃
-		DEFENSE,      // 守備
-		DAMAGE,       // 被ダメージ
-		DEFEAT,       // 撃破
+		STAND_UP,         // 立ち上がり
+		IDLE,             // 待機
+		WALK,             // 歩行
+		DRAWING_SWORD,    // 抜刀
+		SLASH_SWEEP,      // 薙ぎ払い斬撃
+		SLASH_UPWARD,     // 切り上げ斬撃
+		SLASH_LEAPSTRIKE, // 跳び斬撃
+		SLASH_SLAMDOWN,   // 叩きつけ斬撃
+		DEFENSE,          // 守備
+		STABBING_STAND,   // その場突き刺し
+		STABBING_HOLD,    // 突進突き刺し
+		DAMAGE,           // 被ダメージ
+		DEFEAT,           // 撃破
 
 		MAX,
 	};
+
+	using PRESET_ACTION = std::vector<std::string>;
 
 
 	Boss(const std::unique_ptr<Player>& player);
@@ -44,7 +63,7 @@ public:
 	/// @brief 被ダメージ処理
 	void SetDamage(int damageHp, int damageStamina)override;
 
-	void SetActionState(int actionNum) { actionStateNum_ = actionNum; };
+	void SetActionState(int actionName) { actionStateNum_ = actionName; };
 
 
 protected:
@@ -72,12 +91,14 @@ protected:
 
 private:
 
-	// 行動の種類
-	using ACTION_TYPE = StatusBoss::ACTION_TYPE;
+	// 行動プリセット
+	const PRESET_ACTION PATTERN_DEFAULT = { "SLASH_SWEEP", "RUSH_1", "STABBING_STAND", "DEFENSE" };
+	const PRESET_ACTION PATTERN_KILLER_DODGE = { "SLASH_UPWARD", "RUSH_1", "RUSH_2", };
+	const PRESET_ACTION PATTERN_KILLER_DEFENSE = { "SLASH_SWEEP", "SLASH_FEINT", "RUSH_1", "RUSH_2" };
 
 	static constexpr float TIME_ACTION_INTERVAL = 5.0f;
 
-	const std::unordered_map<StatusBoss::ACTION_TYPE, StatusBoss::ActionParam>& actionStatus_;
+	const std::unordered_map<std::string, StatusBoss::ActionParam>& actionStatus_;
 
 	//ACTION_TYPE nextActionType_;
 
@@ -89,8 +110,8 @@ private:
 	// 操作
 	void ProcessMove(void);
 
-	void AttackLight(void);
-	void AttackHeavy(void);
+	void AttackSlash(const std::string& actionName);
+	void AttackStabbing(void);
 
 	/// @brief アニメーション再生
 	/// @param animationType アニメーションの種類
@@ -102,9 +123,7 @@ private:
 
 	ANIMATION_TYPE GetAnimationType(void)const;
 
-	void ActiveAction(ACTION_TYPE type);
-
-	ACTION_TYPE GetActionType(void)const;
+	void ActiveAction(const std::string& type);
 
 	/// @brief スタン時の処理
 	/// @return スタン中か否か
@@ -114,5 +133,7 @@ private:
 	void UpdateProcessGameActive(void);
 
 	void ChangeActionPattern(PATTERN_STATE patternState);
-	PATTERN_STATE GetActionPattern(void)const;
+	PATTERN_STATE GetActionPatternState(void)const;
+
+	const StatusBoss::ActionParam& GetActionParam(const std::string& actionName);
 };

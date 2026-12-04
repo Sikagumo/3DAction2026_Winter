@@ -6,25 +6,25 @@ class GameTimer
 public:
 
 	/// @brief コンストラクタ
-	/// @param _gameTime ゲーム最大時間
-	GameTimer(float _gameTime);
+	/// @param gameTime ゲーム最大時間
+	GameTimer(float gameTime);
 
 	void Update(void);
 	void Draw(void);
 
 
 	/// @brief カウントダウン描画処理
-	/// @param _time カウントダウン時間
-	/// @param _startTextUi げーむすたーとUI画像ハンドル
-	void DrawCountDown(float _time, int _startTextUi);
+	/// @param time カウントダウン時間
+	/// @param startTextUi げーむすたーとUI画像ハンドル
+	void DrawCountDown(float time, int startTextUi);
 
 	/// @brief 現在時間取得
 	float GetTime(void)const { return curTimer_; };
 
-	void SetTime(float _time);
+	void SetTime(float time);
 
 	/// @brief 時間を動かすか否か割り当て
-	void SetIsTimeActive(bool _isActive) { isTimeActive_ = _isActive; };
+	void SetIsTimeActive(bool isActive) { isTimeActive_ = isActive; };
 
 	/// @brief 時間を動かしているか否か
 	bool GetIsTimeActive(void)const { return isTimeActive_; };
