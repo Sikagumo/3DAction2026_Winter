@@ -1,4 +1,4 @@
-ï»¿#pragma once
+#pragma once
 #include "CharaBase.h"
 #include <memory>
 #include <string>
@@ -14,22 +14,22 @@ public:
 
 	enum class ANIMATION_TYPE
 	{
-		NONE = -1, // ç„¡åŠ¹çŠ¶æ…‹
+		NONE = -1, // –³Œøó‘Ô
 
-		IDLE,            // å¾…æ©Ÿ
-		WALK,            // æ­©è¡Œ
-		RUN,             // ãƒ€ãƒƒã‚·ãƒ¥
-		DRAWING_SWORD,   // æŠœåˆ€
-		SHEATHING_SWORD, // æŠœåˆ€
-		SLASH_LIGHT_1,   // å¼±æ”»æ’ƒï¼‘
-		SLASH_LIGHT_2,   // å¼±æ”»æ’ƒï¼’
-		SLASH_LIGHT_3,   // å¼±æ”»æ’ƒï¼“
-		SLASH_HEAVY,     // å¼·æ”»æ’ƒ
-		DEFENSE,         // å®ˆå‚™
-		DODGE,           // å›é¿
-		RECOVERY,        // å›å¾©
-		DAMAGE,          // è¢«ãƒ€ãƒ¡ãƒ¼ã‚¸
-		DEFEAT,          // æ’ƒç ´
+		IDLE,            // ‘Ò‹@
+		WALK,            // •às
+		RUN,             // ƒ_ƒbƒVƒ…
+		DRAWING_SWORD,   // ”²“
+		SHEATHING_SWORD, // ”²“
+		SLASH_LIGHT_1,   // ãUŒ‚‚P
+		SLASH_LIGHT_2,   // ãUŒ‚‚Q
+		SLASH_LIGHT_3,   // ãUŒ‚‚R
+		SLASH_HEAVY,     // ‹­UŒ‚
+		DEFENSE,         // ç”õ
+		DODGE,           // ‰ñ”ğ
+		RECOVERY,        // ‰ñ•œ
+		DAMAGE,          // ”íƒ_ƒ[ƒW
+		DEFEAT,          // Œ‚”j
 
 		MAX,
 	};
@@ -38,16 +38,27 @@ public:
 	{
 		NONE = -1,
 
-		IDLE,    // å¾…æ©Ÿ
-		WALK,    // æ­©è¡Œ
-		DASH,    // ãƒ€ãƒƒã‚·ãƒ¥
-		ACTION,  // è¡Œå‹•
-		DODGE,   // å›é¿
-		DEFENSE, // é˜²å¾¡
-		DEFEAT,  // æ’ƒç ´
+		IDLE,    // ‘Ò‹@
+		WALK,    // •às
+		DASH,    // ƒ_ƒbƒVƒ…
+		ACTION,  // s“®
+		DODGE,   // ‰ñ”ğ
+		DEFENSE, // –hŒä
+		DEFEAT,  // Œ‚”j
 
 		MAX
 	};
+
+	enum class PATTERN_STATE
+	{
+		SLASH_FIRST,
+		SLASH_1,
+		SLASH_2,
+		SLASH_3
+	};
+
+	static constexpr const char* NAME_HP_BER = "PlayerHpBar";
+	static constexpr const char* NAME_STAMINA_BER = "PlayerStaminaBar";
 
 	Player(void);
 	~Player(void)override = default;
@@ -57,7 +68,7 @@ public:
 
 	void ActiveAction(const std::string& action);
 
-	/// @brief è¢«ãƒ€ãƒ¡ãƒ¼ã‚¸å‡¦ç†
+	/// @brief ”íƒ_ƒ[ƒWˆ—
 	void SetDamage(int damageHp, int damageStamina)override;
 
 	void SetIsControl(bool isControl) { isControl_ = isControl; }
@@ -72,7 +83,7 @@ public:
 
 protected:
 
-	/// @brief åˆæœŸåŒ–å‡¦ç†
+	/// @brief ‰Šú‰»ˆ—
 	void InitLoadPost(void)override;
 	void InitTransform(void)override;
 	void InitCollider(void)override;
@@ -80,7 +91,7 @@ protected:
 	void InitActionPost(void)override;
 	void InitPost(void)override;
 
-	/// @brief æ›´æ–°å‡¦ç†
+	/// @brief XVˆ—
 	void UpdateProcess(void)override;
 
 	void DrawPre(void)override;
@@ -90,7 +101,7 @@ protected:
 
 	void UpdateSwordParam(void)override;
 
-	/// @brief å›é¿æœ‰åŠ¹
+	/// @brief ‰ñ”ğ—LŒø
 	void ActionDodge(void)override;
 
 
@@ -100,24 +111,28 @@ private:
 	const std::unordered_map<std::string, StatusPlayer::ActionParam>& actionStatus_;
 	static constexpr float TIME_DRAWING_SWORD = 12.5f;
 
-	// è¡Œå‹•æ›´æ–°é–¢æ•°
+	// s“®XVŠÖ”
 	std::function<void(void)> updateActionFunc_ = [this](void) {};
 
-	// è¡Œå‹•çŠ¶æ…‹
+	// s“®ó‘Ô
 	ACTION_STATE actionState_ = ACTION_STATE::NONE;
 
 	bool isControl_ = false;
 
 	float parryTime_ = 0.0f;
 
-	// å›å¾©å›æ•°
+	// ‰ñ•œ‰ñ”
 	int recoveryCount_ = 0;
 
-	// åˆ€ã®å‘ªã„ã‚ªãƒ¼ãƒ©æç”»ç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒãƒ†ãƒªã‚¢ãƒ«ãƒ»ãƒ¬ãƒ³ãƒ€ãƒ©
+	bool isActiveSword_ = false;
+
+	bool isInputCombo_ = false;
+
+	// “‚Ìô‚¢ƒI[ƒ‰•`‰æ—pƒVƒF[ƒ_ƒ}ƒeƒŠƒAƒ‹EƒŒƒ“ƒ_ƒ‰
 	std::unique_ptr<ModelMaterial> swordAuraMaterial_ = nullptr;
 	std::unique_ptr<ModelRenderer> swordAuraRenderer_ = nullptr;
 
-	// åˆ€ã®è»Œé“(å‰£é–ƒ)æç”»ç”¨ãƒ¬ãƒ³ãƒ€ãƒ©
+	// “‚Ì‹O“¹(Œ•‘M)•`‰æ—pƒŒƒ“ƒ_ƒ‰
 	std::unique_ptr<SwordTrailRenderer> swordTrail_ = nullptr;
 	bool wasSwordActive_ = false;
 
@@ -128,41 +143,41 @@ private:
 
 	void InputActions(void);
 
-	// æ“ä½œ
+	// ‘€ì
 	void ProcessMove(void);
 
-	/// @brief å®ˆå‚™
+	/// @brief ç”õ
 	void ProcessDefense(void);
 	void ActionDefense(void);
 
-	/// @brief å¼±æ”»æ’ƒ
+	/// @brief ãUŒ‚
 	void ActiveAttackLight(void);
 	void ActionAttackLight(void);
 
-	/// @brief å¼·æ”»æ’ƒ
+	/// @brief ‹­UŒ‚
 	void ActiveAttackHeavy(void);
 	void ActionAttackHeavy(void);
 
-	/// @brief ç´åˆ€ã‚’è¡Œã†æ¡ä»¶
+	/// @brief ”[“‚ğs‚¤ğŒ
 	bool IsActiveSheathingSword(void);
 
-	/// @brief å›å¾©
+	/// @brief ‰ñ•œ
 	void ActionRecovery(void);
 
-	/// @brief ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å†ç”Ÿ
-	/// @param animationType ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®ç¨®é¡
-	/// @param isLoop ãƒ«ãƒ¼ãƒ—å†ç”Ÿã™ã‚‹ã‹å¦ã‹
-	/// @param playPoint å†ç”Ÿä½ç½®(0.0ï½1.0)
-	/// @param isReStart å†ã‚¹ã‚¿ãƒ¼ãƒˆã™ã‚‹ã‹å¦ã‹
-	/// @param isReversePlay é€†å†ç”Ÿã™ã‚‹ã‹å¦ã‹
-	/// @param isBlendAnimation ãƒ–ãƒ¬ãƒ³ãƒ‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’ã™ã‚‹ã‹å¦ã‹
+	/// @brief ƒAƒjƒ[ƒVƒ‡ƒ“Ä¶
+	/// @param animationType ƒAƒjƒ[ƒVƒ‡ƒ“‚Ìí—Ş
+	/// @param isLoop ƒ‹[ƒvÄ¶‚·‚é‚©”Û‚©
+	/// @param playPoint Ä¶ˆÊ’u(0.0`1.0)
+	/// @param isReStart ÄƒXƒ^[ƒg‚·‚é‚©”Û‚©
+	/// @param isReversePlay ‹tÄ¶‚·‚é‚©”Û‚©
+	/// @param isBlendAnimation ƒuƒŒƒ“ƒhƒAƒjƒ[ƒVƒ‡ƒ“‚ğ‚·‚é‚©”Û‚©
 	void PlayAnimation(ANIMATION_TYPE animationType, bool isLoop, float playPoint = 0.0f, bool isReversePlay = false, bool isReStart = false, bool isBlendAnimation = true);
 
 	ANIMATION_TYPE GetAnimationType(void);
 
-	/// @brief ãƒ–ãƒ¬ãƒ³ãƒ‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³é€Ÿåº¦ã‚’æ—©ã‚ã‚‹ã‹å¦ã‹
-	/// @param isBlendActive ãƒ–ãƒ¬ãƒ³ãƒ‰ã™ã‚‹ã‹å¦ã‹
-	/// @param type ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®ç¨®é¡
+	/// @brief ƒuƒŒƒ“ƒhƒAƒjƒ[ƒVƒ‡ƒ“‘¬“x‚ğ‘‚ß‚é‚©”Û‚©
+	/// @param isBlendActive ƒuƒŒƒ“ƒh‚·‚é‚©”Û‚©
+	/// @param type ƒAƒjƒ[ƒVƒ‡ƒ“‚Ìí—Ş
 	bool IsFastBlendTime(bool isBlendActive, ANIMATION_TYPE type)const;
 
 	const StatusPlayer::ActionParam& GetActionParam(const std::string& actionName);

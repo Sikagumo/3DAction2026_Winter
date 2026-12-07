@@ -112,15 +112,12 @@ void Application::Run(void)
 				DrawString(SCREEN_HALF_X, 0, "デバッグモード有効化中", 0xff0000);
 
 				// データ再ロード
-				if (CheckHitKey(KEY_INPUT_DELETE)
+				if (CheckHitKey(KEY_INPUT_F1)
 					&& SceneManager::GetInstance().GetSceneID() == SceneManager::SCENE_ID::TITLE)
 				{
 					StatusManager::GetInstance().Load();
-					OutputDebugString("\nリソースデータを再ロードしました。(・ω・)b ｸﾞｯ!\n");
-				}
+					OutputDebugString("\nリソースデータを再ロードしました。(・ω・)b ｸﾞｯ!");
 
-				if (CheckHitKey(KEY_INPUT_F1))
-				{
 					StatusManager::GetInstance().SaveStatusDat();
 					OutputDebugString("\nバイナリファイルにデータを書き出しました(・ω・)b ｸﾞｯ!\n");
 				}

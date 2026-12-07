@@ -27,7 +27,7 @@ void EnemyBase::UpdateProcess(void)
 					? (stanTime_ - SceneManager::GetInstance().GetDeltaTime()) : stanTime_);
 
 	// スタン中は行動速度を低下
-	actionPattern_->GetAction()->SetSpeedPlayBack((IsStanActive()) ? STAN_MULT : 1.0f);
+	actionPattern_->SetSpeedPlayBack((IsStanActive()) ? STAN_MULT : 1.0f);
 
 	actionPattern_->Update();
 
@@ -76,4 +76,11 @@ void EnemyBase::SearchField(void)
 
 	// 範囲外にいるとき、移動を有効化
 	isMove_ = (diffDistancePlayer_ > MOVE_RANGE);
+}
+
+void EnemyBase::SetStanTime(float time)
+{
+	if (stamina_ > (status_.stamina / 2)) { return; }
+
+	stanTime_ = time;
 }

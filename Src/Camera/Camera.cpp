@@ -30,7 +30,7 @@ namespace
 	constexpr float TARGET_POS_MAX_Y = 275.0f;
 
 	// マウス移動量が反映される最小値
-	constexpr float MOUSE_MOVE_THRESHOLD = 0.0f;
+	constexpr float MOUSE_MOVE_THRESHOLD = 0.025f;
 
 	// 追従有効範囲
 	constexpr float POS_SPACE_MIN = 300.0f;
@@ -54,7 +54,6 @@ Camera::Camera(void)
 	, targetPos_(UtilityMath::VECTOR_ZERO)
 	, prePos_(UtilityMath::VECTOR_ZERO)
 	, lockOnParam_{}
-	, followDistScale_(1.0f)
 	, easing_(EasingParam())
 {
 }

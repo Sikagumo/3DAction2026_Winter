@@ -8,22 +8,22 @@ ModelMaterial::ModelMaterial(const std::string& shaderFileNameVS, int constBufFl
 	, constBufFloat4SizePS_(constBufFloat4SizePS)
 	, texAddress_(TEXADDRESS::CLAMP)
 {
-	// é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ã®ãƒ­ãƒ¼ãƒ‰
+	// ’¸“_ƒVƒF[ƒ_‚Ìƒ[ƒh
 	shaderVS_ = LoadVertexShader(
 		(ResourceManager::PATH_SHADER + shaderFileNameVS).c_str());
 
-	// é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ç”¨ã®å®šæ•°ãƒãƒƒãƒ•ã‚¡ã‚’ä½œæˆ
+	// ’¸“_ƒVƒF[ƒ_[—p‚Ì’è”ƒoƒbƒtƒ@‚ğì¬
 	if (constBufFloat4SizeVS_ > 0)
 	{
 		assert(shaderVS_ != -1);
 		constBufVS_ = CreateShaderConstantBuffer(sizeof(FLOAT4) * constBufFloat4SizeVS_);
 	}
 
-	// ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ã®ãƒ­ãƒ¼ãƒ‰
+	// ƒsƒNƒZƒ‹ƒVƒF[ƒ_‚Ìƒ[ƒh
 	shaderPS_ = LoadPixelShader(
 		(ResourceManager::PATH_SHADER + shaderFileNamePS).c_str());
 
-	// ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ç”¨ã®å®šæ•°ãƒãƒƒãƒ•ã‚¡ã‚’ä½œæˆ
+	// ƒsƒNƒZƒ‹ƒVƒF[ƒ_[—p‚Ì’è”ƒoƒbƒtƒ@‚ğì¬
 	if (constBufFloat4SizePS_ > 0)
 	{
 		assert(shaderPS_ != -1);
@@ -60,7 +60,7 @@ void ModelMaterial::SetConstBufVS(int index, const FLOAT4& constBuf)
 	if (index < 0 || index >= static_cast<int>(constBufsVS_.size()))
 	{
 #ifdef _DEBUG
-		OutputDebugString("\næŒ‡å®šã•ã‚ŒãŸã‚­ãƒ¼ã¯æœªå‰²å½“ã§ã™ã€‚\n");
+		OutputDebugString("\nw’è‚³‚ê‚½ƒL[‚Í–¢Š„“–‚Å‚·B\n");
 #endif
 		return;
 	}
@@ -73,7 +73,7 @@ void ModelMaterial::SetConstBufPS(int index, const FLOAT4& constBuf)
 	if (index < 0 || index >= static_cast<int>(constBufsPS_.size()))
 	{
 #ifdef _DEBUG
-		OutputDebugString("\næŒ‡å®šã•ã‚ŒãŸã‚­ãƒ¼ã¯æœªå‰²å½“ã§ã™ã€‚\n");
+		OutputDebugString("\nw’è‚³‚ê‚½ƒL[‚Í–¢Š„“–‚Å‚·B\n");
 #endif
 		return;
 	}

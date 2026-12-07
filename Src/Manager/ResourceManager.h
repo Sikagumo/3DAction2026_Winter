@@ -1,4 +1,4 @@
-ï»¿#pragma once
+#pragma once
 
 #include <unordered_map>
 #include <string>
@@ -8,13 +8,13 @@ class ResourceManager
 {
 public:
 
-	/// @brief ãƒªã‚½ãƒ¼ã‚¹è­˜åˆ¥åˆ—æŒ™
+	/// @brief ƒŠƒ\[ƒXŽ¯•Ê—ñ‹“
 	enum class SRC
 	{
 		NONE = -1,
 
-		/* å˜ä¸€ç”»åƒ */
-		IMAGE_TITLE,  // ã‚¿ã‚¤ãƒˆãƒ«ç”»åƒ
+		/* ’Pˆê‰æ‘œ */
+		IMAGE_TITLE,  // ƒ^ƒCƒgƒ‹‰æ‘œ
 		IMAGE_SHADOW,
 
 		IMAGE_INFO,
@@ -23,66 +23,66 @@ public:
 
 		IMAGE_UI_PUSH_SPACE,
 
-		IMAGE_AURA_NOISE, // å‘ªã„ã‚ªãƒ¼ãƒ©ç”¨ãƒŽã‚¤ã‚ºãƒ†ã‚¯ã‚¹ãƒãƒ£
-		IMAGE_AURA_VEIN,  // å‘ªã„ã‚ªãƒ¼ãƒ©ç”¨äº€è£‚ãƒ†ã‚¯ã‚¹ãƒãƒ£
+		IMAGE_AURA_NOISE, // Žô‚¢ƒI[ƒ‰—pƒmƒCƒYƒeƒNƒXƒ`ƒƒ
+		IMAGE_AURA_VEIN,  // Žô‚¢ƒI[ƒ‰—p‹T—ôƒeƒNƒXƒ`ƒƒ
 
-		/* è¤‡æ•°ç”»åƒ */
+		/* •¡”‰æ‘œ */
 		IMAGES_TEXTS,
 		IMAGES_TITLE_TEXT,
 		IMAGES_SELECT,
 		IMAGES_GAME_TEXT,
 		IMAGES_HP,
 		IMAGES_RESULT,
-		IMAGES_PLAYER_WEAPON_INFO, // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æ­¦å™¨èª¬æ˜Ž
+		IMAGES_PLAYER_WEAPON_INFO, // ƒvƒŒƒCƒ„[‚Ì•Šíà–¾
 		IMAGES_POUSE_TEX,
 		IMAGES_SELECT_PUSE_TEX,
 
-		/* ãƒ¢ãƒ‡ãƒ« */
-		MODEL_SKYDOME,         // ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ 
-		MODEL_PLAYER,          // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼
-		MODEL_PLAYER_SWORD,    // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼åˆ€
-		MODEL_PLAYER_SCABBARD, // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼éž˜
-		MODEL_BOSS,            // ãƒœã‚¹
-		MODEL_ENEMY,           // é›‘é­šæ•µ
-		MODEL_ENEMY_SWORD,     // æ•µã®åˆ€
-		MODEL_ENEMY_SCABBARD,  // æ•µã®éž˜
+		/* ƒ‚ƒfƒ‹ */
+		MODEL_SKYDOME,         // ƒXƒJƒCƒh[ƒ€
+		MODEL_PLAYER,          // ƒvƒŒƒCƒ„[
+		MODEL_PLAYER_SWORD,    // ƒvƒŒƒCƒ„[“
+		MODEL_PLAYER_SCABBARD, // ƒvƒŒƒCƒ„[â
+		MODEL_BOSS,            // ƒ{ƒX
+		MODEL_ENEMY,           // ŽG‹›“G
+		MODEL_ENEMY_SWORD,     // “G‚Ì“
+		MODEL_ENEMY_SCABBARD,  // “G‚Ìâ
 
-		MODEL_STAGE,           // ã‚¹ãƒ†ãƒ¼ã‚¸
-		MODEL_STAGE_COLLISION, // ã‚¹ãƒ†ãƒ¼ã‚¸ã®å½“ãŸã‚Šåˆ¤å®š
+		MODEL_STAGE,           // ƒXƒe[ƒW
+		MODEL_STAGE_COLLISION, // ƒXƒe[ƒW‚Ì“–‚½‚è”»’è
 
-		/* ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ */
+		/* ƒAƒjƒ[ƒVƒ‡ƒ“ */
 
-		ANIMATION_DAMAGE,        // è¢«ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_DEFEAT,        // æ’ƒç ´ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_DRAWING_SWORD, // æŠœåˆ€ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_STAND_UP,      // ç«‹ã¡ä¸ŠãŒã‚Šã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_IDLE,          // å¾…æ©Ÿã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_WALK,          // æ­©è¡Œã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_RUN,           // ãƒ€ãƒƒã‚·ãƒ¥ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_DODGE,         // å›žé¿ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_DEFENSE,       // é˜²å¾¡ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_SLASH_LIGHT_ACTIVE, // åˆå›žå¼±æ”»æ’ƒã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_SLASH_LIGHT_1,   // å¼±æ”»æ’ƒï¼‘ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_SLASH_LIGHT_2,   // å¼±æ”»æ’ƒï¼’ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_SLASH_LIGHT_3,   // å¼±æ”»æ’ƒï¼“ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_SLASH_HEAVY,     // å¼·æ”»æ’ƒã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_STABBING_STAND,      // çªãåˆºã—ï¼‘ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
-		ANIMATION_STABBING_HOLD,      // çªãåˆºã—ï¼’ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
+		ANIMATION_DAMAGE,        // ”íƒ_ƒ[ƒWƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_DEFEAT,        // Œ‚”jƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_DRAWING_SWORD, // ”²“ƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_STAND_UP,      // —§‚¿ã‚ª‚èƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_IDLE,          // ‘Ò‹@ƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_WALK,          // •àsƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_RUN,           // ƒ_ƒbƒVƒ…ƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_DODGE,         // ‰ñ”ðƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_DEFENSE,       // –hŒäƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_SLASH_LIGHT_ACTIVE, // ‰‰ñŽãUŒ‚ƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_SLASH_LIGHT_1,   // ŽãUŒ‚‚PƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_SLASH_LIGHT_2,   // ŽãUŒ‚‚QƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_SLASH_LIGHT_3,   // ŽãUŒ‚‚RƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_SLASH_HEAVY,     // ‹­UŒ‚ƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_STABBING_STAND,      // “Ë‚«Žh‚µ‚PƒAƒjƒ[ƒVƒ‡ƒ“
+		ANIMATION_STABBING_HOLD,      // “Ë‚«Žh‚µ‚QƒAƒjƒ[ƒVƒ‡ƒ“
 
-		/* ã‚¨ãƒ•ã‚§ã‚¯ãƒˆ */
+		/* ƒGƒtƒFƒNƒg */
 		EFFECT_BOSS_HIT,
 		EFFECT_SLASH,
 		EFFECT_STABBING,
 		EFFECT_SLAMDOWN,
 
-		/* ã‚·ã‚§ãƒ¼ãƒ€ */
+		/* ƒVƒF[ƒ_ */
 		VS_NORMAL_MAP,
 		PS_NORMAL_MAP,
 		PS_RAINY,
 		PS_TEX_SCALE,
 		VS_TEX_SCALE,
 
-		/* æ˜ åƒ */
+		/* ‰f‘œ */
 
 		/* BGM */
 		BGM_TITLE,
@@ -90,7 +90,7 @@ public:
 		BGM_RESULT,
 		BGM_LOBBY,
 
-		/* åŠ¹æžœéŸ³ */
+		/* Œø‰Ê‰¹ */
 		SE_SELECT,
 		SE_PARRY,
 		SE_SLASH_LIGHT,
@@ -102,33 +102,33 @@ public:
 	};
 
 
-	/*ã€€å„ãƒãƒ³ãƒ‰ãƒ«ãƒ‘ã‚¹ã€€*/
+	/*@Šeƒnƒ“ƒhƒ‹ƒpƒX@*/
 
-	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹
+	// ƒGƒtƒFƒNƒgƒtƒ@ƒCƒ‹ƒpƒX
 	static const std::string PATH_EFFECT;
 
-	// ç”»åƒãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹
+	// ‰æ‘œƒtƒ@ƒCƒ‹ƒpƒX
 	static const std::string PATH_IMAGE;
 
-	// 3Dãƒ¢ãƒ‡ãƒ«ãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹
+	// 3Dƒ‚ƒfƒ‹ƒtƒ@ƒCƒ‹ƒpƒX
 	static const std::string PATH_MODEL;
 
-	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹
+	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒtƒ@ƒCƒ‹ƒpƒX
 	static const std::string PATH_ANIMATION;
 
-	// BGMãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹
+	// BGMƒtƒ@ƒCƒ‹ƒpƒX
 	static const std::string PATH_BGM;
 
-	// åŠ¹æžœéŸ³ãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹
+	// Œø‰Ê‰¹ƒtƒ@ƒCƒ‹ƒpƒX
 	static const std::string PATH_SE;
 
-	// CSVãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹
+	// CSVƒtƒ@ƒCƒ‹ƒpƒX
 	static const std::string PATH_CSV;
 
-	// å‹•ç”»ãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹
+	// “®‰æƒtƒ@ƒCƒ‹ƒpƒX
 	static const std::string PATH_MOVIE;
 
-	// ã‚·ã‚§ãƒ¼ãƒ€ãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹
+	// ƒVƒF[ƒ_ƒtƒ@ƒCƒ‹ƒpƒX
 	static const std::string PATH_SHADER;
 
 
@@ -141,72 +141,72 @@ public:
 	void InitializeGameScene(void);
 
 
-	/// @brief ãƒªã‚½ãƒ¼ã‚¹ã®ãƒãƒ³ãƒ‰ãƒ«ã‚’å–å¾—
-	/// @param src èª­ã¿è¾¼ã¿å¯¾è±¡
+	/// @brief ƒŠƒ\[ƒX‚Ìƒnƒ“ƒhƒ‹‚ðŽæ“¾
+	/// @param src “Ç‚Ýž‚Ý‘ÎÛ
 	const int LoadHandleId(SRC src);
 	const int LoadHandleId(int src) { return LoadHandleId(static_cast<SRC>(src)); };
 
-	/// @brief è¤‡æ•°ç”»åƒã®ãƒãƒ³ãƒ‰ãƒ«ã‚’ç”»åƒãƒãƒ³ãƒ‰ãƒ«ã«å‰²ã‚Šå½“ã¦
-	/// @param src èª­ã¿è¾¼ã¿å¯¾è±¡
-	/// @param target è¤‡æ•°ç”»åƒé…åˆ—ã®å…ˆé ­ãƒ‘ã‚¹
+	/// @brief •¡”‰æ‘œ‚Ìƒnƒ“ƒhƒ‹‚ð‰æ‘œƒnƒ“ƒhƒ‹‚ÉŠ„‚è“–‚Ä
+	/// @param src “Ç‚Ýž‚Ý‘ÎÛ
+	/// @param target •¡”‰æ‘œ”z—ñ‚Ìæ“ªƒpƒX
 	void LoadHandleIds(SRC src, int* target);
 
-	/// @brief è¤‡æ•°ç”»åƒã®ãƒãƒ³ãƒ‰ãƒ«ã‚’ç”»åƒãƒãƒ³ãƒ‰ãƒ«ã®éƒ¨åˆ†å‰²ã‚Šå½“ã¦
-	/// @param src è¤‡æ•°ç”»åƒã®èª­ã¿è¾¼ã¿å¯¾è±¡
-	/// @param imageNum ç”»åƒå¯¾è±¡
+	/// @brief •¡”‰æ‘œ‚Ìƒnƒ“ƒhƒ‹‚ð‰æ‘œƒnƒ“ƒhƒ‹‚Ì•”•ªŠ„‚è“–‚Ä
+	/// @param src •¡”‰æ‘œ‚Ì“Ç‚Ýž‚Ý‘ÎÛ
+	/// @param imageNum ‰æ‘œ‘ÎÛ
 	const int LoadHandleIdsOnce(SRC src, int imageNum);
 
-	/// @brief 3Dãƒ¢ãƒ‡ãƒ«é‡è¤‡åˆ©ç”¨æ™‚ã®èª­ã¿è¾¼ã¿
-	/// @param src èª­ã¿è¾¼ã¿å¯¾è±¡
+	/// @brief 3Dƒ‚ƒfƒ‹d•¡—˜—pŽž‚Ì“Ç‚Ýž‚Ý
+	/// @param src “Ç‚Ýž‚Ý‘ÎÛ
 	int LoadModelDuplicate(SRC src);
 
-	/// @brief ãƒªã‚½ãƒ¼ã‚¹ã®ãƒãƒ³ãƒ‰ãƒ«ã‚’å–å¾—
-	/// @param src èª­ã¿è¾¼ã¿å¯¾è±¡
+	/// @brief ƒŠƒ\[ƒX‚Ìƒnƒ“ƒhƒ‹‚ðŽæ“¾
+	/// @param src “Ç‚Ýž‚Ý‘ÎÛ
 	std::string GetHandlePath(SRC src);
 	std::string GetHandlePath(int src) { return GetHandlePath(static_cast<SRC>(src)); };
 
 
 private:
 
-	//é™çš„ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹
+	//Ã“IƒCƒ“ƒXƒ^ƒ“ƒX
 	static ResourceManager* instance_;
 
-	// ãƒªã‚½ãƒ¼ã‚¹ç®¡ç†å¯¾è±¡
+	// ƒŠƒ\[ƒXŠÇ—‘ÎÛ
 	std::unordered_map<SRC, Resource> resourcesMap_;
 
-	// èª­ã¿è¾¼ã¿æ¸ˆã¿ãƒªã‚½ãƒ¼ã‚¹
+	// “Ç‚Ýž‚ÝÏ‚ÝƒŠƒ\[ƒX
 	std::unordered_map<SRC, Resource*> loadedMap_;
 
 
-	/// @brief è§£æ”¾å‡¦ç†
+	/// @brief ‰ð•úˆ—
 	void Release(void);
 
 
 	ResourceManager(void);
 	~ResourceManager(void) = default;
 
-	/* ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿å¯¾ç­– */
+	/* ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^‘Îô */
 	ResourceManager(const ResourceManager&)			   = delete;
 	ResourceManager& operator=(const ResourceManager&) = delete;
 	ResourceManager(ResourceManager&&)			  = delete;
 	ResourceManager& operator=(ResourceManager&&) = delete;
 	
 
-	/// @brief ãƒªã‚½ãƒ¼ã‚¹ã®ãƒ­ãƒ¼ãƒ‰
-	/// @param src èª­ã¿è¾¼ã¿å¯¾è±¡
+	/// @brief ƒŠƒ\[ƒX‚Ìƒ[ƒh
+	/// @param src “Ç‚Ýž‚Ý‘ÎÛ
 	Resource Load(SRC src);
 
-	/// @brief ãƒªã‚½ãƒ¼ã‚¹å–å¾—å‡¦ç†(è¤‡æ•°ç”»åƒ)
-	/// @param loadType èª­ã¿è¾¼ã¿æ–¹æ³•
-	/// @param src ãƒªã‚½ãƒ¼ã‚¹å¯¾è±¡
-	/// @param path ãƒ‘ã‚¹
-	/// @param allNum ç”»åƒã®æ•°
-	/// @param numX æœ€å¤§æ¨ªç”»åƒæ•°
-	/// @param numY æœ€å¤§ç¸¦ç”»åƒæ•°
+	/// @brief ƒŠƒ\[ƒXŽæ“¾ˆ—(•¡”‰æ‘œ)
+	/// @param loadType “Ç‚Ýž‚Ý•û–@
+	/// @param src ƒŠƒ\[ƒX‘ÎÛ
+	/// @param path ƒpƒX
+	/// @param allNum ‰æ‘œ‚Ì”
+	/// @param numX Å‘å‰¡‰æ‘œ”
+	/// @param numY Å‘åc‰æ‘œ”
 	void _SetResource(Resource::LOAD_TYPE loadType, SRC src, std::string path
 					  , int allNum = -1, int numX = -1, int numY = -1);
 
-	/// @brief å†…éƒ¨ãƒ­ãƒ¼ãƒ‰å‡¦ç†
-	/// @param source èª­ã¿è¾¼ã¿å¯¾è±¡
+	/// @brief “à•”ƒ[ƒhˆ—
+	/// @param source “Ç‚Ýž‚Ý‘ÎÛ
 	Resource* _Load(SRC source);
 };

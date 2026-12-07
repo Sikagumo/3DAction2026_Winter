@@ -140,7 +140,7 @@ std::string StatusManager::ReadCsvFile(const std::string& path)
 	}
 
 	// バッファ確保
-	int fileSize = FileRead_size(path.c_str());
+	int fileSize = static_cast<int>(FileRead_size(path.c_str()));
 	char* buffer = new char[fileSize + 1];
 
 	FileRead_read(buffer, fileSize, fileHandle);

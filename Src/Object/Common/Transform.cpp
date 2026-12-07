@@ -20,24 +20,24 @@ Transform::Transform(void)
 
 void Transform::Update(void)
 {
-	// å¤§ãã•
+	// ‘å‚«‚³
 	matScl = MGetScale(scl);
 
-	// å›è»¢
+	// ‰ñ“]
 	rot = quaRot.ToEuler();
 	matRot = quaRot.ToMatrix();
 
-	// ä½ç½®
+	// ˆÊ’u
 	matPos = MGetTranslate(VAdd(pos, localPos));
 
-	// è¡Œåˆ—ã®åˆæˆ
+	// s—ñ‚Ì‡¬
 	MATRIX mat = MGetIdent();
 	mat = MMult(mat, matScl);
 	Quaternion q = quaRot.Mult(quaRotLocal);
 	mat = MMult(mat, q.ToMatrix());
 	mat = MMult(mat, matPos);
 
-	// è¡Œåˆ—ã‚’ãƒ¢ãƒ‡ãƒ«ã«åˆ¤å®š
+	// s—ñ‚ğƒ‚ƒfƒ‹‚É”»’è
 	if (modelId != -1)
 	{
 		MV1SetMatrix(modelId, mat);
@@ -57,19 +57,19 @@ void Transform::DrawModelDir(void)
 	VECTOR drawPos;
 	unsigned int drawColor;
 
-	// Xè»¸
+	// X²
 	drawPos = VAdd(pos, VScale(GetRight(), DRAW_OFFSET));
 	drawColor = 0xaa0000;
 	DrawSphere3D(drawPos, DRAW_RADIUS, DRAW_DIM, drawColor, SPEC_COLOR, true);
 	DrawLine3D(pos, drawPos, drawColor);
 
-	// Yè»¸
+	// Y²
 	drawPos = VAdd(pos, VScale(GetUp(), DRAW_OFFSET));
 	drawColor = 0x00aa00;
 	DrawSphere3D(drawPos, DRAW_RADIUS, DRAW_DIM, drawColor, SPEC_COLOR, true);
 	DrawLine3D(pos, drawPos, drawColor);
 
-	// Zè»¸
+	// Z²
 	drawPos = VAdd(pos, VScale(GetForward(), DRAW_OFFSET));
 	drawColor = 0x0000aa;
 	DrawSphere3D(drawPos, DRAW_RADIUS, DRAW_DIM, drawColor, SPEC_COLOR, true);
@@ -126,7 +126,7 @@ void Transform::Translate(const VECTOR& movePow)
 }
 void Transform::Translate(const VECTOR& dir, float movePow)
 {
-	// æ­£è¦åŒ–ã—ã¦ç§»å‹•
+	// ³‹K‰»‚µ‚ÄˆÚ“®
 	VECTOR normDir = UtilityMath::VNormalize(dir);
 	VECTOR moveVec = VScale(normDir, movePow);
 	Translate(moveVec);

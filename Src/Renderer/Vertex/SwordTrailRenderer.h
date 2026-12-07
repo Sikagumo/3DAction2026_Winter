@@ -1,42 +1,42 @@
-ï»¿#pragma once
+#pragma once
 #include <DxLib.h>
 #include <array>
 #include <vector>
 
-/// @brief é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ã§åˆ€ã®è»Œé“(å‰£é–ƒ)ã‚’ç”Ÿæˆãƒ»æç”»ã™ã‚‹ã‚¯ãƒ©ã‚¹
+/// @brief ’¸“_ƒVƒF[ƒ_‚Å“‚Ì‹O“¹(Œ•‘M)‚ğ¶¬E•`‰æ‚·‚éƒNƒ‰ƒX
 class SwordTrailRenderer
 {
 public:
 
-	// é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ã¸è»¢é€ã™ã‚‹å±¥æ­´ãƒãƒ¼ãƒ‰æ•°(SwordTrailVS.hlslã®TRAIL_NODE_MAXã¨ä¸€è‡´)
+	// ’¸“_ƒVƒF[ƒ_‚Ö“]‘—‚·‚é—š—ğƒm[ƒh”(SwordTrailVS.hlsl‚ÌTRAIL_NODE_MAX‚Æˆê’v)
 	static constexpr int TRAIL_NODE_MAX = 8;
 
-	// ã‚¹ãƒ—ãƒ©ã‚¤ãƒ³è£œé–“ç”¨ã®ãƒ¡ãƒƒã‚·ãƒ¥åˆ†å‰²æ•°(å¤šã„ã»ã©å††å¼§ãŒæ»‘ã‚‰ã‹ã«ãªã‚‹)
+	// ƒXƒvƒ‰ƒCƒ“•âŠÔ—p‚ÌƒƒbƒVƒ…•ªŠ„”(‘½‚¢‚Ù‚Ç‰~ŒÊ‚ªŠŠ‚ç‚©‚É‚È‚é)
 	static constexpr int MESH_DIV_NUM = 24;
 
-	// é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€å®šæ•°ãƒãƒƒãƒ•ã‚¡ã®é–‹å§‹ã‚¹ãƒ­ãƒƒãƒˆ
+	// ’¸“_ƒVƒF[ƒ_’è”ƒoƒbƒtƒ@‚ÌŠJnƒXƒƒbƒg
 	static constexpr int CONSTANT_BUF_SLOT_VS = 7;
 
-	// å®šæ•°ãƒãƒƒãƒ•ã‚¡ã‚µã‚¤ã‚º(FLOAT4å˜ä½: root[8] + tip[8] + color[1] + param[1] = 18)
+	// ’è”ƒoƒbƒtƒ@ƒTƒCƒY(FLOAT4’PˆÊ: root[8] + tip[8] + color[1] + param[1] = 18)
 	static constexpr int CONST_BUF_FLOAT4_SIZE = TRAIL_NODE_MAX * 2 + 2;
 
 	SwordTrailRenderer(const COLOR_F& color = { 0.95f, 0.12f, 0.16f, 0.90f }, float taperRate = 0.55f);
 	~SwordTrailRenderer(void);
 
-	/// @brief åˆæœŸåŒ–(ã‚·ã‚§ãƒ¼ãƒ€èª­ã¿è¾¼ã¿ãƒ»é™çš„UVã‚°ãƒªãƒƒãƒ‰ç”Ÿæˆ)
+	/// @brief ‰Šú‰»(ƒVƒF[ƒ_“Ç‚İ‚İEÃ“IUVƒOƒŠƒbƒh¶¬)
 	void Initialize(void);
 
-	/// @brief å±¥æ­´ã‚’ç¾åœ¨ä½ç½®ã§ãƒªã‚»ãƒƒãƒˆã™ã‚‹(æŠœåˆ€é–‹å§‹æ™‚ãªã©)
+	/// @brief —š—ğ‚ğŒ»İˆÊ’u‚ÅƒŠƒZƒbƒg‚·‚é(”²“ŠJn‚È‚Ç)
 	void Reset(const VECTOR& rootPos, const VECTOR& tipPos);
 
-	/// @brief åˆ€ã®æ ¹å…ƒãƒ»åˆ‡ã£å…ˆåº§æ¨™ã®å±¥æ­´ã‚’æ›´æ–°ã™ã‚‹
-	/// @param rootPos ç¾åœ¨ã®é”(æ ¹å…ƒ)ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™
-	/// @param tipPos ç¾åœ¨ã®åˆ‡ã£å…ˆãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™
-	/// @param isSlashing æ–¬æ’ƒä¸­ã‹å¦ã‹
-	/// @param deltaTime çµŒéæ™‚é–“
+	/// @brief “‚ÌªŒ³EØ‚ÁæÀ•W‚Ì—š—ğ‚ğXV‚·‚é
+	/// @param rootPos Œ»İ‚Ì’Õ(ªŒ³)ƒ[ƒ‹ƒhÀ•W
+	/// @param tipPos Œ»İ‚ÌØ‚Áæƒ[ƒ‹ƒhÀ•W
+	/// @param isSlashing aŒ‚’†‚©”Û‚©
+	/// @param deltaTime Œo‰ßŠÔ
 	void Update(const VECTOR& rootPos, const VECTOR& tipPos, bool isSlashing, float deltaTime);
 
-	/// @brief é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ã‚’ç”¨ã„ã¦è»Œé“ã‚’æç”»ã™ã‚‹
+	/// @brief ’¸“_ƒVƒF[ƒ_‚ğ—p‚¢‚Ä‹O“¹‚ğ•`‰æ‚·‚é
 	void Draw(void);
 
 private:

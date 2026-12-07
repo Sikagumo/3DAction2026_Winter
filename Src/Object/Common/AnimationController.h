@@ -227,7 +227,7 @@ private:
 	/// @brief 他アニメーションとのブレンドの影響を受けない単体の素のルート位置を取得
 	/// @param target 位置を取得したいアニメーション
 	/// @param other ブレンド対象の相方アニメーション(一時的にブレンド率0%にする)
-	VECTOR GetRawAnimationRootPos(Animation& target, Animation* other);
+	VECTOR GetRawAnimationRootPos(Animation& target, Animation* other)const;
 
 	/// @brief 固定位置アニメーションの、現在の再生進行度に応じた目標位置を取得
 	/// @param animation 対象の固定位置のアニメーション

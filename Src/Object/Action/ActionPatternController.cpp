@@ -23,28 +23,36 @@ void ActionPatternController::Update(void)
 
     prePatternState_ = curPatternState_;
 
+    // 経過時間の取得
+    const float delta = SceneManager::GetInstance().GetDeltaTime() * speedPlayBack_;
+    if (curActionParam_.activeTiming <= 0.0f)
+    {
+        curActionParam_.nextStateTime = ((curActionParam_.nextStateTime > 0.0f) ? (curActionParam_.nextStateTime - delta) : 0.0f);
+    }
+    curActionParam_.activeTiming = ((curActionParam_.activeTiming > 0.0f) ? (curActionParam_.activeTiming - delta) : 0.0f);
+
     // 更新処理
     updateFunc_();
 }
 
 void ActionPatternController::UpdateMotionActive(void)
 {
-    float delta = SceneManager::GetInstance().GetDeltaTime();
-
-    if (curActionParam_.nextStateTime <= 0.0f
-        && action_->IsActionEnd()
-        && isActiveAction_)
-    {
-        // 次の行動に遷移
-        ChangePatternNum();
-    }
-
     if (curActionParam_.activeTiming <= 0.0f)
     {
-        curActionParam_.nextStateTime = ((curActionParam_.nextStateTime > 0.0f) ? (curActionParam_.nextStateTime - delta) : 0.0f);
-        
         // 単発行動で実行済み時、処理終了
-        if (isActiveAction_ && !curActionParam_.isActionHold) { return; }
+        if (isActiveAction_)
+        {
+            if ((curActionParam_.nextStateTime <= 0.0f
+                && action_->IsActionEnd())
+                || (curActionParam_.isInputAction
+                && action_->IsActionEnd()))
+            {
+                // 次の行動に遷移
+                ChangePatternNum();
+            }
+
+            return;
+        }
         
         // 行動を実行
         isActiveAction_ = true;
@@ -60,9 +68,6 @@ void ActionPatternController::UpdateMotionActive(void)
             animation_->Play(patternList_.at(curPatternState_)->pattern.at(curPatternNum_).animationType, false);
         }
     }
-
-    // タイマー減少処理
-    curActionParam_.activeTiming = ((curActionParam_.activeTiming > 0.0f) ? (curActionParam_.activeTiming - delta) : 0.0f);
 }
 
 void ActionPatternController::UpdateMotionEnd(void)
@@ -82,12 +87,18 @@ void ActionPatternController::UpdateMotionEnd(void)
 
     if (isMotionReset)
     {
+        // 入力待ち行動で行動終了していないときは処理終了
+        if (curActionParam_.isInputAction
+            && curActionParam_.nextStateTime > 0.0f)
+        { return; }
+
         // 遷移条件に引っかからなかったらモーション停止
-        MotionReset();
+        ResetMotion();
     }
 }
 
-ActionPatternController::ActionParam ActionPatternController::CreateActionPatternParam(const std::string& actionName, int animationNum, float activeTiming, float nextStateTime, bool isActionHold)
+ActionPatternController::ActionParam ActionPatternController::CreateActionPatternParam(
+    const std::string& actionName, int animationNum, float activeTiming, float nextStateTime, bool isInputAction)
 {
     // 行動パターン情報生成
     ActionParam param;
@@ -95,7 +106,7 @@ ActionPatternController::ActionParam ActionPatternController::CreateActionPatter
     param.animationType = animationNum;
     param.activeTiming = activeTiming;
     param.nextStateTime = nextStateTime;
-    param.isActionHold = isActionHold;
+    param.isInputAction = isInputAction;
     return param;
 }
 
@@ -128,8 +139,8 @@ void ActionPatternController::ActiveActionPattern(int typePattern)
         std::string text = "\n行動パターンが未割当です。登録しようとした番号:";
         text += std::to_string(typePattern);
         OutputDebugString(text.c_str());
-        assert(false); // 例外スロー
 #endif
+        assert(false); // 例外スロー
         return;
     }
 
@@ -145,7 +156,7 @@ void ActionPatternController::ActiveActionPattern(int typePattern)
     updateFunc_ = [this]() { UpdateMotionActive(); };
 }
 
-void ActionPatternController::MotionReset(void)
+void ActionPatternController::ResetMotion(void)
 {
     curActionParam_ = ActionParam();
     curNextActionFlagFunc_ = {};
@@ -193,4 +204,11 @@ void ActionPatternController::ChangePatternNum(void)
         // 行動パターン終了時、終了状態に遷移
         updateFunc_ = [this]() { UpdateMotionEnd(); };
     }
+}
+
+void ActionPatternController::SetSpeedPlayBack(float speedPlayBack)
+{
+    speedPlayBack_ = speedPlayBack;
+    action_->SetSpeedPlayBack(speedPlayBack);
+    animation_->SetSpeedPlayBack(speedPlayBack);
 }

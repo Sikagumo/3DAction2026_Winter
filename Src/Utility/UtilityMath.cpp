@@ -513,6 +513,7 @@ void UtilityMath::DrawLineXYZ(const VECTOR& pos, const MATRIX& rot, float len)
 // クォータニオンを基にXYZ軸方向の線を描画する
 void UtilityMath::DrawLineXYZ(const VECTOR& pos, const Quaternion& rot, float len)
 {
+#ifdef _DEBUG
 	VECTOR dir = VECTOR_ZERO;
 
 	// X
@@ -532,6 +533,7 @@ void UtilityMath::DrawLineXYZ(const VECTOR& pos, const Quaternion& rot, float le
 	dir = VAdd(dir, VNormalize(rot.GetForward()));
 	dir = VNormalize(dir);
 	DrawLineDir(pos, dir, 0xffffff, len);
+#endif
 }
 
 VECTOR UtilityMath::GetCirclePos(const VECTOR& center, float radius, float angle)

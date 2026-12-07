@@ -1,4 +1,4 @@
-ï»¿#include "SwordTrailRenderer.h"
+#include "SwordTrailRenderer.h"
 #include "../../Manager/ResourceManager.h"
 #include <algorithm>
 #include <cassert>
@@ -35,8 +35,8 @@ void SwordTrailRenderer::Initialize(void)
 
 void SwordTrailRenderer::BuildStaticGrid(void)
 {
-	// é ‚ç‚¹åº§æ¨™è‡ªä½“ã¯é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€(SwordTrailVS.hlsl)å´ã§å±¥æ­´é…åˆ—ã‹ã‚‰ç®—å‡ºã™ã‚‹ãŸã‚ã€
-	// CPUå´ã§ã¯ u(æ™‚é–“æ–¹å‘ 0ï½1) ã¨ v(æ ¹å…ƒ0ï½åˆ‡ã£å…ˆ1) ã‚’æŒã¤é™çš„ã‚°ãƒªãƒƒãƒ‰ã‚’1åº¦ã ã‘ä½œã‚‹
+	// ’¸“_À•W©‘Ì‚Í’¸“_ƒVƒF[ƒ_(SwordTrailVS.hlsl)‘¤‚Å—š—ğ”z—ñ‚©‚çZo‚·‚é‚½‚ßA
+	// CPU‘¤‚Å‚Í u(ŠÔ•ûŒü 0`1) ‚Æ v(ªŒ³0`Ø‚Áæ1) ‚ğ‚ÂÃ“IƒOƒŠƒbƒh‚ğ1“x‚¾‚¯ì‚é
 	vertices_.resize((MESH_DIV_NUM + 1) * 2);
 	for (int i = 0; i <= MESH_DIV_NUM; ++i)
 	{
@@ -52,7 +52,7 @@ void SwordTrailRenderer::BuildStaticGrid(void)
 			vert.dif = GetColorU8(255, 255, 255, 255);
 			vert.spc = GetColorU8(0, 0, 0, 0);
 			vert.u = u;
-			vert.v = static_cast<float>(side); // 0.0f:æ ¹å…ƒ, 1.0f:åˆ‡ã£å…ˆ
+			vert.v = static_cast<float>(side); // 0.0f:ªŒ³, 1.0f:Ø‚Áæ
 		}
 	}
 
@@ -93,7 +93,7 @@ void SwordTrailRenderer::Update(const VECTOR& rootPos, const VECTOR& tipPos, boo
 		Reset(rootPos, tipPos);
 	}
 
-	// å¤ã„å±¥æ­´ã‚’å¾Œã‚ã¸1ã¤ãšã¤ãšã‚‰ã—ã€[0]ã«æœ€æ–°ãƒ•ãƒ¬ãƒ¼ãƒ ã®åˆ€åº§æ¨™ã‚’æ ¼ç´ã™ã‚‹
+	// ŒÃ‚¢—š—ğ‚ğŒã‚ë‚Ö1‚Â‚¸‚Â‚¸‚ç‚µA[0]‚ÉÅVƒtƒŒ[ƒ€‚Ì“À•W‚ğŠi”[‚·‚é
 	for (int i = TRAIL_NODE_MAX - 1; i > 0; --i)
 	{
 		rootHistory_[i] = rootHistory_[i - 1];
@@ -102,7 +102,7 @@ void SwordTrailRenderer::Update(const VECTOR& rootPos, const VECTOR& tipPos, boo
 	rootHistory_[0] = { rootPos.x, rootPos.y, rootPos.z, 1.0f };
 	tipHistory_[0] = { tipPos.x, tipPos.y, tipPos.z, 1.0f };
 
-	// æ–¬æ’ƒä¸­ã¯ç´ æ—©ãè¡¨ç¤ºã—ã€æŒ¯ã‚Šçµ‚ã‚ã‚Šå¾Œã¯ä½™éŸ»ã‚’æ®‹ã—ã¦ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆ
+	// aŒ‚’†‚Í‘f‘‚­•\¦‚µAU‚èI‚í‚èŒã‚Í—]‰C‚ğc‚µ‚ÄƒtƒF[ƒhƒAƒEƒg
 	if (isSlashing)
 	{
 		alpha_ = (std::min)(1.0f, alpha_ + deltaTime * FADE_IN_SPEED);

@@ -1,9 +1,4 @@
 #include "EnemyBase.h"
-#include <unordered_map>
-#include <cassert>
-#include <memory>
-#include <vector>
-#include <functional>
 #include "../../../Application.h"
 #include "../../../Manager/ResourceManager.h"
 #include "../../../Utility/UtilityMath.h"
@@ -16,14 +11,21 @@
 #include "../../../Manager/InputManager.h"
 #include "../../../Manager/SceneManager.h"
 #include "../../../Camera/Camera.h"
-#include "Player.h"
+#include "../../../UI/UIBase.h"
+#include "../../../UI/UIBer.h"
 #include "../../../Manager/StatusManager.h"
 #include "../../../Scene/GameScene.h"
+#include "Player.h"
 #include "../../Status/StatusEnemy.h"
 #include "../../Status/StatusBoss.h"
 #include "../../Collider/ColliderLine.h"
 #include "../../Collider/ColliderSphere.h"
 #include "../../Collider/ColliderCapsule.h"
+#include <unordered_map>
+#include <cassert>
+#include <memory>
+#include <vector>
+#include <functional>
 #include "Boss.h"
 
 namespace
@@ -43,11 +45,11 @@ namespace
 
 	// ローカル座標
 	static constexpr VECTOR LOCAL_POS_SWORD    = { 0.0f, 0.0f, 0.0f }; // 刀
-	static constexpr VECTOR LOCAL_POS_SCABBARD = { 0.0f, -0.0f, -10.0f }; // 鞘
+	static constexpr VECTOR LOCAL_POS_SCABBARD = { 0.0f, 0.0f, -10.0f }; // 鞘
 
 	// ローカル角度
-	static constexpr VECTOR LOCAL_ROT_SWORD    = { 175.0f, 0.0f, 0.0f }; // 刀
-	static constexpr VECTOR LOCAL_ROT_SCABBARD = { 72.5f, 0.0f, -90.0f }; // 鞘
+	static constexpr VECTOR LOCAL_ROT_SWORD    = { 0.0f, 0.0f, -90.0f }; // 刀
+	static constexpr VECTOR LOCAL_ROT_SCABBARD = { 180.0f, 0.0f, -90.0f }; // 鞘
 
 	// 剣の位置のフレーム
 	constexpr int FRAME_NUM_SWORD = 45;
@@ -69,6 +71,11 @@ namespace
 
 	constexpr float PARRY_TIME = 0.875f;
 
+	// HPバー
+	constexpr Vector2 HP_POS = { Application::SCREEN_HALF_X, 100 };
+	constexpr float HP_SCALE = 0.185f;
+	constexpr float HP_RATE_LEFT = 0.1f;
+	constexpr float HP_RATE_RIGHT = 0.8f;
 
 	/// @brief CSV由来のパラメータを行動コントローラに変換
 	ActionController::ActionParam ToControllerParam(
@@ -106,6 +113,19 @@ void Boss::InitLoadPost(void)
 	transform_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_BOSS));
 	sword_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_ENEMY_SWORD));
 	swordScabbard_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_ENEMY_SCABBARD));
+
+	// HPバー
+	SceneManager::GetInstance().GetUIController().
+		AddBer(NAME_HP_BER, ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 1)
+			, HP_POS, HP_SCALE
+			, ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 0)
+			, true, HP_RATE_LEFT, HP_RATE_RIGHT);
+
+	// スタミナバー
+	SceneManager::GetInstance().GetUIController().
+		AddBer(NAME_STAMINA_BER, ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 2)
+			, HP_POS, HP_SCALE
+			, -1, false, HP_RATE_LEFT, HP_RATE_RIGHT);
 }
 
 void Boss::InitTransform(void)
@@ -215,23 +235,19 @@ void Boss::InitAnimationPost(void)
 		, GetActionParam(NAME_SLASH_SLAMDOWN).animationSpeed);
 
 	// 被ダメージアニメーション
-	animation->AddExternal(static_cast<int>(ANIMATION_TYPE::DAMAGE)
-		, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::ANIMATION_DAMAGE)
+	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::DAMAGE)
 		, GetActionParam(NAME_DAMAGE).animationSpeed);
 
 	// 撃破アニメーション
-	animation->AddExternal(static_cast<int>(ANIMATION_TYPE::DEFEAT)
-		, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::ANIMATION_DEFEAT)
+	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::DEFEAT)
 		, GetActionParam(NAME_DEFEAT).animationSpeed);
 
 	// その場突き刺しアニメーション
-	animation->AddExternal(static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
-		, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::ANIMATION_STABBING_STAND)
+	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
 		, GetActionParam(NAME_STABBING_STAND).animationSpeed);
 
 	// 突進突き刺しアニメーション
-	animation->AddExternal(static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
-		, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::ANIMATION_STABBING_STAND)
+	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
 		, GetActionParam(NAME_STABBING_STAND).animationSpeed);
 
 
@@ -288,9 +304,14 @@ void Boss::InitActionPost(void)
 
 	
 	// 行動パターン管理クラス
+	auto checkIsMove = [this](void)
+		{
+			LookPlayerPos();
+			return !isMove_;
+		};
 
 	auto slash1_1 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_SWEEP, static_cast<int>(ANIMATION_TYPE::SLASH_SWEEP)
-		, 2.0f, action->GetActionAllTime(NAME_SLASH_SWEEP));
+		, 1.0f, action->GetActionAllTime(NAME_SLASH_SWEEP));
 
 	auto slash1_2 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_UPWARD, static_cast<int>(ANIMATION_TYPE::SLASH_UPWARD)
 		, 1.5f, action->GetActionAllTime(NAME_SLASH_UPWARD));
@@ -300,18 +321,21 @@ void Boss::InitActionPost(void)
 	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::SLASH_1)
 		, { slash1_1, slash1_2, slash1_3 }
 		, {
-			{ static_cast<int>(PATTERN_STATE::RUSH_STABBING), [this](void) { return isMove_; } }
+			{ static_cast<int>(PATTERN_STATE::RUSH_STABBING), checkIsMove }
 		});
 
-	auto rushStabbing_1 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_STAND, static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
-		, 1.0f, action->GetActionAllTime(NAME_STABBING_STAND) + 5.0f, true);
-	auto rushStabbing_2 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_STAND, static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
-		, 1.5f, action->GetActionAllTime(NAME_STABBING_STAND) + 5.0f, true);
-	auto rushStabbing_3 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_STAND, static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
-		, 2.0f, action->GetActionAllTime(NAME_STABBING_STAND) + 5.0f, true);
+	auto rushStabbing_1 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_HOLD, static_cast<int>(ANIMATION_TYPE::STABBING_HOLD)
+		, 2.0f, action->GetActionAllTime(NAME_STABBING_HOLD));
+	auto rushStabbing_2 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_HOLD, static_cast<int>(ANIMATION_TYPE::STABBING_HOLD)
+		, 1.5f, action->GetActionAllTime(NAME_STABBING_HOLD));
+	auto rushStabbing_3 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_HOLD, static_cast<int>(ANIMATION_TYPE::STABBING_HOLD)
+		, 1.5f, action->GetActionAllTime(NAME_STABBING_HOLD));
+
 	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::RUSH_STABBING)
 		, { rushStabbing_1, rushStabbing_2, rushStabbing_3 }
 		, { { -1, [this](void) { return false; } } });
+
+	actionPattern_->ResetMotion();
 }
 
 void Boss::InitPost(void)
@@ -321,8 +345,6 @@ void Boss::InitPost(void)
 
 	constexpr float INIT_ANIMATION_STOP = 0.5f;
 	actionPattern_->GetAnimation()->Stop(INIT_ANIMATION_STOP);
-
-	ChangeActionPattern(PATTERN_STATE::NONE);
 }
 
 void Boss::UpdateProcessPost(void)
@@ -343,6 +365,14 @@ void Boss::UpdateProcessPerformance(void)
 
 void Boss::UpdateProcessGameActive(void)
 {
+	// HP割り当て
+	auto* hpBer = dynamic_cast<UIBer*>(SceneManager::GetInstance().GetUIController().GetUI(NAME_HP_BER).get());
+	hpBer->SetBerRate(static_cast<float>(hp_) / status_.hp);
+
+	// スタミナ割り当て
+	auto* staminaBer = dynamic_cast<UIBer*>(SceneManager::GetInstance().GetUIController().GetUI(NAME_STAMINA_BER).get());
+	staminaBer->SetBerRate(static_cast<float>(stamina_) / status_.stamina);
+
 	if (!actionPattern_->GetAnimation()->IsEnd()
 		&& GetAnimationType() == ANIMATION_TYPE::STAND_UP)
 	{
@@ -351,9 +381,6 @@ void Boss::UpdateProcessGameActive(void)
 		return;
 	}
 
-	// スタン時、アニメーション速度を減少
-	actionPattern_->GetAnimation()->SetSpeedPlayBack((IsStanActive()) ? STAN_MULT : 1.0f);
-
 	// スタン処理
 	if (ProcessStan()) { return; }
 
@@ -361,8 +388,7 @@ void Boss::UpdateProcessGameActive(void)
 		return;
 	}
 
-	if (GetActionPatternState() == PATTERN_STATE::NONE
-		|| !actionPattern_->GetAction()->IsEndActionActive())
+	if (GetActionPatternState() == PATTERN_STATE::NONE)
 	{
 		// 移動処理
 		ProcessMove();
@@ -390,18 +416,19 @@ void Boss::DrawPre(void)
 		// 鞘描画
 		MV1DrawModel(swordScabbard_.modelId);
 	}
+	UtilityMath::DrawLineXYZ(swordScabbard_.pos, swordScabbard_.quaRot);
 }
 
 void Boss::DrawDebug(void)
 {
 #ifdef _DEBUG
 	EnemyBase::DrawDebug();
-	DrawFormatString(Application::SCREEN_HALF_X + 75, (8 * 2), 0xffffff, "[pattern:%d(%d/%d), action:%c]"
+	DrawFormatString(Application::SCREEN_HALF_X + 75, (8 * 2), 0xffffff, "[pattern:%d(%d/%d), action:%s]"
 		, actionPattern_->GetCurPatternState(), actionPattern_->GetCurPatternNum() + 1, actionPattern_->GetCurPatternMax()
 		, actionPattern_->GetAction()->GetCurActionName().c_str());
-#endif
 
 	DrawFormatString(Application::SCREEN_HALF_X - 50, (8 * 2), 0xff0000, "師範HP:%d, 体幹%d", hp_, stamina_);
+#endif
 }
 
 void Boss::ChangeActionPattern(PATTERN_STATE patternState)
@@ -442,8 +469,8 @@ bool Boss::ProcessStan(void)
 		if (GetAnimationType() != ANIMATION_TYPE::DAMAGE
 			&& actionPattern_->GetAnimation()->IsEnd())
 		{
+			actionPattern_->ResetMotion();
 			PlayAnimation(ANIMATION_TYPE::DAMAGE, false);
-			ChangeActionPattern(PATTERN_STATE::NONE);
 		}
 
 		return true;
@@ -471,6 +498,7 @@ void Boss::SetDamage(int damageHp, int damageStamina)
 	if (hp_ <= 0)
 	{
 		// 撃破処理
+		actionPattern_->ResetMotion();
 		ActiveAction(NAME_DEFEAT);
 		PlayAnimation(ANIMATION_TYPE::DEFEAT, false);
 	}

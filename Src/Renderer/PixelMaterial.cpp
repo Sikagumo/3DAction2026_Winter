@@ -7,11 +7,11 @@ PixelMaterial::PixelMaterial(const std::string& shaderFileName, int constBufFloa
 	: constBufFloat4Size_(constBufFloat4Size)
 	, texAddress_(TEXADDRESS::CLAMP)
 {
-	// ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ã®ãƒ­ãƒ¼ãƒ‰
+	// ƒsƒNƒZƒ‹ƒVƒF[ƒ_‚Ìƒ[ƒh
 	shader_ = LoadPixelShader(
 		(ResourceManager::PATH_SHADER + shaderFileName).c_str());
 
-	// ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ç”¨ã®å®šæ•°ãƒãƒƒãƒ•ã‚¡ã‚’ä½œæˆ
+	// ƒsƒNƒZƒ‹ƒVƒF[ƒ_[—p‚Ì’è”ƒoƒbƒtƒ@‚ğì¬
 	if (constBufFloat4Size_ > 0)
 	{
 		assert(shader_ != -1);
@@ -44,7 +44,7 @@ void PixelMaterial::SetConstBuf(int idx, const FLOAT4& constBuf)
 	if (idx < 0 || idx >= static_cast<int>(constBufs_.size()))
 	{
 #ifdef _DEBUG
-		OutputDebugString("\næŒ‡å®šã•ã‚ŒãŸå®šæ•°ãƒãƒƒãƒ•ã‚¡ã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã¯ç¯„å›²å¤–ã§ã™ã€‚\n");
+		OutputDebugString("\nw’è‚³‚ê‚½’è”ƒoƒbƒtƒ@‚ÌƒCƒ“ƒfƒbƒNƒX‚Í”ÍˆÍŠO‚Å‚·B\n");
 #endif
 		return;
 	}
@@ -65,7 +65,7 @@ void PixelMaterial::SetTextureBuf(int idx, int texDiffuse)
 	if (idx < 0 || idx >= static_cast<int>(textures_.size()))
 	{
 #ifdef _DEBUG
-		OutputDebugString("\næŒ‡å®šã•ã‚ŒãŸãƒ†ã‚¯ã‚¹ãƒãƒ£ã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã¯ç¯„å›²å¤–ã§ã™ã€‚\n");
+		OutputDebugString("\nw’è‚³‚ê‚½ƒeƒNƒXƒ`ƒƒ‚ÌƒCƒ“ƒfƒbƒNƒX‚Í”ÍˆÍŠO‚Å‚·B\n");
 #endif
 		return;
 	}

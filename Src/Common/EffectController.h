@@ -10,7 +10,7 @@ class EffectController
 {
 public:
 
-	//ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®ç¨®åˆ¥
+	//ƒGƒtƒFƒNƒg‚Ìí•Ê
 	enum class EFFECT_TYPE
 	{
 		NONE = -1,
@@ -22,39 +22,39 @@ public:
 		SLAM_DOWN,
 	};
 
-	/// @brief ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	/// @brief ƒfƒtƒHƒ‹ƒgƒRƒ“ƒXƒgƒ‰ƒNƒ^
 	EffectController(void);
 
-	/// @brief ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	/// @brief ƒfƒXƒgƒ‰ƒNƒ^
 	~EffectController(void);
 
 
-	/// @brief åˆæœŸåŒ–å‡¦ç†
+	/// @brief ‰Šú‰»ˆ—
 	void Initialize(void);
 
-	/// @brief æ›´æ–°å‡¦ç†
+	/// @brief XVˆ—
 	void Update(void);
 
-	/// @brief è§£æ”¾å‡¦ç†
+	/// @brief ‰ğ•úˆ—
 	void Release(void);
 
-	/// @brief ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç™»éŒ²å‡¦ç†
-	/// @param type ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®ç¨®é¡
-	/// @param resource ãƒªã‚½ãƒ¼ã‚¹è­˜åˆ¥ç•ªå·(ResourceManager::SRC)
+	/// @brief ƒGƒtƒFƒNƒg“o˜^ˆ—
+	/// @param type ƒGƒtƒFƒNƒg‚Ìí—Ş
+	/// @param resource ƒŠƒ\[ƒX¯•Ê”Ô†(ResourceManager::SRC)
 	void SetEffect(EFFECT_TYPE type, int resource);
 
-	/// @brief ã‚¨ãƒ•ã‚§ã‚¯ãƒˆå†ç”Ÿå‡¦ç†
-	/// @param type ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®ç¨®é¡
-	/// @param pos ä½ç½®
-	/// @param aliveTime æœ‰åŠ¹æ™‚é–“
-	/// @param angle å›è»¢
-	/// @param scale ã‚¹ã‚±ãƒ¼ãƒ«
-	/// @return å†ç”Ÿé–‹å§‹æ™‚ã€true
+	/// @brief ƒGƒtƒFƒNƒgÄ¶ˆ—
+	/// @param type ƒGƒtƒFƒNƒg‚Ìí—Ş
+	/// @param pos ˆÊ’u
+	/// @param aliveTime —LŒøŠÔ
+	/// @param angle ‰ñ“]
+	/// @param scale ƒXƒP[ƒ‹
+	/// @return Ä¶ŠJnAtrue
 	bool Play(EFFECT_TYPE type, const VECTOR& pos, float aliveTime,
 			  const VECTOR& angle = UtilityMath::VECTOR_ZERO, const VECTOR& scale = UtilityMath::VECTOR_ONE);
 
-	/// @brief ã‚¨ãƒ•ã‚§ã‚¯ãƒˆåœæ­¢å‡¦ç†
-	/// @param type ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®ç¨®é¡
+	/// @brief ƒGƒtƒFƒNƒg’â~ˆ—
+	/// @param type ƒGƒtƒFƒNƒg‚Ìí—Ş
 	void StopEffect(EFFECT_TYPE type);
 
 private:
@@ -69,11 +69,11 @@ private:
 		int handle = -1;
 		int playId = -1;
 		EFFECT_TYPE type = EFFECT_TYPE::NONE;
-		float aliveTime = 0.0f; // æœ‰åŠ¹æ™‚é–“
+		float aliveTime = 0.0f; // —LŒøŠÔ
 	};
 	std::map<EFFECT_TYPE, std::unique_ptr<Effect>> effects_;
 
-	/// @brief ã‚¨ãƒ•ã‚§ã‚¯ãƒˆä¸€æ‹¬ç™»éŒ²å‡¦ç†
+	/// @brief ƒGƒtƒFƒNƒgˆêŠ‡“o˜^ˆ—
 	void SetEffects(void);
 
 	bool GetIsEffectAlive(EFFECT_TYPE type) const;

@@ -53,8 +53,8 @@ void InputManager::Initialize(void)
 	RegisterTrigger(TYPE::PLAYER_RECOVERY, { KEY_INPUT_E }, { BTN::CROSS_TOP }, { });
 
 	RegisterTrigger(TYPE::CAMERA_TILT_UP, { }, { }, { STICK::R_STICK_UP }, MOUSE::MOVE_UP);
-	RegisterTrigger(TYPE::CAMERA_TILT_DOWN, { }, { }, { STICK::R_STICK_DOWN }, MOUSE::MOVE_UP);
-	RegisterTrigger(TYPE::CAMERA_PAN_LEFT, { }, { }, { STICK::R_STICK_LEFT }, MOUSE::MOVE_UP);
+	RegisterTrigger(TYPE::CAMERA_TILT_DOWN, { }, { }, { STICK::R_STICK_DOWN }, MOUSE::MOVE_DOWN);
+	RegisterTrigger(TYPE::CAMERA_PAN_LEFT, { }, { }, { STICK::R_STICK_LEFT }, MOUSE::MOVE_LEFT);
 	RegisterTrigger(TYPE::CAMERA_PAN_RIGHT, { }, { }, { STICK::R_STICK_RIGHT }, MOUSE::MOVE_RIGHT);
 	RegisterTrigger(TYPE::CAMERA_LOCKON, { }, { BTN::R_STICK }, { }, MOUSE::CLICK_MIDDLE);
 	RegisterTrigger(TYPE::CAMERA_TARGET_LEFT, { }, { BTN::L_BUTTON }, { }, MOUSE::WHEEL_BACK);

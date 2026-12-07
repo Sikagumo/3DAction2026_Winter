@@ -17,7 +17,7 @@ public:
 
 	void SetDamage(int damageHp, int damageStamina)override = 0;
 
-	void SetStanTime(float time) { stanTime_ = time; }
+	void SetStanTime(float time);
 
 
 protected:

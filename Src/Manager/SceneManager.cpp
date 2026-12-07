@@ -20,7 +20,7 @@
 
 namespace
 {
-	constexpr SceneManager::SCENE_ID START_SCENE = SceneManager::SCENE_ID::GAME;
+	constexpr SceneManager::SCENE_ID START_SCENE = SceneManager::SCENE_ID::TITLE;
 
 	constexpr COLOR_U8 COLOR_BACK = { 0, 0, 0 };
 
@@ -90,7 +90,11 @@ void SceneManager::Initialize(void)
 	Init3D();
 
 	// èâä˙ÉVÅ[ÉìÇÃê›íË
+#ifdef _DEBUG
 	DoChangeScene(START_SCENE);
+#else
+	DoChangeScene(SCENE_ID::TITLE);
+#endif
 }
 
 void SceneManager::Init3D(void)

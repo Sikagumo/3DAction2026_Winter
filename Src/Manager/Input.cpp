@@ -5,6 +5,10 @@
 #include <DxLib.h>
 #include <algorithm>
 
+namespace
+{
+	constexpr Vector2 CONFINED_OFFSET = { 3, 2 };
+};
 
 Input::Input(void)
 	: infoEmpty_{}
@@ -99,14 +103,21 @@ void Input::UpdateMouse(void)
 		Vector2 cursorPos = mousePos_;
 
 		// マウス座標が画面外に出たとき、反対に移動
-		bool isWrap = UtilityCommon::WrapValue(cursorPos, SCREEN_SIZE);
-		if (isWrap) { SetMousePos(cursorPos); }
+		const Vector2 minPos = CONFINED_OFFSET;
+		const Vector2 maxPos = SCREEN_SIZE - CONFINED_OFFSET;
+		bool isWrap = UtilityCommon::WrapValue(cursorPos, maxPos, minPos);
+
+		if (isWrap)
+		{
+			SetMousePos(cursorPos);
+			return;
+		}
 	}
 	else if (cursorMode_ == CURSOR_MODE::CONFINED)
 	{
 		// マウス座標を制限
-		mousePos_.x = std::clamp(mousePos_.x, UtilityMath::VECTOR2_ZERO.x, SCREEN_SIZE.x);
-		mousePos_.y = std::clamp(mousePos_.y, UtilityMath::VECTOR2_ZERO.y, SCREEN_SIZE.y);
+		mousePos_.x = std::clamp(mousePos_.x, CONFINED_OFFSET.x, SCREEN_SIZE.x - CONFINED_OFFSET.x);
+		mousePos_.y = std::clamp(mousePos_.y, CONFINED_OFFSET.y, SCREEN_SIZE.y - CONFINED_OFFSET.y);
 		if (isWrap) { SetMousePos(mousePos_); }
 	}
 

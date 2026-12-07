@@ -152,7 +152,7 @@ void ActionController::DrawDebug(void)
 #ifdef _DEBUG
 	if (actionState_ == ACTION_STATE::NONE) { return; }
 
-	DrawFormatString(0, 16, 0xffff00, "Action(type:%s, active: %.1f, input:%.1f, name:%c)"
+	DrawFormatString(0, 16, 0xffff00, "Action(type:%s, active: %.1f, input:%.1f, name:%s)"
 		, (actionState_ == ACTION_STATE::ACTION) ? "ACTION" : "END"
 		, curTimeAction_, curTimeInput_, curActionName_.c_str());
 #endif

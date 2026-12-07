@@ -1,4 +1,4 @@
-ï»¿#define NOMINMAX
+#define NOMINMAX
 #include "Quaternion.h"
 
 #include<math.h>
@@ -38,12 +38,12 @@ Quaternion Quaternion::Euler(double radX, double radY, double radZ)
 {
 	Quaternion ret = Quaternion();
 
-	// è§’åº¦ã‚’0ã€œ2Ï€ç¯„å›²ã«æ­£è¦åŒ–
+	// Šp“x‚ğ0`2ƒÎ”ÍˆÍ‚É³‹K‰»
 	radX = UtilityMath::RadIn2PI(radX);
 	radY = UtilityMath::RadIn2PI(radY);
 	radZ = UtilityMath::RadIn2PI(radZ);
 
-	// ã‚ªã‚¤ãƒ©ãƒ¼è§’ã‹ã‚‰ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã¸ã®å¤‰æ›å¼
+	// ƒIƒCƒ‰[Šp‚©‚çƒNƒH[ƒ^ƒjƒIƒ“‚Ö‚Ì•ÏŠ·®
 	double cosZ = cos(radZ / 2.0f);
 	double sinZ = sin(radZ / 2.0f);
 	double cosX = cos(radX / 2.0f);
@@ -51,7 +51,7 @@ Quaternion Quaternion::Euler(double radX, double radY, double radZ)
 	double cosY = cos(radY / 2.0f);
 	double sinY = sin(radY / 2.0f);
 
-	// ZYXã®é †ã§é©ç”¨ã™ã‚‹ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³è¨ˆç®—
+	// ZYX‚Ì‡‚Å“K—p‚·‚éƒNƒH[ƒ^ƒjƒIƒ“ŒvZ
 	ret.w = cosX * cosY * cosZ + sinX * sinY * sinZ;
 	ret.x = sinX * cosY * cosZ + cosX * sinY * sinZ;
 	ret.y = cosX * sinY * cosZ - sinX * cosY * sinZ;
@@ -65,28 +65,28 @@ Quaternion Quaternion::Mult(const Quaternion& q1, const Quaternion& q2)
 	Quaternion ret = Quaternion();
 	double d1, d2, d3, d4;
 
-	// wã®è¨ˆç®— 
+	// w‚ÌŒvZ 
 	d1 = q1.w * q2.w;
 	d2 = -q1.x * q2.x;
 	d3 = -q1.y * q2.y;
 	d4 = -q1.z * q2.z;
 	ret.w = d1 + d2 + d3 + d4;
 
-	// xã®è¨ˆç®— 
+	// x‚ÌŒvZ 
 	d1 = q1.w * q2.x;
 	d2 = q2.w * q1.x;
 	d3 = q1.y * q2.z;
 	d4 = -q1.z * q2.y;
 	ret.x = d1 + d2 + d3 + d4;
 
-	// yã®è¨ˆç®—
+	// y‚ÌŒvZ
 	d1 = q1.w * q2.y;
 	d2 = q2.w * q1.y;
 	d3 = q1.z * q2.x;
 	d4 = -q1.x * q2.z;
 	ret.y = d1 + d2 + d3 + d4;
 
-	// zã®è¨ˆç®—
+	// z‚ÌŒvZ
 	d1 = q1.w * q2.z;
 	d2 = q2.w * q1.z;
 	d3 = q1.x * q2.y;
@@ -108,15 +108,15 @@ Quaternion Quaternion::AngleAxis(double rad, VECTOR axis)
 	double norm;
 	double c, s;
 
-	// å˜ä½ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã§åˆæœŸåŒ–ï¼ˆUnityã®ä»•æ§˜ã«åˆã‚ã›ã‚‹ï¼‰
+	// ’PˆÊƒNƒH[ƒ^ƒjƒIƒ“‚Å‰Šú‰»iUnity‚Ìd—l‚É‡‚í‚¹‚éj
 	ret.w = 1.0;
 	ret.x = ret.y = ret.z = 0.0;
 
-	// è»¸ãƒ™ã‚¯ãƒˆãƒ«ã®æ­£è¦åŒ–
+	// ²ƒxƒNƒgƒ‹‚Ì³‹K‰»
 	norm = (double)axis.x * (double)axis.x + (double)axis.y * (double)axis.y + (double)axis.z * (double)axis.z;
 	if (norm <= 0.0f)
 	{
-		return ret; // è»¸ãŒç„¡åŠ¹ãªå ´åˆã¯å˜ä½ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã‚’è¿”ã™
+		return ret; // ²‚ª–³Œø‚Èê‡‚Í’PˆÊƒNƒH[ƒ^ƒjƒIƒ“‚ğ•Ô‚·
 	}
 
 	norm = 1.0 / sqrt(norm);
@@ -124,11 +124,11 @@ Quaternion Quaternion::AngleAxis(double rad, VECTOR axis)
 	axis.y = (float)(axis.y * norm);
 	axis.z = (float)(axis.z * norm);
 
-	// è§’åº¦ã®åŠåˆ†ã®cos, sinã‚’è¨ˆç®—
+	// Šp“x‚Ì”¼•ª‚Ìcos, sin‚ğŒvZ
 	c = cos(0.5f * rad);
 	s = sin(0.5f * rad);
 
-	// ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ç”Ÿæˆ
+	// ƒNƒH[ƒ^ƒjƒIƒ“¶¬
 	ret.w = c;
 	ret.x = s * axis.x;
 	ret.y = s * axis.y;
@@ -139,8 +139,8 @@ Quaternion Quaternion::AngleAxis(double rad, VECTOR axis)
 
 VECTOR Quaternion::PosAxis(const Quaternion& q, VECTOR pos)
 {
-	// ä½ç½®æƒ…å ±ã«å›è»¢æƒ…å ±ã‚’åæ˜ ã•ã›ã‚‹
-	// p' = q * p * q^-1 (pã‚’ç´”å››å…ƒæ•°ã¨ã—ã¦æ‰±ã†)
+	// ˆÊ’uî•ñ‚É‰ñ“]î•ñ‚ğ”½‰f‚³‚¹‚é
+	// p' = q * p * q^-1 (p‚ğƒlŒ³”‚Æ‚µ‚Äˆµ‚¤)
 	Quaternion tmp = Quaternion();
 	tmp = tmp.Mult(q);
 	tmp = tmp.Mult(Quaternion(0.0f, pos.x, pos.y, pos.z));
@@ -156,19 +156,19 @@ VECTOR Quaternion::PosAxis(VECTOR pos) const
 
 VECTOR Quaternion::ToEuler(const Quaternion& q)
 {
-	VECTOR ret;
+	VECTOR ret = UtilityMath::VECTOR_ZERO;
 
-	// ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã‹ã‚‰å›è»¢è¡Œåˆ—ã®è¦ç´ ã‚’è¨ˆç®—
+	// ƒNƒH[ƒ^ƒjƒIƒ“‚©‚ç‰ñ“]s—ñ‚Ì—v‘f‚ğŒvZ
 	double r11 = 2 * (q.x * q.z + q.w * q.y);
 	double r12 = q.w * q.w - q.x * q.x - q.y * q.y + q.z * q.z;
 	double r21 = -2 * (q.y * q.z - q.w * q.x);
 	double r31 = 2 * (q.x * q.y + q.w * q.z);
 	double r32 = q.w * q.w - q.x * q.x + q.y * q.y - q.z * q.z;
 
-	// ã‚ªã‚¤ãƒ©ãƒ¼è§’ï¼ˆX, Y, Zï¼‰ã‚’è¨ˆç®—
-	ret.x = static_cast<float>(asin(r21));          // Xè»¸å›è»¢ï¼ˆãƒ”ãƒƒãƒï¼‰
-	ret.y = static_cast<float>(atan2(r11, r12));    // Yè»¸å›è»¢ï¼ˆãƒ¨ãƒ¼ï¼‰
-	ret.z = static_cast<float>(atan2(r31, r32));    // Zè»¸å›è»¢ï¼ˆãƒ­ãƒ¼ãƒ«ï¼‰
+	// ƒIƒCƒ‰[ŠpiX, Y, Zj‚ğŒvZ
+	ret.x = static_cast<float>(asin(r21));          // X²‰ñ“]iƒsƒbƒ`j
+	ret.y = static_cast<float>(atan2(r11, r12));    // Y²‰ñ“]iƒˆ[j
+	ret.z = static_cast<float>(atan2(r31, r32));    // Z²‰ñ“]iƒ[ƒ‹j
 
 	return ret;
 }
@@ -180,11 +180,11 @@ VECTOR Quaternion::ToEuler(void) const
 
 MATRIX Quaternion::ToMatrix(const Quaternion& q)
 {
-	MATRIX mat;
+	MATRIX mat = MATRIX();
 
 	FLOAT4 fq = { (float)q.x, (float)q.y, (float)q.z, (float)q.w };
 
-	// ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã®æˆåˆ†ã‹ã‚‰å›è»¢è¡Œåˆ—ã®è¦ç´ ã‚’è¨ˆç®—
+	// ƒNƒH[ƒ^ƒjƒIƒ“‚Ì¬•ª‚©‚ç‰ñ“]s—ñ‚Ì—v‘f‚ğŒvZ
 	float sx = fq.x * fq.x * 2.0f;
 	float sy = fq.y * fq.y * 2.0f;
 	float sz = fq.z * fq.z * 2.0f;
@@ -195,7 +195,7 @@ MATRIX Quaternion::ToMatrix(const Quaternion& q)
 	float wy = fq.w * fq.y * 2.0f;
 	float wz = fq.w * fq.z * 2.0f;
 
-	// 4x4å›è»¢è¡Œåˆ—ã‚’ç”Ÿæˆ
+	// 4x4‰ñ“]s—ñ‚ğ¶¬
 	mat.m[0][0] = 1.0f - (sy + sz);	mat.m[0][1] = cz + wz;			mat.m[0][2] = cy - wy;			mat.m[0][3] = 0.0f;
 	mat.m[1][0] = cz - wz;			mat.m[1][1] = 1.0f - (sx + sz);	mat.m[1][2] = cx + wx;			mat.m[1][3] = 0.0f;
 	mat.m[2][0] = cy + wy;			mat.m[2][1] = cx - wx;			mat.m[2][2] = 1.0f - (sx + sy);	mat.m[2][3] = 0.0f;
@@ -211,20 +211,20 @@ MATRIX Quaternion::ToMatrix(void) const
 
 Quaternion Quaternion::LookRotation(VECTOR dir)
 {
-	VECTOR up = VGet(0.0f, 1.0f, 0.0f ); // ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã®ã‚¢ãƒƒãƒ—ãƒ™ã‚¯ãƒˆãƒ«ï¼ˆYè»¸ï¼‰
+	VECTOR up = VGet(0.0f, 1.0f, 0.0f ); // ƒfƒtƒHƒ‹ƒg‚ÌƒAƒbƒvƒxƒNƒgƒ‹iY²j
 	return LookRotation(dir, up);
 }
 
 Quaternion Quaternion::LookRotation(VECTOR dir, VECTOR up)
 {
-	// æ–¹å‘ãƒ™ã‚¯ãƒˆãƒ«ã‚’æ­£è¦åŒ–
+	// •ûŒüƒxƒNƒgƒ‹‚ğ³‹K‰»
 	dir = UtilityMath::VNormalize(dir);
-	// å³æ–¹å‘ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—ã—æ­£è¦åŒ–ï¼ˆã‚¢ãƒƒãƒ—ãƒ™ã‚¯ãƒˆãƒ«ã¨æ–¹å‘ãƒ™ã‚¯ãƒˆãƒ«ã®å¤–ç©ï¼‰
+	// ‰E•ûŒüƒxƒNƒgƒ‹‚ğŒvZ‚µ³‹K‰»iƒAƒbƒvƒxƒNƒgƒ‹‚Æ•ûŒüƒxƒNƒgƒ‹‚ÌŠOÏj
 	VECTOR right = UtilityMath::VNormalize(VCross(up, dir));
-	// æ­£ç¢ºãªã‚¢ãƒƒãƒ—ãƒ™ã‚¯ãƒˆãƒ«ã‚’å†è¨ˆç®—ï¼ˆç›´äº¤æ€§ã‚’ä¿è¨¼ï¼‰
+	// ³Šm‚ÈƒAƒbƒvƒxƒNƒgƒ‹‚ğÄŒvZi’¼Œğ«‚ğ•ÛØj
 	up = VCross(dir, right);
 
-	// å›è»¢è¡Œåˆ—ã®è¦ç´ ã‚’è¨ˆç®—
+	// ‰ñ“]s—ñ‚Ì—v‘f‚ğŒvZ
 	auto m00 = right.x;
 	auto m01 = right.y;
 	auto m02 = right.z;
@@ -235,12 +235,12 @@ Quaternion Quaternion::LookRotation(VECTOR dir, VECTOR up)
 	auto m21 = dir.y;
 	auto m22 = dir.z;
 
-	// å›è»¢è¡Œåˆ—ã‹ã‚‰ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã¸ã®å¤‰æ›ï¼ˆä¸€èˆ¬çš„ãªã‚¢ãƒ«ã‚´ãƒªã‚ºãƒ ï¼‰
+	// ‰ñ“]s—ñ‚©‚çƒNƒH[ƒ^ƒjƒIƒ“‚Ö‚Ì•ÏŠ·iˆê”Ê“I‚ÈƒAƒ‹ƒSƒŠƒYƒ€j
 	float num8 = (m00 + m11) + m22;
 	auto quaternion = Quaternion();
 	if (num8 > 0.0f)
 	{
-		// å¯¾è§’å’ŒãŒæ­£ã®å ´åˆ
+		// ‘ÎŠp˜a‚ª³‚Ìê‡
 		double num = sqrt(num8 + 1.0);
 		quaternion.w = num * 0.5;
 		num = 0.5 / num;
@@ -251,7 +251,7 @@ Quaternion Quaternion::LookRotation(VECTOR dir, VECTOR up)
 	}
 	if ((m00 >= m11) && (m00 >= m22))
 	{
-		// m00ãŒæœ€å¤§ã®å ´åˆ
+		// m00‚ªÅ‘å‚Ìê‡
 		auto num7 = sqrt(((1.0f + m00) - m11) - m22);
 		auto num4 = 0.5f / num7;
 		quaternion.x = 0.5 * num7;
@@ -262,7 +262,7 @@ Quaternion Quaternion::LookRotation(VECTOR dir, VECTOR up)
 	}
 	if (m11 > m22)
 	{
-		// m11ãŒæœ€å¤§ã®å ´åˆ
+		// m11‚ªÅ‘å‚Ìê‡
 		auto num6 = sqrt(((1.0f + m11) - m00) - m22);
 		auto num3 = 0.5f / num6;
 		quaternion.x = ((double)m10 + m01) * num3;
@@ -272,7 +272,7 @@ Quaternion Quaternion::LookRotation(VECTOR dir, VECTOR up)
 		return quaternion.Normalized();
 	}
 
-	// m22ãŒæœ€å¤§ã®å ´åˆ
+	// m22‚ªÅ‘å‚Ìê‡
 	auto num5 = sqrt(((1.0f + m22) - m00) - m11);
 	auto num2 = 0.5f / num5;
 	quaternion.x = ((double)m20 + m02) * num2;
@@ -287,11 +287,11 @@ Quaternion Quaternion::GetRotation(MATRIX mat)
 	Quaternion ret;
 
 	float s;
-	// è¡Œåˆ—ã®å¯¾è§’å’Œ+1ã‚’è¨ˆç®—ï¼ˆã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³å¤‰æ›ã®ä¸€èˆ¬çš„ãªã‚¢ãƒ«ã‚´ãƒªã‚ºãƒ ï¼‰
+	// s—ñ‚Ì‘ÎŠp˜a+1‚ğŒvZiƒNƒH[ƒ^ƒjƒIƒ“•ÏŠ·‚Ìˆê”Ê“I‚ÈƒAƒ‹ƒSƒŠƒYƒ€j
 	float tr = mat.m[0][0] + mat.m[1][1] + mat.m[2][2] + 1.0f;
 	if (tr >= 1.0f)
 	{
-		// å¯¾è§’å’ŒãŒå¤§ãã„å ´åˆï¼ˆä¸€èˆ¬çš„ãªã‚±ãƒ¼ã‚¹ï¼‰
+		// ‘ÎŠp˜a‚ª‘å‚«‚¢ê‡iˆê”Ê“I‚ÈƒP[ƒXj
 		s = 0.5f / sqrtf(tr);
 		ret.w = 0.25f / s;
 		ret.x = (mat.m[1][2] - mat.m[2][1]) * s;
@@ -300,13 +300,13 @@ Quaternion Quaternion::GetRotation(MATRIX mat)
 	}
 	else
 	{
-		// å¯¾è§’å’ŒãŒå°ã•ã„å ´åˆã¯æœ€å¤§å¯¾è§’è¦ç´ ã‚’åŸºæº–ã«è¨ˆç®—
+		// ‘ÎŠp˜a‚ª¬‚³‚¢ê‡‚ÍÅ‘å‘ÎŠp—v‘f‚ğŠî€‚ÉŒvZ
 		float max;
 		max = mat.m[1][1] > mat.m[2][2] ? mat.m[1][1] : mat.m[2][2];
 
 		if (max < mat.m[0][0])
 		{
-			// m00ãŒæœ€å¤§ã®å ´åˆ
+			// m00‚ªÅ‘å‚Ìê‡
 			s = sqrtf(mat.m[0][0] - (mat.m[1][1] + mat.m[2][2]) + 1.0f);
 
 			float x = s * 0.5f;
@@ -318,7 +318,7 @@ Quaternion Quaternion::GetRotation(MATRIX mat)
 		}
 		else if (max == mat.m[1][1])
 		{
-			// m11ãŒæœ€å¤§ã®å ´åˆ
+			// m11‚ªÅ‘å‚Ìê‡
 			s = sqrtf(mat.m[1][1] - (mat.m[2][2] + mat.m[0][0]) + 1.0f);
 
 			float y = s * 0.5f;
@@ -330,7 +330,7 @@ Quaternion Quaternion::GetRotation(MATRIX mat)
 		}
 		else
 		{
-			// m22ãŒæœ€å¤§ã®å ´åˆ
+			// m22‚ªÅ‘å‚Ìê‡
 			s = sqrtf(mat.m[2][2] - (mat.m[0][0] + mat.m[1][1]) + 1.0f);
 
 			float z = s * 0.5f;
@@ -417,8 +417,8 @@ void Quaternion::Normalize(void)
 Quaternion Quaternion::Inverse(void) const
 {
 	double n = 1.0f / (w * w + x * x + y * y + z * z);
-	Quaternion tmp = Quaternion(w, -x, -y, -z);  // å…±å½¹ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³
-	return Quaternion(tmp.w * n, tmp.x * n, tmp.y * n, tmp.z * n);  // å…±å½¹/é•·ã•ã®äºŒä¹—
+	Quaternion tmp = Quaternion(w, -x, -y, -z);  // ‹¤–ğƒNƒH[ƒ^ƒjƒIƒ“
+	return Quaternion(tmp.w * n, tmp.x * n, tmp.y * n, tmp.z * n);  // ‹¤–ğ/’·‚³‚Ì“ñæ
 }
 
 Quaternion Quaternion::Slerp(Quaternion from, Quaternion to, double t)
@@ -440,11 +440,11 @@ inline float NORM(float a, float b, float c, float d)
 
 Quaternion Quaternion::FromToRotation(VECTOR fromDir, VECTOR toDir)
 {
-	// å›è»¢è»¸ã‚’è¨ˆç®—ï¼ˆfromDirã¨toDirã®å¤–ç©ï¼‰
+	// ‰ñ“]²‚ğŒvZifromDir‚ÆtoDir‚ÌŠOÏj
 	VECTOR axis = VCross(fromDir, toDir);
 	double angle = UtilityMath::AngleDeg(fromDir, toDir);
 
-	// 180åº¦è¿‘ãã®å›è»¢ã®å ´åˆã€åˆ¥ã®æ–¹æ³•ã§è»¸ã‚’æ±ºå®š
+	// 180“x‹ß‚­‚Ì‰ñ“]‚Ìê‡A•Ê‚Ì•û–@‚Å²‚ğŒˆ’è
 	if (angle >= 179.9196)
 	{
 		auto r = VCross(fromDir, UtilityMath::DIR_RIGHT);
@@ -452,11 +452,11 @@ Quaternion Quaternion::FromToRotation(VECTOR fromDir, VECTOR toDir)
 		float len = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
 		if (len < 0.000001f)
 		{
-			axis = UtilityMath::DIR_UP; // è»¸ãŒå°ã•ã™ãã‚‹å ´åˆã¯Yè»¸ã‚’ä½¿ç”¨
+			axis = UtilityMath::DIR_UP; // ²‚ª¬‚³‚·‚¬‚éê‡‚ÍY²‚ğg—p
 		}
 	}
 
-	// è»¸ã‚’æ­£è¦åŒ–ã—ã€angle-axisè¡¨ç¾ã‹ã‚‰ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã‚’ç”Ÿæˆ
+	// ²‚ğ³‹K‰»‚µAangle-axis•\Œ»‚©‚çƒNƒH[ƒ^ƒjƒIƒ“‚ğ¶¬
 	axis = UtilityMath::VNormalize(axis);
 	return Quaternion::AngleAxis(UtilityMath::Deg2Rad(angle), axis);
 }
@@ -466,10 +466,10 @@ Quaternion Quaternion::RotateTowards(const Quaternion& from, const Quaternion& t
 	double num = Quaternion::Angle(from, to);
 	if (num == 0.0)
 	{
-		return to; // è§’åº¦ãŒ0ã®å ´åˆã¯toã‚’ãã®ã¾ã¾è¿”ã™
+		return to; // Šp“x‚ª0‚Ìê‡‚Íto‚ğ‚»‚Ì‚Ü‚Ü•Ô‚·
 	}
 
-	// è£œé–“æ¯”ç‡tã‚’è¨ˆç®—ï¼ˆæœ€å¤§è§’åº¦ã§åˆ¶é™ï¼‰
+	// •âŠÔ”ä—¦t‚ğŒvZiÅ‘åŠp“x‚Å§ŒÀj
 	float t = std::min(1.0f, maxDegreesDelta / (float)num);
 	return Quaternion::SlerpUnclamped(from, to, t);
 }
@@ -478,12 +478,12 @@ double Quaternion::Angle(const Quaternion& q1, const Quaternion& q2)
 {
 	double cos = Quaternion::Dot(q1, q2);
 	double ac = acos(cos);
-	return ac * (180.0 / DX_PI); // ãƒ©ã‚¸ã‚¢ãƒ³ã‹ã‚‰åº¦ã«å¤‰æ›
+	return ac * (180.0 / DX_PI); // ƒ‰ƒWƒAƒ“‚©‚ç“x‚É•ÏŠ·
 }
 
 Quaternion Quaternion::SlerpUnclamped(Quaternion a, Quaternion b, float t)
 {
-	// ã„ãšã‚Œã‹ã®å…¥åŠ›ãŒ0ã®å ´åˆã¯ã‚‚ã†ä¸€æ–¹ã‚’è¿”ã™
+	// ‚¢‚¸‚ê‚©‚Ì“ü—Í‚ª0‚Ìê‡‚Í‚à‚¤ˆê•û‚ğ•Ô‚·
 	if (a.LengthSquared() == 0.0f)
 	{
 		if (b.LengthSquared() == 0.0f)
@@ -497,17 +497,17 @@ Quaternion Quaternion::SlerpUnclamped(Quaternion a, Quaternion b, float t)
 		return a;
 	}
 
-	// å†…ç©ã‹ã‚‰å›è»¢ã®è§’åº¦ã‚’åˆ¤æ–­
+	// “àÏ‚©‚ç‰ñ“]‚ÌŠp“x‚ğ”»’f
 	float cosHalfAngle = (float)(a.w * b.w) + VDot(a.xyz(), b.xyz());
 
 	if (cosHalfAngle >= 1.0f || cosHalfAngle <= -1.0f)
 	{
-		// è§’åº¦ãŒ0ã®å ´åˆã¯å…¥åŠ›ã®ã²ã¨ã¤ã‚’è¿”ã™
+		// Šp“x‚ª0‚Ìê‡‚Í“ü—Í‚Ì‚Ğ‚Æ‚Â‚ğ•Ô‚·
 		return a;
 	}
 	else if (cosHalfAngle < 0.0f)
 	{
-		// å†…ç©ãŒè² ã®å ´åˆã€-bã‚’ä½¿ç”¨ã—ã¦æœ€çŸ­çµŒè·¯ã§è£œé–“
+		// “àÏ‚ª•‰‚Ìê‡A-b‚ğg—p‚µ‚ÄÅ’ZŒo˜H‚Å•âŠÔ
 		b.x = b.x * -1.0f;
 		b.y = b.y * -1.0f;
 		b.z = b.z * -1.0f;
@@ -519,7 +519,7 @@ Quaternion Quaternion::SlerpUnclamped(Quaternion a, Quaternion b, float t)
 	float blendB;
 	if (cosHalfAngle < 0.99f)
 	{
-		// å¤§ããªè§’åº¦ã®å ´åˆã¯çœŸã®Slerp
+		// ‘å‚«‚ÈŠp“x‚Ìê‡‚Í^‚ÌSlerp
 		float halfAngle = acosf(cosHalfAngle);
 		float sinHalfAngle = sinf(halfAngle);
 		float oneOverSinHalfAngle = 1.0f / sinHalfAngle;
@@ -528,16 +528,16 @@ Quaternion Quaternion::SlerpUnclamped(Quaternion a, Quaternion b, float t)
 	}
 	else
 	{
-		// è§’åº¦ãŒå°ã•ã„å ´åˆã¯ç·šå½¢è£œé–“ï¼ˆLerpï¼‰
+		// Šp“x‚ª¬‚³‚¢ê‡‚ÍüŒ`•âŠÔiLerpj
 		blendA = 1.0f - t;
 		blendB = t;
 	}
 
-	// é‡ã¿ä»˜ã‘åˆæˆ
+	// d‚İ•t‚¯‡¬
 	VECTOR v = VAdd(VScale(a.xyz(), blendA), VScale(b.xyz(), blendB));
 	Quaternion result = Quaternion(blendA * a.w + blendB * b.w, v.x, v.y, v.z);
 
-	// æ­£è¦åŒ–ã—ã¦è¿”ã™
+	// ³‹K‰»‚µ‚Ä•Ô‚·
 	if (result.LengthSquared() > 0.0f)
 	{
 		return Normalize(result);
@@ -570,26 +570,26 @@ VECTOR Quaternion::xyz(void) const
 
 void Quaternion::ToAngleAxis(float* angle, VECTOR* axis)
 {
-	// ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã®æ­£è¦åŒ–
+	// ƒNƒH[ƒ^ƒjƒIƒ“‚Ì³‹K‰»
 	if (abs(this->w) > 1.0f)
 	{
 		this->Normalize();
 	}
 
-	// å›è»¢è§’ã‚’è¨ˆç®—
+	// ‰ñ“]Šp‚ğŒvZ
 	*angle = 2.0f * acosf((float)this->w); // angle
 
-	// å›è»¢è§’ãŒæ¥µã‚ã¦å°ã•ã„å ´åˆã¯0ã¨ã™ã‚‹
+	// ‰ñ“]Šp‚ª‹É‚ß‚Ä¬‚³‚¢ê‡‚Í0‚Æ‚·‚é
 	if (x == 0 && y == 0 && z == 0)
 	{
 		*angle = 0.0f;
 	}
 
-	// å›è»¢è»¸ã‚’è¨ˆç®—
+	// ‰ñ“]²‚ğŒvZ
 	float den = sqrtf(1.0f - (float)(this->w * this->w));
 	if (den > 0.0001f)
 	{
-		// è»¸ã‚’æ­£è¦åŒ–
+		// ²‚ğ³‹K‰»
 		auto v = this->xyz();
 		axis->x = v.x / den;
 		axis->y = v.y / den;
@@ -597,8 +597,8 @@ void Quaternion::ToAngleAxis(float* angle, VECTOR* axis)
 	}
 	else
 	{
-		// è§’åº¦ãŒ0ã®å ´åˆã¯ä»»æ„ã®è»¸ã‚’è¨­å®š
-		// ï¼ˆã“ã®å ´åˆã€å›è»¢ãŒãªã„ãŸã‚è»¸ã¯æ„å‘³ã‚’æŒãŸãªã„ï¼‰
+		// Šp“x‚ª0‚Ìê‡‚Í”CˆÓ‚Ì²‚ğİ’è
+		// i‚±‚Ìê‡A‰ñ“]‚ª‚È‚¢‚½‚ß²‚ÍˆÓ–¡‚ğ‚½‚È‚¢j
 		*axis = { 1.0f, 0.0f, 0.0f };
 	}
 }

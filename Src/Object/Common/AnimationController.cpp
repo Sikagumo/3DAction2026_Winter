@@ -278,7 +278,7 @@ void AnimationController::AnimationInPlace(Animation* preAnimation, Animation& c
 	MV1SetFrameUserLocalMatrix(modelId_, frameRootNum_, mix);
 }
 
-VECTOR AnimationController::GetRawAnimationRootPos(Animation& target, Animation* other)
+VECTOR AnimationController::GetRawAnimationRootPos(Animation& target, Animation* other)const
 {
 	if (target.attachNo != -1)
 	{

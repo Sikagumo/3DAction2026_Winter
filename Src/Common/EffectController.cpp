@@ -23,7 +23,7 @@ void EffectController::Initialize(void)
 {
 	effects_.clear();
 
-	// å„ã‚¨ãƒ•ã‚§ã‚¯ãƒˆå‰²ã‚Šå½“ã¦
+	// ŠeƒGƒtƒFƒNƒgŠ„‚è“–‚Ä
 	SetEffects();
 }
 
@@ -31,7 +31,7 @@ void EffectController::SetEffects(void)
 {
 	using RESOURCE = ResourceManager::SRC;
 
-	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚’ç™»éŒ²
+	// ƒGƒtƒFƒNƒg‚ğ“o˜^
 	//SetEffect(EFFECT_TYPE::SWORD_HIT, static_cast<int>(RESOURCE::EFFECT_BOSS_HIT));
 	//SetEffect(EFFECT_TYPE::STABBING, static_cast<int>(RESOURCE::EFFECT_STABBING));
 	//SetEffect(EFFECT_TYPE::DODGE, static_cast<int>(RESOURCE::EFFECT_DODGE));
@@ -81,7 +81,7 @@ void EffectController::StopEffect(EFFECT_TYPE type)
 
 	if (it->second->playId != -1)
 	{
-		// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆåœæ­¢
+		// ƒGƒtƒFƒNƒg’â~
 		StopEffekseer3DEffect(it->second->playId);
 		it->second->playId = -1;
 	}
@@ -94,21 +94,21 @@ bool EffectController::Play(EFFECT_TYPE type, const VECTOR& pos, float aliveTime
 	if (findEffect == effects_.end() || findEffect->second == nullptr)
 	{
 #ifdef _DEBUG
-		assert(false && "\nå†ç”Ÿã™ã‚‹ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãŒå‰²ã‚Šå½“ã¦ã‚‰ã‚Œã¦ã„ã¾ã›ã‚“\n");
+		assert(false && "\nÄ¶‚·‚éƒGƒtƒFƒNƒg‚ªŠ„‚è“–‚Ä‚ç‚ê‚Ä‚¢‚Ü‚¹‚ñ\n");
 #endif
 		return false;
 	}
 
 	Effect& effect = *findEffect->second;
 
-	// æœªèª­ã¿è¾¼ã¿ãªã‚‰é…å»¶ãƒ­ãƒ¼ãƒ‰
+	// –¢“Ç‚İ‚İ‚È‚ç’x‰„ƒ[ƒh
 	if (effect.handle == -1 && effect.src != -1)
 	{
 		effect.handle = ResourceManager::GetInstance().LoadHandleId(static_cast<ResourceManager::SRC>(effect.src));
 	}
 	if (effect.handle == -1) { return false; }
 
-	// å†ç”Ÿä¸­ã§ã‚ã‚Œã°åœæ­¢ã—ã¦ã‹ã‚‰å†ç”Ÿã—ç›´ã™
+	// Ä¶’†‚Å‚ ‚ê‚Î’â~‚µ‚Ä‚©‚çÄ¶‚µ’¼‚·
 	if (effect.playId != -1)
 	{
 		StopEffekseer3DEffect(effect.playId);
@@ -119,10 +119,10 @@ bool EffectController::Play(EFFECT_TYPE type, const VECTOR& pos, float aliveTime
 	effect.angle = angle;
 	effect.aliveTime = aliveTime;
 
-	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆå†ç”Ÿ
+	// ƒGƒtƒFƒNƒgÄ¶
 	effect.playId = PlayEffekseer3DEffect(effect.handle);
 
-	// å†ç”Ÿã—ãŸã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿å‰²ã‚Šå½“ã¦
+	// Ä¶‚µ‚½ƒGƒtƒFƒNƒg‚Ìƒpƒ‰ƒ[ƒ^Š„‚è“–‚Ä
 	SetScalePlayingEffekseer3DEffect(effect.playId,
 		effect.scale.x,
 		effect.scale.y,
@@ -152,13 +152,13 @@ bool EffectController::GetIsEffectAlive(EFFECT_TYPE type) const
 
 void EffectController::UpdateEffect(EFFECT_TYPE type, Effect& effect)
 {
-	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆçµ‚äº†æ™‚ã€å‡¦ç†çµ‚äº†
+	// ƒGƒtƒFƒNƒgI—¹Aˆ—I—¹
 	if (!GetIsEffectAlive(type)) { return; }
 
-	// ç”Ÿå­˜æ™‚é–“æ›´æ–°
+	// ¶‘¶ŠÔXV
 	effect.aliveTime -= SceneManager::GetInstance().GetDeltaTime();
 
-	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆåœæ­¢
+	// ƒGƒtƒFƒNƒg’â~
 	if (effect.aliveTime <= 0.0f)
 	{
 		StopEffect(type);

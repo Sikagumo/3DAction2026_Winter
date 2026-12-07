@@ -54,6 +54,8 @@ public:
 
 	using PRESET_ACTION = std::vector<std::string>;
 
+	static constexpr const char* NAME_HP_BER = "BossHpBar";
+	static constexpr const char* NAME_STAMINA_BER = "BossStaminaBar";
 
 	Boss(const std::unique_ptr<Player>& player);
 	~Boss(void)override = default;

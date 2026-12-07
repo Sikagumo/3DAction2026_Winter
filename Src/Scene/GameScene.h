@@ -1,4 +1,4 @@
-ï»¿#pragma once
+#pragma once
 #include "SceneBase.h"
 #include <memory>
 #include <map>
@@ -21,26 +21,26 @@ public:
 
 	enum class GAME_STATE
 	{
-		NONE = -1,   // ç„¡åŠ¹
-		PERFORMANCE, // æ¼”å‡º
-		GAME_ACTIVE, // ã‚²ãƒ¼ãƒ æœ‰åŠ¹
-		GAME_CLEAR,  // ã‚¯ãƒªã‚¢
-		GAME_OVER,    // ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼
+		NONE = -1,   // –³Œø
+		PERFORMANCE, // ‰‰o
+		GAME_ACTIVE, // ƒQ[ƒ€—LŒø
+		GAME_CLEAR,  // ƒNƒŠƒA
+		GAME_OVER,    // ƒQ[ƒ€ƒI[ƒo[
 
 		MAX
 	};
 
-	/// @brief ãƒ¢ãƒ‡ãƒ«ã®ç¨®é¡(æç”»é †)
+	/// @brief ƒ‚ƒfƒ‹‚Ìí—Ş(•`‰æ‡)
 	enum class OBJECT_TYPE
 	{
-		STAGE,   // ã‚¹ãƒ†ãƒ¼ã‚¸
-		PLAYER,  // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼
-		ENEMY,   // é›‘é­šæ•µ
-		BOSS,    // ãƒœã‚¹æ•µ
-		SKYDOME, // ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ 
+		STAGE,   // ƒXƒe[ƒW
+		PLAYER,  // ƒvƒŒƒCƒ„[
+		ENEMY,   // G‹›“G
+		BOSS,    // ƒ{ƒX“G
+		SKYDOME, // ƒXƒJƒCƒh[ƒ€
 	};
 
-	// ãƒã‚¹ãƒˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒ¢ãƒ¼ãƒ‰
+	// ƒ|ƒXƒgƒGƒtƒFƒNƒgƒ‚[ƒh
 	enum class MODE
 	{
 		MAIN,
@@ -61,24 +61,24 @@ public:
 
 private:
 
-	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼
+	// ƒvƒŒƒCƒ„[
 	std::unique_ptr<Player> player_ = nullptr;
 
-	// ãƒœã‚¹
+	// ƒ{ƒX
 	std::unique_ptr<Boss> boss_ = nullptr;
 
-	// ã‚¹ãƒ†ãƒ¼ã‚¸
+	// ƒXƒe[ƒW
 	std::unique_ptr<Stage> stage_ = nullptr;
 
-	// ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ 
+	// ƒXƒJƒCƒh[ƒ€
 	std::unique_ptr<SkyDome> skyDome_ = nullptr;
 
 	GAME_STATE gameState_ = GAME_STATE::NONE;
 
-	// ãƒã‚¹ãƒˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒ¢ãƒ¼ãƒ‰
+	// ƒ|ƒXƒgƒGƒtƒFƒNƒgƒ‚[ƒh
 	MODE mode_;
 
-	// ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼æ™‚ã®ã‚¬ãƒ©ã‚¹ç ´ç •ãƒã‚¹ãƒˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨
+	// ƒQ[ƒ€ƒI[ƒo[‚ÌƒKƒ‰ƒX”jÓƒ|ƒXƒgƒGƒtƒFƒNƒg—p
 	int postEffectScreen_ = -1;
 	int gameOverCaptureScreen_ = -1;
 	bool isCapturedGameOver_ = false;
@@ -87,12 +87,15 @@ private:
 	float gameOverShatterTime_ = 0.0f;
 	float gameOverSeed_ = 0.0f;
 
-	/// @brief ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚’ç”»é¢ã«å‰²ã‚Šå½“ã¦
+	int performState_ = 0;
+
+	/// @brief ƒVƒF[ƒ_[‚ğ‰æ–Ê‚ÉŠ„‚è“–‚Ä
 	void SetShaderScreen(void);
 
 	void Collision(void);
 
-	/// @brief çŠ¶æ…‹åˆ¥æ›´æ–°å‡¦ç†
-	void UpdateStatePerformance(void); // æ¼”å‡º
-	void UpdateStateGameActive(void); // ã‚²ãƒ¼ãƒ å®Ÿè¡Œ
+	/// @brief ó‘Ô•ÊXVˆ—
+	void UpdateStatePerformance(void); // ‰‰o
+	void UpdateStateGameActive(void); // ƒQ[ƒ€Às
+	void UpdateStateGameOver(void);   // ƒQ[ƒ€ƒI[ƒo[
 };

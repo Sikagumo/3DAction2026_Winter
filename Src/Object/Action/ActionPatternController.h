@@ -29,8 +29,7 @@ public:
         // 次の行動までの時間
         float nextStateTime = 0.0f;
 
-        // 行動を持続させるか否か 
-        bool isActionHold = false;
+        bool isInputAction = false;
     };
 
     using ActionParamList = std::vector<ActionParam>;
@@ -61,8 +60,9 @@ public:
     /// @param animationNum アニメーション番号
     /// @param activeTiming 有効
     /// @param nextStateTime 次の行動までの時間
-    /// @param isActionHold 行動を持続させるか否か
-    static ActionParam CreateActionPatternParam(const std::string& actionName, int animationNum, float activeTiming, float nextStateTime, bool isActionHold = false);
+    /// @param isInputAction
+    static ActionParam CreateActionPatternParam(const std::string& actionName, int animationNum
+        , float activeTiming, float nextStateTime, bool isInputAction = false);
 
     /// @brief パターン割り当て
     /// @param type パターンの種類
@@ -76,7 +76,7 @@ public:
     void ActiveActionPattern(int typePattern);
 
     /// @brief 現在のモーションをリセット
-    void MotionReset(void);
+    void ResetMotion(void);
 
     /// @brief モーションが完全に終了したか否か
     bool GetIsActiveMotionEnd(void)const;
@@ -93,6 +93,8 @@ public:
     
     /// @brief 再生中のパターンの最大数取得
     int GetCurPatternMax(void)const;
+
+    void SetSpeedPlayBack(float speedPlayBack);
 
     const std::unique_ptr<ActionController>& GetAction(void)const { return action_; }
 
@@ -127,6 +129,8 @@ private:
 
     // 同一アニメーションを再生するか否か
     bool isAnimationReStart_ = false;
+
+    float speedPlayBack_ = 1.0f;
 
     // 次のモーションの遷移条件
     std::map<int, std::function<bool(void)>> curNextActionFlagFunc_;
