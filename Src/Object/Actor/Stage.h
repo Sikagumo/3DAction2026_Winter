@@ -33,12 +33,12 @@ public:
 	Stage(std::unique_ptr<Player>& player);
 	~Stage(void)override = default;
 
+	void Load(void) override;
 	void Update(void)override;
 
 
 protected:
 
-	void InitLoad(void)override;
 	void InitTransform(void)override;
 	void InitCollider(void)override;
 	void InitAnimation(void)override;

@@ -18,6 +18,9 @@
 #include "../../../Manager/StatusManager.h"
 #include "../../../UI/UIBase.h"
 #include "../../../UI/UIBer.h"
+#ifdef _DEBUG
+#include "../../../../Lib/ImGui/imgui.h"
+#endif
 #include <array>
 #include <cassert>
 #include <unordered_map>
@@ -43,13 +46,14 @@ namespace
 	const float ATTACK_RADIUS = 18.5f;
 
 	// ローカル位置
-	static constexpr VECTOR LOCAL_POS_SWORD    = { 0.0f, 0.0f, 0.0f };
-	static constexpr VECTOR LOCAL_POS_SCABBARD = { 0.0f, 0.0f, -15.0f };
+	constexpr VECTOR LOCAL_POS_SWORD    = { 0.0f, 0.0f, 0.0f };
+	constexpr VECTOR LOCAL_POS_SWORD_ACTIVE = { 0.0f, 5.0f, -1.5f };
+	constexpr VECTOR LOCAL_POS_SCABBARD = { 7.5f, -6.0f, -3.5f };
 
 	// ローカル角度
-	static constexpr VECTOR LOCAL_ROT_SWORD = { 0.0f, 0.0f, 0.0f };
-	static constexpr VECTOR LOCAL_ROT_SWORD_ACTIVE = { 5.0f, 0.0f, -90.0f };
-	static constexpr VECTOR LOCAL_ROT_SCABBARD = { 180.0f, 180.0f, -45.0f };
+	constexpr VECTOR LOCAL_ROT_SWORD        = { 0.0f, 0.0f, 0.0f };       // 刀(納刀時)
+	constexpr VECTOR LOCAL_ROT_SWORD_ACTIVE = { 5.0f, 0.0f, -90.0f };     // 刀(有効時)
+	constexpr VECTOR LOCAL_ROT_SCABBARD     = { 287.5f, 200.0f, 180.0f }; // 鞘
 
 	// HPバー
 	constexpr Vector2 HP_POS = { 225, Application::SCREEN_SIZE_Y - 75 };
@@ -79,75 +83,13 @@ namespace
 	// 衝突判定用カプセル球体半径
 	constexpr float COL_CAPSULE_RADIUS = 20.0f;
 
-	constexpr float PARRY_TIME = 0.35f;
+	constexpr float PARRY_TIME = 0.5f;
 
 	constexpr float DRAWING_ANIMATION_POINT = 0.5f;
 
 	// 刀モデル(Sword.mv1)のローカル空間における軌道開始点(鍔付近)と終了点(切っ先)
 	constexpr VECTOR SWORD_TRAIL_LOCAL_ROOT = { 0.0f, 0.0f, -0.02f };
 	constexpr VECTOR SWORD_TRAIL_LOCAL_TIP  = { 0.0f, 0.0f, -0.365f };
-
-	// 刀の呪いオーラ描画レイヤー設定
-	struct SwordAuraLayerParam
-	{
-		int blendMode;
-		float shellExpand;
-		float waveAmp;
-		float waveFreq;
-		float waveSpeed;
-		float risePow;
-		float tipBoost;
-		float twistAmp;
-		FLOAT4 coreColor;
-		FLOAT4 darkColor;
-		FLOAT4 auraParam;
-	};
-
-	constexpr std::array<SwordAuraLayerParam, 3> SWORD_AURA_LAYERS = { {
-		// 0: 外層・漆黒の瘴気(背景を暗く浸食し千切れ飛ぶ黒い怨念)
-		{
-			.blendMode   = DX_BLENDMODE_ALPHA,
-			.shellExpand = 0.0105f,
-			.waveAmp     = 0.0185f,
-			.waveFreq    = 28.0f,
-			.waveSpeed   = 2.8f,
-			.risePow     = 0.0220f,
-			.tipBoost    = 0.70f,
-			.twistAmp    = 0.0065f,
-			.coreColor   = { 0.50f, 0.015f, 0.025f, 0.86f },
-			.darkColor   = { 0.012f, 0.001f, 0.004f, 1.80f },
-			.auraParam   = { 4.8f, 0.50f, 0.24f, 0.0f },
-		},
-		// 1: 中層・赤黒い呪いの炎(漆黒の谷と深紅の尾根が激しく蠢く主オーラ)
-		{
-			.blendMode   = DX_BLENDMODE_ALPHA,
-			.shellExpand = 0.0055f,
-			.waveAmp     = 0.0135f,
-			.waveFreq    = 36.0f,
-			.waveSpeed   = 3.8f,
-			.risePow     = 0.0140f,
-			.tipBoost    = 0.60f,
-			.twistAmp    = 0.0045f,
-			.coreColor   = { 0.96f, 0.030f, 0.050f, 0.90f },
-			.darkColor   = { 0.018f, 0.002f, 0.006f, 1.45f },
-			.auraParam   = { 6.2f, 0.75f, 0.26f, 1.0f },
-		},
-		// 2: 内層・灼熱する呪血の核(刀身際で赤く迸る呪紋の閃光)
-		{
-			.blendMode   = DX_BLENDMODE_ADD,
-			.shellExpand = 0.0022f,
-			.waveAmp     = 0.0080f,
-			.waveFreq    = 46.0f,
-			.waveSpeed   = 5.0f,
-			.risePow     = 0.0075f,
-			.tipBoost    = 0.50f,
-			.twistAmp    = 0.0025f,
-			.coreColor   = { 1.00f, 0.075f, 0.055f, 0.95f },
-			.darkColor   = { 0.00f, 0.000f, 0.000f, 1.25f },
-			.auraParam   = { 7.8f, 1.05f, 0.28f, 2.0f },
-		},
-	} };
-
 
 	/// @brief CSV由来のパラメータを行動コントローラに変換
 	ActionController::ActionParam ToControllerParam(
@@ -171,7 +113,6 @@ namespace
 			.timeActionTiming = status.timeTimingActive,
 			.timeEnd = status.timeEnd,
 			.timeStop = status.timeHitStop,
-			.timeStopTiming = status.timeTimingHitStop,
 			.timeInput = status.timeInput,
 		};
 	}
@@ -190,28 +131,46 @@ void Player::ActiveActionHitStop(void)
 	SceneManager::GetInstance().GetPerformance().StartHitStop(time);
 }
 
-void Player::InitLoadPost(void)
+void Player::LoadPost(void)
 {
-	transform_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER));
-	sword_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER_SWORD));
-	swordScabbard_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER_SCABBARD));
+	// 非同期ロード中は元リソースの読み込み予約のみ行う
+	auto& res = ResourceManager::GetInstance();
+	res.LoadHandleId(ResourceManager::SRC::MODEL_PLAYER);
+	res.LoadHandleId(ResourceManager::SRC::MODEL_PLAYER_SWORD);
+	res.LoadHandleId(ResourceManager::SRC::MODEL_PLAYER_SCABBARD);
+	res.LoadHandleId(ResourceManager::SRC::IMAGE_AURA_NOISE);
+	res.LoadHandleId(ResourceManager::SRC::IMAGE_AURA_VEIN);
 	
 	// HPバー
 	SceneManager::GetInstance().GetUIController().
-		AddBer(NAME_HP_BER, ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 1)
+		AddBer(NAME_HP_BER, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 1)
 			, HP_POS, HP_SCALE
-			, ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 0)
+			, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 0)
 			, true, HP_RATE_LEFT, HP_RATE_RIGHT);
 
 	// スタミナバー
 	SceneManager::GetInstance().GetUIController().
-		AddBer(NAME_STAMINA_BER, ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 2)
+		AddBer(NAME_STAMINA_BER, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 2)
 			, HP_POS, HP_SCALE
 			, -1, false, HP_RATE_LEFT, HP_RATE_RIGHT);
 }
 
 void Player::InitTransform(void)
 {
+	// 刀・鞘のローカル位置と角度を初期値で初期化
+	swordLocalPos_ = LOCAL_POS_SWORD_ACTIVE;
+	swordLocalRot_ = LOCAL_ROT_SWORD_ACTIVE;
+	swordSheathLocalPos_ = LOCAL_POS_SWORD;
+	swordSheathLocalRot_ = LOCAL_ROT_SWORD;
+	scabbardLocalPos_ = LOCAL_POS_SCABBARD;
+	scabbardLocalRot_ = LOCAL_ROT_SCABBARD;
+
+	// 非同期ロード完了後にモデルハンドルを複製する
+	auto& res = ResourceManager::GetInstance();
+	transform_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER));
+	sword_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER_SWORD));
+	swordScabbard_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER_SCABBARD));
+
 	transform_.InitTransform(status_.scale
 		, Quaternion::Identity()
 		, Quaternion::Euler(UtilityMath::Deg2Rad(LOCAL_ROT))
@@ -226,7 +185,7 @@ void Player::InitTransform(void)
 	sword_.InitTransform(status_.scaleSword
 		, Quaternion::Identity()
 		, Quaternion::Euler(UtilityMath::Deg2Rad(LOCAL_ROT_SWORD))
-		, posSword, LOCAL_POS_SWORD);
+		, posSword);
 
 	UpdateSwordParam();
 }
@@ -239,7 +198,7 @@ void Player::UpdateSwordParam(void)
 	ModelFrameUtility::GetFrameWorldMatrix(transform_.modelId, FRAME_NUM_SCABBARD
 		, scl, swordScabbard_.matRot, swordScabbard_.pos);
 	ModelFrameUtility::SetFrameWorldMatrix(
-		transform_, FRAME_NUM_SCABBARD, swordScabbard_, LOCAL_POS_SCABBARD, UtilityMath::Deg2Rad(LOCAL_ROT_SCABBARD));
+		transform_, FRAME_NUM_SCABBARD, swordScabbard_, scabbardLocalPos_, UtilityMath::Deg2Rad(scabbardLocalRot_));
 	swordScabbard_.quaRot = Quaternion::GetRotation(swordScabbard_.matRot);
 	swordScabbard_.Update();
 	
@@ -248,7 +207,7 @@ void Player::UpdateSwordParam(void)
 		// 刀を本体追従
 		ModelFrameUtility::GetFrameWorldMatrix(transform_.modelId, FRAME_NUM_SWORD, scl, sword_.matRot, sword_.pos);
 		ModelFrameUtility::SetFrameWorldMatrix(
-			transform_, FRAME_NUM_SWORD, sword_, LOCAL_POS_SWORD, UtilityMath::Deg2Rad(LOCAL_ROT_SWORD_ACTIVE));
+			transform_, FRAME_NUM_SWORD, sword_, swordLocalPos_, UtilityMath::Deg2Rad(swordLocalRot_));
 
 		// 本体の向き + 手の回転を変換して反映する
 		sword_.quaRot = Quaternion::GetRotation(sword_.matRot);
@@ -258,7 +217,7 @@ void Player::UpdateSwordParam(void)
 		// 刀を鞘に追従
 		ModelFrameUtility::GetFrameWorldMatrix(swordScabbard_.modelId, 0, scl, sword_.matRot, sword_.pos);
 		ModelFrameUtility::SetFrameWorldMatrix(
-			swordScabbard_, 0, sword_, UtilityMath::VECTOR_ZERO, UtilityMath::Deg2Rad(LOCAL_ROT_SWORD));
+			swordScabbard_, 0, sword_, swordSheathLocalPos_, UtilityMath::Deg2Rad(swordSheathLocalRot_));
 
 		// 本体の向き + 手の回転を変換して反映する
 		sword_.quaRot = Quaternion::GetRotation(swordScabbard_.matRot);
@@ -268,6 +227,29 @@ void Player::UpdateSwordParam(void)
 	// 刀の軌道
 	UpdateSwordTrail();
 }
+
+#ifdef _DEBUG
+void Player::DrawSwordImGui(void)
+{
+	ImGui::Text("Player");
+	ImGui::DragFloat3("P Sword(Active) Pos", &swordLocalPos_.x, 0.5f);
+	ImGui::DragFloat3("P Sword(Active) Rot", &swordLocalRot_.x, 1.0f);
+	ImGui::DragFloat3("P Sword(Sheath) Pos", &swordSheathLocalPos_.x, 0.5f);
+	ImGui::DragFloat3("P Sword(Sheath) Rot", &swordSheathLocalRot_.x, 1.0f);
+	ImGui::DragFloat3("P Scabbard Pos", &scabbardLocalPos_.x, 0.5f);
+	ImGui::DragFloat3("P Scabbard Rot", &scabbardLocalRot_.x, 1.0f);
+
+	if (ImGui::Button("Reset Player"))
+	{
+		swordLocalPos_ = LOCAL_POS_SWORD;
+		swordLocalRot_ = LOCAL_ROT_SWORD_ACTIVE;
+		swordSheathLocalPos_ = UtilityMath::VECTOR_ZERO;
+		swordSheathLocalRot_ = LOCAL_ROT_SWORD;
+		scabbardLocalPos_ = LOCAL_POS_SCABBARD;
+		scabbardLocalRot_ = LOCAL_ROT_SCABBARD;
+	}
+}
+#endif
 
 void Player::UpdateSwordTrail(void)
 {
@@ -521,26 +503,8 @@ void Player::InitSwordAura(void)
 		return;
 	}
 
-	swordAuraMaterial_ = std::make_unique<ModelMaterial>(
-		"SwordAuraVS.cso", 2,
-		"SwordAuraPS.cso", 4);
-	swordAuraMaterial_->SetTextureAddress(ModelMaterial::TEXADDRESS::WRAP);
-
-	const auto& layer0 = SWORD_AURA_LAYERS[0];
-	swordAuraMaterial_->AddConstBufVS({ 0.0f, layer0.shellExpand, layer0.waveAmp, layer0.waveFreq });
-	swordAuraMaterial_->AddConstBufVS({ layer0.waveSpeed, layer0.risePow, layer0.tipBoost, layer0.twistAmp });
-
-	const VECTOR cameraPos = SceneManager::GetInstance().GetCamera().GetPos();
-	swordAuraMaterial_->AddConstBufPS({ cameraPos.x, cameraPos.y, cameraPos.z, 0.0f });
-	swordAuraMaterial_->AddConstBufPS(layer0.coreColor);
-	swordAuraMaterial_->AddConstBufPS(layer0.darkColor);
-	swordAuraMaterial_->AddConstBufPS(layer0.auraParam);
-
-	auto& res = ResourceManager::GetInstance();
-	swordAuraMaterial_->SetTextureBuf(3, res.LoadHandleId(ResourceManager::SRC::IMAGE_AURA_NOISE));
-	swordAuraMaterial_->SetTextureBuf(4, res.LoadHandleId(ResourceManager::SRC::IMAGE_AURA_VEIN));
-
-	swordAuraRenderer_ = std::make_unique<ModelRenderer>(sword_.modelId, *swordAuraMaterial_);
+	swordAura_ = std::make_unique<SwordAura>();
+	swordAura_->Initialize(sword_.modelId);
 
 	// 刀の軌道(剣閃)レンダラ初期化
 	swordTrail_ = std::make_unique<SwordTrailRenderer>(COLOR_F{ 0.95f, 0.10f, 0.14f, 0.90f }, 0.55f);
@@ -632,22 +596,14 @@ void Player::DrawDebug(void)
 }
 void Player::DrawPre(void)
 {
-	if (sword_.modelId != -1)
-	{
-		// 刀身自体も呪いの鼓動に合わせて赤黒く脈動させる
-		const float t = SceneManager::GetInstance().GetTotalTime();
-		const float pulse = (0.5f + 0.5f * std::sinf(t * 3.7f));
-		MV1SetDifColorScale(sword_.modelId, COLOR_F(0.85f, 0.45f, 0.48f, 1.0f));
-		MV1SetEmiColorScale(sword_.modelId, COLOR_F(0.22f + 0.16f * pulse, 0.01f, 0.02f, 1.0f));
-		MV1DrawModel(sword_.modelId);
-	}
+	SwordAura::DrawSwordModel(sword_.modelId);
 
 	if (swordScabbard_.modelId != -1)
 	{
 		MV1DrawModel(swordScabbard_.modelId);
 	}
 
-	UtilityMath::DrawLineXYZ(swordScabbard_.pos, swordScabbard_.quaRot);
+	//UtilityMath::DrawLineXYZ(swordScabbard_.pos, swordScabbard_.quaRot);
 }
 
 void Player::DrawLate(void)
@@ -665,37 +621,12 @@ void Player::DrawLate(void)
 
 void Player::DrawSwordAura(void)
 {
-	if (sword_.modelId == -1 || !isActiveSword_
-		|| !swordAuraMaterial_ || !swordAuraRenderer_)
+	if (!isActiveSword_ || !swordAura_)
 	{
 		return;
 	}
 
-	const float time = SceneManager::GetInstance().GetTotalTime();
-	const VECTOR cameraPos = SceneManager::GetInstance().GetCamera().GetPos();
-
-	SetUseZBuffer3D(TRUE);
-	SetWriteZBuffer3D(FALSE);
-	SetUseBackCulling(FALSE);
-
-	for (const auto& layer : SWORD_AURA_LAYERS)
-	{
-		SetDrawBlendMode(layer.blendMode, 255);
-
-		swordAuraMaterial_->SetConstBufVS(0, { time, layer.shellExpand, layer.waveAmp, layer.waveFreq });
-		swordAuraMaterial_->SetConstBufVS(1, { layer.waveSpeed, layer.risePow, layer.tipBoost, layer.twistAmp });
-
-		swordAuraMaterial_->SetConstBufPS(0, { cameraPos.x, cameraPos.y, cameraPos.z, time });
-		swordAuraMaterial_->SetConstBufPS(1, layer.coreColor);
-		swordAuraMaterial_->SetConstBufPS(2, layer.darkColor);
-		swordAuraMaterial_->SetConstBufPS(3, layer.auraParam);
-
-		swordAuraRenderer_->Draw();
-	}
-
-	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
-	SetUseBackCulling(TRUE);
-	SetWriteZBuffer3D(TRUE);
+	swordAura_->DrawAura(sword_.modelId);
 }
 
 void Player::CollisionReserve(void)

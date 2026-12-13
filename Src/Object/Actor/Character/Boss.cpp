@@ -27,6 +27,9 @@
 #include <vector>
 #include <functional>
 #include "Boss.h"
+#ifdef _DEBUG
+#include "../../../../Lib/ImGui/imgui.h"
+#endif
 
 namespace
 {
@@ -45,7 +48,7 @@ namespace
 
 	// ローカル座標
 	static constexpr VECTOR LOCAL_POS_SWORD    = { 0.0f, 0.0f, 0.0f }; // 刀
-	static constexpr VECTOR LOCAL_POS_SCABBARD = { 0.0f, 0.0f, -10.0f }; // 鞘
+	static constexpr VECTOR LOCAL_POS_SCABBARD = { 0.0f, 8.5f, -10.0f }; // 鞘
 
 	// ローカル角度
 	static constexpr VECTOR LOCAL_ROT_SWORD    = { 0.0f, 0.0f, -90.0f }; // 刀
@@ -108,28 +111,42 @@ Boss::Boss(const std::unique_ptr<Player>& player)
 {
 }
 
-void Boss::InitLoadPost(void)
+void Boss::LoadPost(void)
 {
-	transform_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_BOSS));
-	sword_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_ENEMY_SWORD));
-	swordScabbard_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_ENEMY_SCABBARD));
+	// 非同期ロード中は元リソースの読み込み予約のみ行う
+	auto& res = ResourceManager::GetInstance();
+	res.LoadHandleId(ResourceManager::SRC::MODEL_BOSS);
+	res.LoadHandleId(ResourceManager::SRC::MODEL_ENEMY_SWORD);
+	res.LoadHandleId(ResourceManager::SRC::MODEL_ENEMY_SCABBARD);
 
 	// HPバー
 	SceneManager::GetInstance().GetUIController().
-		AddBer(NAME_HP_BER, ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 1)
+		AddBer(NAME_HP_BER, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 1)
 			, HP_POS, HP_SCALE
-			, ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 0)
+			, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 0)
 			, true, HP_RATE_LEFT, HP_RATE_RIGHT);
 
 	// スタミナバー
 	SceneManager::GetInstance().GetUIController().
-		AddBer(NAME_STAMINA_BER, ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 2)
+		AddBer(NAME_STAMINA_BER, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 2)
 			, HP_POS, HP_SCALE
 			, -1, false, HP_RATE_LEFT, HP_RATE_RIGHT);
 }
 
 void Boss::InitTransform(void)
 {
+	// 刀・鞘のローカル位置と角度を初期値で初期化
+	swordLocalPos_ = LOCAL_POS_SWORD;
+	swordLocalRot_ = UtilityMath::VECTOR_ZERO;
+	scabbardLocalPos_ = LOCAL_POS_SCABBARD;
+	scabbardLocalRot_ = LOCAL_ROT_SCABBARD;
+
+	// 非同期ロード完了後にモデルハンドルを複製する
+	auto& res = ResourceManager::GetInstance();
+	transform_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_BOSS));
+	sword_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_ENEMY_SWORD));
+	swordScabbard_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_ENEMY_SCABBARD));
+
 	transform_.InitTransform(status_.scale
 		, Quaternion::Identity()
 		, Quaternion::AngleAxis(UtilityMath::Deg2Rad(LOCAL_ROT_Y), UtilityMath::AXIS_Y)
@@ -156,7 +173,7 @@ void Boss::UpdateSwordParam(void)
 	// 刀を本体追従
 	ModelFrameUtility::GetFrameWorldMatrix(transform_.modelId, FRAME_NUM_SWORD, scl, sword_.matRot, sword_.pos);
 	ModelFrameUtility::SetFrameWorldMatrix(
-		transform_, FRAME_NUM_SWORD, sword_, LOCAL_POS_SWORD, UtilityMath::VECTOR_ZERO);
+		transform_, FRAME_NUM_SWORD, sword_, swordLocalPos_, UtilityMath::Deg2Rad(swordLocalRot_));
 
 	// 本体の向き + 手の回転を変換して反映
 	sword_.quaRot = Quaternion::GetRotation(sword_.matRot);
@@ -166,11 +183,30 @@ void Boss::UpdateSwordParam(void)
 	ModelFrameUtility::GetFrameWorldMatrix(transform_.modelId, FRAME_NUM_SCABBARD
 		, scl, swordScabbard_.matRot, swordScabbard_.pos);
 	ModelFrameUtility::SetFrameWorldMatrix(
-		transform_, FRAME_NUM_SCABBARD, swordScabbard_, LOCAL_POS_SCABBARD, UtilityMath::Deg2Rad(LOCAL_ROT_SCABBARD));
+		transform_, FRAME_NUM_SCABBARD, swordScabbard_, scabbardLocalPos_, UtilityMath::Deg2Rad(scabbardLocalRot_));
 	swordScabbard_.quaRot = Quaternion::GetRotation(swordScabbard_.matRot);
 
 	swordScabbard_.Update();
 }
+
+#ifdef _DEBUG
+void Boss::DrawSwordImGui(void)
+{
+	ImGui::Text("Enemy (Boss)");
+	ImGui::DragFloat3("E Sword Pos", &swordLocalPos_.x, 0.5f);
+	ImGui::DragFloat3("E Sword Rot", &swordLocalRot_.x, 1.0f);
+	ImGui::DragFloat3("E Scabbard Pos", &scabbardLocalPos_.x, 0.5f);
+	ImGui::DragFloat3("E Scabbard Rot", &scabbardLocalRot_.x, 1.0f);
+
+	if (ImGui::Button("Reset Enemy"))
+	{
+		swordLocalPos_ = LOCAL_POS_SWORD;
+		swordLocalRot_ = UtilityMath::VECTOR_ZERO;
+		scabbardLocalPos_ = LOCAL_POS_SCABBARD;
+		scabbardLocalRot_ = LOCAL_ROT_SCABBARD;
+	}
+}
+#endif
 
 bool Boss::IsStanActive(void)
 {
@@ -311,13 +347,13 @@ void Boss::InitActionPost(void)
 		};
 
 	auto slash1_1 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_SWEEP, static_cast<int>(ANIMATION_TYPE::SLASH_SWEEP)
-		, 1.0f, action->GetActionAllTime(NAME_SLASH_SWEEP));
+		, 0.0f, action->GetActionAllTime(NAME_SLASH_SWEEP));
 
 	auto slash1_2 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_UPWARD, static_cast<int>(ANIMATION_TYPE::SLASH_UPWARD)
-		, 1.5f, action->GetActionAllTime(NAME_SLASH_UPWARD));
+		, 0.0f, action->GetActionAllTime(NAME_SLASH_UPWARD));
 
 	auto slash1_3 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_SLAMDOWN, static_cast<int>(ANIMATION_TYPE::SLASH_SLAMDOWN)
-		, 2.0f, action->GetActionAllTime(NAME_SLASH_SLAMDOWN));
+		, 0.0f, action->GetActionAllTime(NAME_SLASH_SLAMDOWN));
 	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::SLASH_1)
 		, { slash1_1, slash1_2, slash1_3 }
 		, {
@@ -416,7 +452,6 @@ void Boss::DrawPre(void)
 		// 鞘描画
 		MV1DrawModel(swordScabbard_.modelId);
 	}
-	UtilityMath::DrawLineXYZ(swordScabbard_.pos, swordScabbard_.quaRot);
 }
 
 void Boss::DrawDebug(void)
@@ -512,6 +547,7 @@ void Boss::SetDamage(int damageHp, int damageStamina)
 
 void Boss::ProcessMove(void)
 {
+	
 	InputManager& input = InputManager::GetInstance();
 
 	// プレイヤー追尾

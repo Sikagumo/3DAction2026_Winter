@@ -1,3 +1,6 @@
+#ifdef _DEBUG
+#include "../UI/ImGuiWrapper.h"
+#endif
 #include "InputManager.h"
 #include <DxLib.h>
 
@@ -394,13 +397,34 @@ bool InputManager::IsTrgUpPadStick(const TYPE type, const Input::JOYPAD_NO padNo
 
 bool InputManager::IsNewMouse(const TYPE type)
 {
+#ifdef _DEBUG
+	if (type != TYPE::DEBUG_CLICK_LEFT && type != TYPE::DEBUG_CLICK_RIGHT
+		&& ImGuiWrapper::GetInstance().IsCaptureMouse())
+	{
+		return false;
+	}
+#endif
 	return input_->IsMouseNew(triggerMap_[type].mouse);
 }
 bool InputManager::IsTrgDownMouse(const TYPE type)
 {
+#ifdef _DEBUG
+	if (type != TYPE::DEBUG_CLICK_LEFT && type != TYPE::DEBUG_CLICK_RIGHT
+		&& ImGuiWrapper::GetInstance().IsCaptureMouse())
+	{
+		return false;
+	}
+#endif
 	return input_->IsMouseTrgDown(triggerMap_[type].mouse);
 }
 bool InputManager::IsTrgUpMouse(const TYPE type)
 {
+#ifdef _DEBUG
+	if (type != TYPE::DEBUG_CLICK_LEFT && type != TYPE::DEBUG_CLICK_RIGHT
+		&& ImGuiWrapper::GetInstance().IsCaptureMouse())
+	{
+		return false;
+	}
+#endif
 	return input_->IsMouseTrgUp(triggerMap_[type].mouse);
 }

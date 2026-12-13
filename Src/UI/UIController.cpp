@@ -1,6 +1,7 @@
 #include "UIBase.h"
 #include "UIImage.h"
 #include "UIBer.h"
+#include "../Utility/UtilityCommon.h"
 #include <string>
 #include <memory>
 #include <map>
@@ -80,7 +81,10 @@ void UIController::ClearAll(void)
 const std::unique_ptr<UIBase>& UIController::GetUI(const std::string& type)const
 {
     auto it = uiList_.find(type);
-    if (it == uiList_.end()) { return dummyUI_; }
+
+    std::string text = "\nUI‚ª–¢“o˜^‚Ì‚½‚ßAæ“¾‚Å‚«‚Ü‚¹‚ñ‚Å‚µ‚½";
+    text += type;
+    UtilityCommon::SetAssert(text, (it != uiList_.end()));
 
     return uiList_.at(type);
 }

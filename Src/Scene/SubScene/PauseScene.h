@@ -5,6 +5,8 @@
 #include <map>
 #include <functional>
 
+class SceneManager;
+
 class PauseScene : public SceneBase
 {
 public:
@@ -12,11 +14,15 @@ public:
 	PauseScene(void);
 	~PauseScene(void) override = default;
 
+	void Load(void) override;
 	void Initialize(void) override;
 	void Update(void) override;
 	void Draw(void) override;
 
+
 private:
+
+	friend SceneManager;
 
 	int frame_ = 0;
 	int selectedIndex_ = 0;

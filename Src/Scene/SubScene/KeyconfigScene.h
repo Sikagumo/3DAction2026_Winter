@@ -14,6 +14,7 @@ public:
 	KeyConfigScene(void);
 	~KeyConfigScene(void) override = default;
 
+	void Load(void) override;
 	void Initialize(void) override;
 	void Update(void) override;
 	void Draw(void) override;

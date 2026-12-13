@@ -20,13 +20,17 @@ SkyDome::SkyDome(const Transform& syncTransform)
 	stateChanges_.emplace(STATE::FOLLOW, std::bind(&SkyDome::ChangeStateFollow, this));
 }
 
-void SkyDome::InitLoad(void)
+void SkyDome::Load(void)
 {
-	transform_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_SKYDOME));
+	// 非同期ロード中は元リソースの読み込み予約のみ行う
+	ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::MODEL_SKYDOME);
 }
 
 void SkyDome::InitTransform(void)
 {
+	// 非同期ロード完了後にモデルハンドルを複製する
+	transform_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_SKYDOME));
+
 	// モデル制御の基本情報
 	transform_.InitTransform(SCALES
 		, Quaternion::Euler(0.0f, UtilityMath::Deg2Rad(180.0f), 0.0f), Quaternion::Identity()

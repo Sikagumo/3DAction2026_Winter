@@ -65,6 +65,9 @@ public:
 	/// @brief 読み込むファイルの対象の種類の取得処理 
 	LOAD_TYPE GetLoadType(void)const { return resType_; };
 
+	/// @brief 非同期ロード中か判定する
+	bool IsAsyncLoading(void) const;
+
 
 private:
 

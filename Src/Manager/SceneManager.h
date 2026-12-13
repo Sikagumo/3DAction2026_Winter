@@ -75,10 +75,10 @@ public:
 	void ResetScene(std::unique_ptr<SceneBase> scene);
 
 	/// @brief 演出中か否か
-	bool IsActivePerformance(void)const { return (performTime_ > 0.0f); };
-	void SetPerformTime(float time) { performTime_ = time; };
+	bool IsActivePerformance(void)const { return (performTime_ > 0.0f); }
+	void SetPerformTime(float time) { performTime_ = time; }
 
-
+	bool IsPause(void)const { return (scenes_.size() > 1); }
 
 
 private:
@@ -86,8 +86,8 @@ private:
 	// 静的インスタンス
 	static SceneManager* instance_;
 
-	SCENE_ID sceneId_;
-	SCENE_ID waitSceneId_;
+	SCENE_ID sceneId_ = SCENE_ID::NONE;
+	SCENE_ID waitSceneId_ = SCENE_ID::NONE;
 
 	bool isDebugMode_ = false;
 
@@ -151,4 +151,7 @@ private:
 	void FadeScreen(void);
 
 	void UpdateDeltaTime(void);
+
+	/// @brief 非同期ロード有効処理
+	void ActiveAsyncLoad(void);
 };

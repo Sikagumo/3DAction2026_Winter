@@ -58,8 +58,9 @@ public:
 	};
 
 	Camera(void);
-	~Camera(void)override = default;
+	~Camera(void)override;
 
+	void Load(void) override {};
 	void Update(void)override;
 
 	/// @brief 描画前のカメラ設定
@@ -79,6 +80,16 @@ public:
 	
 	/// @brief 注視点の取得
 	const VECTOR& GetTargetPos(void) const { return targetPos_;  };
+
+	void SetCameraFar(float farLength);
+
+	/// @brief カメラ位置と注視点の設定
+	void SetFixedPoint(const VECTOR& pos, const VECTOR& targetPos)
+	{
+		transform_.pos = pos;
+		targetPos_ = targetPos;
+		transform_.quaRot = Quaternion::Identity();
+	}
 
 	/// @brief カメラの前方方向取得
 	VECTOR GetForward(void) const;
@@ -141,8 +152,6 @@ public:
 
 protected:
 
-	void InitLoad(void) override {};
-
 	// 大きさ、回転、座標の初期化
 	void InitTransform(void) override {};
 
@@ -188,6 +197,8 @@ private:
 
 	// カメラが追従対象とするTransform
 	const Transform* followTransform_;
+
+	float viewFar_;
 
 	// カメラモード
 	MODE mode_;

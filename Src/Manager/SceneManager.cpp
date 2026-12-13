@@ -3,15 +3,18 @@
 #include "../Scene/SceneBase.h"
 #include "../Scene/TitleScene.h"
 #include "../Scene/GameScene.h"
+#include "../Scene/SubScene/PauseScene.h"
+#include "../Scene/SubScene/LoadingScene.h"
 #include "ResourceManager.h"
 #include "SoundManager.h"
-#include "../Utility/UtilityMath.h"
 #include "InputManager.h"
 #include "../UI/UIController.h"
 #include "../Object/Actor/ActorBase.h"
 #include "../Camera/Camera.h"
 #include "../Common/Performance.h"
+#include "../Common/Loading.h"
 #include "../Common/EffectController.h"
+#include "../Utility/UtilityMath.h"
 #include <chrono>
 #include <map>
 #include <DxLib.h>
@@ -34,9 +37,7 @@ namespace
 SceneManager* SceneManager::instance_ = nullptr;
 
 SceneManager::SceneManager(void)
-	: sceneId_(SCENE_ID::NONE)
-	, waitSceneId_(SCENE_ID::NONE)
-	, deltaTime_(1.0f / 60.0f)
+	: deltaTime_(1.0f / 60.0f)
 	, scenes_{}
 {
 }
@@ -61,7 +62,6 @@ void SceneManager::Initialize(void)
 	waitSceneId_ = SCENE_ID::NONE;
 
 	fader_ = std::make_unique<Fader>();
-	fader_->Initialize();
 
 	// 演出
 	performance_ = std::make_unique<Performance>();
@@ -77,6 +77,10 @@ void SceneManager::Initialize(void)
 	// エフェクト
 	effect_ = std::make_unique<EffectController>();
 	effect_->Initialize();
+
+	// 非同期ロード
+	Loading::CreateInstance();
+	Loading::GetInstance()->Initialize();
 
 	isSceneChanging_ = false;
 
@@ -153,24 +157,54 @@ void SceneManager::Update(void)
 
 		fader_->Update();
 
-		if (isSceneChanging_)
+		if (Loading::GetInstance()->IsLoading())
 		{
-			FadeScreen();
+			// ローディングサブシーン更新
+			scenes_.back()->Update();
+
+			// すべての非同期ロードが完全に完了したらサブシーンを閉じて本シーンを初期化
+			if (!Loading::GetInstance()->IsLoading() && GetASyncLoadNum() <= 0)
+			{
+				PopScene();
+				scenes_.back()->Initialize();
+				ResetDeltaTime();
+
+				if (isSceneChanging_)
+				{
+					fader_->SetFade(Fader::STATE::FADE_IN);
+				}
+			}
 		}
 		else
 		{
-			// シーン更新
-			scenes_.back()->Update();
-		}
+			if (isSceneChanging_)
+			{
+				FadeScreen();
+			}
+			else
+			{
+				// シーン更新
+				scenes_.back()->Update();
+			}
 
-		// カメラ更新
-		camera_->Update();
+			// カメラ更新
+			camera_->Update();
+		}
 	}
 
 	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::DEBUG_MODE))
 	{
 		// デバッグモード切替
 		isDebugMode_ = !isDebugMode_;
+
+		if (isDebugMode_)
+		{
+			InputManager::GetInstance().SetCursorMode(Input::CURSOR_MODE::NONE);
+		}
+		else if (sceneId_ == SCENE_ID::GAME)
+		{
+			InputManager::GetInstance().SetCursorMode(Input::CURSOR_MODE::CONFINED_SIDE);
+		}
 	}
 
 	ui_->Update();
@@ -185,29 +219,37 @@ void SceneManager::Draw(void)
 	// 画面を初期化
 	ClearDrawScreen();
 
-	// カメラ設定
-	camera_->SetBeforeDraw();
-
-	// Effekseerにより再生中のエフェクトを更新する。
-	UpdateEffekseer3D();
-
-	// 乗っているシーンを全て描画
-	for (auto& scene : scenes_)
+	if (Loading::GetInstance()->IsLoading())
 	{
-		scene->Draw();
+		// ローディングサブシーン描画
+		scenes_.back()->Draw();
 	}
+	else
+	{
+		// カメラ設定
+		camera_->SetBeforeDraw();
 
-	// UI描画
-	ui_->Draw();
+		// Effekseerにより再生中のエフェクトを更新する。
+		UpdateEffekseer3D();
 
-	// 主にポストエフェクト用
-	camera_->Draw();
+		// 乗っているシーンを全て描画
+		for (auto& scene : scenes_)
+		{
+			scene->Draw();
+		}
 
-	// Effekseerにより再生中のエフェクトを描画する。
-	DrawEffekseer3D();
-	
-	// 暗転・明転
-	fader_->Draw();
+		// UI描画
+		ui_->Draw();
+
+		// 主にポストエフェクト用
+		camera_->Draw();
+
+		// Effekseerにより再生中のエフェクトを描画する。
+		DrawEffekseer3D();
+
+		// 暗転・明転
+		fader_->Draw();
+	}
 
 	// 背面スクリーンにメインスクリーンを描画
 	SetDrawScreen(DX_SCREEN_BACK);
@@ -217,8 +259,10 @@ void SceneManager::Draw(void)
 
 void SceneManager::DestroyInstance(void)
 {
+	Loading::DestroyInstance();
 	DeleteGraph(mainScreen_);
 	delete instance_;
+	instance_ = nullptr;
 }
 
 void SceneManager::ChangeScene(SCENE_ID nextId)
@@ -241,7 +285,13 @@ float SceneManager::GetDeltaTime(void) const
 
 void SceneManager::PushScene(std::unique_ptr<SceneBase> scene)
 {
+	scene->Initialize();
 	scenes_.push_back(std::move(scene));
+
+	if (IsPause())
+	{
+		InputManager::GetInstance().SetCursorMode(Input::CURSOR_MODE::NONE);
+	}
 }
 
 void SceneManager::PopScene(void)
@@ -279,6 +329,7 @@ void SceneManager::DoChangeScene(SCENE_ID sceneId)
 	{
 		case SCENE_ID::TITLE:
 		{
+			camera_->Initialize();
 			ChangeScene(std::make_unique<TitleScene>());
 			InputManager::GetInstance().SetCursorMode(Input::CURSOR_MODE::NONE);
 		}
@@ -293,6 +344,7 @@ void SceneManager::DoChangeScene(SCENE_ID sceneId)
 				Application::GetInstance().LoadStatus();
 			}
 #endif
+			camera_->Initialize();
 			ChangeScene(std::make_unique<GameScene>());
 			InputManager::GetInstance().SetCursorMode(Input::CURSOR_MODE::CONFINED_SIDE);
 		}
@@ -310,11 +362,15 @@ void SceneManager::ChangeScene(std::unique_ptr<SceneBase> scene)
 	{
 		// UI削除
 		SceneManager::GetInstance().GetUIController().ClearAll();
+
+		// 音声・エフェクト等の常駐リソースは残し、シーン固有の画像・モデル・アニメを部分解放
+		auto& res = ResourceManager::GetInstance();
+		res.ReleaseTarget(Resource::LOAD_TYPE::IMAGE);
+		res.ReleaseTarget(Resource::LOAD_TYPE::IMAGES);
+		res.ReleaseTarget(Resource::LOAD_TYPE::MODEL);
+		res.ReleaseTarget(Resource::LOAD_TYPE::ANIMATION);
 	}
 
-	// 各シーン初期化
-	scene->Initialize();
-	
 	if (scenes_.empty())
 	{
 		// 新規シーンの格納
@@ -325,6 +381,9 @@ void SceneManager::ChangeScene(std::unique_ptr<SceneBase> scene)
 		// 割り当て済みのシーンを破棄
 		scenes_.back() = std::move(scene);
 	}
+
+	// 非同期ロード開始
+	ActiveAsyncLoad();
 }
 
 void SceneManager::FadeScreen(void)
@@ -350,10 +409,15 @@ void SceneManager::FadeScreen(void)
 			// 暗転中
 			if (fader_->IsEnd())
 			{
-				// 完全に暗転してからシーン遷移
+				// 完全に暗転してからシーン遷移・非同期ロード開始
 				DoChangeScene(waitSceneId_);
-				// 暗転から明転へ
-				fader_->SetFade(Fader::STATE::FADE_IN);
+
+				// 非同期ロードが発生しなかった場合は即座に初期化して明転へ
+				if (!Loading::GetInstance()->IsLoading())
+				{
+					scenes_.back()->Initialize();
+					fader_->SetFade(Fader::STATE::FADE_IN);
+				}
 			}
 		}
 		break;
@@ -366,4 +430,30 @@ void SceneManager::UpdateDeltaTime(void)
 	deltaTime_ = static_cast<float>(
 		std::chrono::duration_cast<std::chrono::nanoseconds>(nowTime - preTime_).count() / 1000000000.0);
 	preTime_ = nowTime;
+}
+
+void SceneManager::ActiveAsyncLoad(void)
+{
+	SceneBase* targetScene = scenes_.back().get();
+	std::string loadStatusText = "シーンのリソースを読み込み中...";
+	if (sceneId_ == SCENE_ID::TITLE)
+	{
+		ResourceManager::GetInstance().InitializeTitleScene();
+		loadStatusText = "タイトル画面のリソースを読み込み中...";
+	}
+	else if (sceneId_ == SCENE_ID::GAME)
+	{
+		ResourceManager::GetInstance().InitializeGameScene();
+		loadStatusText = "ゲーム画面のリソース(キャラ・ステージ)を読み込み中...";
+	}
+
+	Loading::GetInstance()->StartAsyncLoad([targetScene]()
+		{
+			targetScene->Load();
+		}, loadStatusText);
+
+	// ローディングの値を表示するサブシーンを積む
+	auto loadingScene = std::make_unique<LoadingScene>();
+	loadingScene->Initialize();
+	PushScene(std::move(loadingScene));
 }

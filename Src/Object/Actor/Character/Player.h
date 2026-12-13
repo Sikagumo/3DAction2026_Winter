@@ -4,8 +4,7 @@
 #include <string>
 #include <unordered_map>
 #include "../../Status/StatusPlayer.h"
-#include "../../../Renderer/Vertex/ModelMaterial.h"
-#include "../../../Renderer/Vertex/ModelRenderer.h"
+#include "../../../Renderer/Vertex/SwordAura.h"
 #include "../../../Renderer/Vertex/SwordTrailRenderer.h"
 
 class Player : public CharaBase
@@ -80,11 +79,18 @@ public:
 
 	void ActiveActionHitStop(void);
 
+#ifdef _DEBUG
+	/// @brief 刀と鞘のローカル位置・角度をImGuiで調整する
+	void DrawSwordImGui(void);
+#endif
+
 
 protected:
 
+	/// @brief リソース読み込み処理
+	void LoadPost(void)override;
+
 	/// @brief 初期化処理
-	void InitLoadPost(void)override;
 	void InitTransform(void)override;
 	void InitCollider(void)override;
 	void InitAnimationPost(void)override;
@@ -128,13 +134,20 @@ private:
 
 	bool isInputCombo_ = false;
 
-	// 刀の呪いオーラ描画用シェーダマテリアル・レンダラ
-	std::unique_ptr<ModelMaterial> swordAuraMaterial_ = nullptr;
-	std::unique_ptr<ModelRenderer> swordAuraRenderer_ = nullptr;
+	// 刀の呪いオーラ描画用ヘルパー
+	std::unique_ptr<SwordAura> swordAura_ = nullptr;
 
 	// 刀の軌道(剣閃)描画用レンダラ
 	std::unique_ptr<SwordTrailRenderer> swordTrail_ = nullptr;
 	bool wasSwordActive_ = false;
+
+	// ImGui調整用の刀・鞘ローカル座標と角度(度数法)
+	VECTOR swordLocalPos_ = UtilityMath::VECTOR_ZERO;
+	VECTOR swordLocalRot_ = UtilityMath::VECTOR_ZERO;
+	VECTOR swordSheathLocalPos_ = UtilityMath::VECTOR_ZERO;
+	VECTOR swordSheathLocalRot_ = UtilityMath::VECTOR_ZERO;
+	VECTOR scabbardLocalPos_ = UtilityMath::VECTOR_ZERO;
+	VECTOR scabbardLocalRot_ = UtilityMath::VECTOR_ZERO;
 
 	void InitSwordAura(void);
 	void DrawSwordAura(void);

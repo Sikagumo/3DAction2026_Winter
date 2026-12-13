@@ -58,6 +58,10 @@ Camera::Camera(void)
 {
 }
 
+Camera::~Camera(void)
+{
+}
+
 void Camera::InitCollider(void)
 {
 	// 主に地面との衝突で使用する球体コライダ
@@ -376,6 +380,8 @@ void Camera::SetBeforeDrawFree(void)
 
 void Camera::SetBeforeDrawFollow(void)
 {
+	if (SceneManager::GetInstance().IsPause()) { return; }
+
 	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::CAMERA_LOCKON))
 	{
 		// ロックオン切替
@@ -483,35 +489,31 @@ void Camera::RotationMouse(bool isLimit)
 
 void Camera::RotationGamePad(bool isLimit)
 {
-	VECTOR rightStick = InputManager::GetInstance().GetDirXZ_LStick();
-
 	// 取得したX, Yの値をVECTOR型のX, Zに割り当てる
-	VECTOR dir = UtilityMath::VECTOR_ZERO;
+	float dirX = 0.0f;
 
-	InputManager& input = InputManager::GetInstance();
-	if (input.IsNew(InputManager::TYPE::CAMERA_TILT_UP)) { dir.z += 1.0f; }
-	if (input.IsNew(InputManager::TYPE::CAMERA_TILT_DOWN)) { dir.z += -1.0f; }
-	if (input.IsNew(InputManager::TYPE::CAMERA_PAN_LEFT)) { dir.x += -1.0f; }
-	if (input.IsNew(InputManager::TYPE::CAMERA_PAN_RIGHT)) { dir.x += 1.0f; }
+	if (InputManager::GetInstance()
+		.IsNew(InputManager::TYPE::CAMERA_PAN_LEFT))
+	{
+		dirX += -1.0f;
+	}
+	if (InputManager::GetInstance()
+		.IsNew(InputManager::TYPE::CAMERA_PAN_RIGHT))
+	{
+		dirX += 1.0f;
+	}
 
-	if (!UtilityMath::EqualsVZero(dir))
+	if (std::abs(dirX) > InputManager::STICK_DIR_THRESHOLD)
 	{
 		// 右スティック左右の傾き
-		angles_.y += (dir.x * ROT_POW_RAD);
-
-		// 右スティック上下の傾き
-		angles_.x += (dir.z * ROT_POW_RAD);
-
-		if (isLimit)
-		{
-			// 角度制限
-			angles_.x = std::clamp(angles_.x, -LIMIT_X_DOWN, LIMIT_X_UP);
-		}
+		angles_.y += (dirX * ROT_POW_RAD);
 	}
 }
 
 void Camera::Collision(void)
 {
+	if (followTransform_ == nullptr) { return; }
+
 	// プレイヤーのルートフレーム
 	VECTOR start = MV1GetFramePosition(followTransform_->modelId, 1);
 

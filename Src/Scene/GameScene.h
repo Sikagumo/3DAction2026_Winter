@@ -1,7 +1,8 @@
 #pragma once
 #include "SceneBase.h"
 #include <memory>
-#include <map>
+#include <string>
+#include <unordered_map>
 #include <DxLib.h>
 #include <functional>
 
@@ -9,8 +10,10 @@ class Stage;
 class SkyDome;
 class Player;
 class Boss;
+class ActorBase;
 class PixelMaterial;
 class PixelRenderer;
+class ActorBase;
 //class Shield;
 //class PointLightObj;
 //class RimPlanet;
@@ -50,10 +53,11 @@ public:
 		VINE,
 		MAX
 	};
-
+ 
 	GameScene(void);
 	~GameScene(void)override;
 
+	void Load(void) override;
 	void Initialize(void) override;
 	void Update(void) override;
 	void Draw(void) override;
@@ -73,6 +77,8 @@ private:
 	// スカイドーム
 	std::unique_ptr<SkyDome> skyDome_ = nullptr;
 
+	std::unordered_map<std::string, std::unique_ptr<ActorBase>> objects_;
+
 	GAME_STATE gameState_ = GAME_STATE::NONE;
 
 	// ポストエフェクトモード
@@ -89,13 +95,17 @@ private:
 
 	int performState_ = 0;
 
+
 	/// @brief シェーダーを画面に割り当て
 	void SetShaderScreen(void);
 
 	void Collision(void);
 
+
+	void InitShader(void);
+
 	/// @brief 状態別更新処理
 	void UpdateStatePerformance(void); // 演出
-	void UpdateStateGameActive(void); // ゲーム実行
+	void UpdateStateGameActive(void);  // ゲーム実行
 	void UpdateStateGameOver(void);   // ゲームオーバー
 };

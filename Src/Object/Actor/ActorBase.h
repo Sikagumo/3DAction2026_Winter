@@ -16,6 +16,7 @@ public:
 
 	virtual ~ActorBase(void);
 
+	virtual void Load(void) = 0;
 	void Initialize(void);
 	virtual void Update(void) = 0;
 	virtual void Draw(void);
@@ -54,8 +55,6 @@ protected:
 	bool isViewCollision_ = true;
 #endif
 
-
-	virtual void InitLoad(void)      = 0;
 	virtual void InitTransform(void) = 0;
 	virtual void InitCollider(void)  = 0;
 	virtual void InitAnimation(void) = 0;

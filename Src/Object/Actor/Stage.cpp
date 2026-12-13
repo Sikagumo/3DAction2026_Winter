@@ -20,15 +20,21 @@ Stage::Stage(std::unique_ptr<Player>& player)
 {
 }
 
-void Stage::InitLoad(void)
+void Stage::Load(void)
 {
-	transform_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_STAGE));
-
-	collisionTransform_.SetModel(ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MODEL_STAGE_COLLISION));
+	// 非同期ロード中は元リソースの読み込み予約のみ行う
+	auto& res = ResourceManager::GetInstance();
+	res.LoadHandleId(ResourceManager::SRC::MODEL_STAGE);
+	res.LoadHandleId(ResourceManager::SRC::MODEL_STAGE_COLLISION);
 }
 
 void Stage::InitTransform(void)
 {
+	// 非同期ロード完了後にモデルハンドルを複製する
+	auto& res = ResourceManager::GetInstance();
+	transform_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_STAGE));
+	collisionTransform_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_STAGE_COLLISION));
+
     transform_.InitTransform(MODEL_SCALE
         , Quaternion::Identity(), Quaternion::AngleAxis(UtilityMath::Deg2Rad(LOCAL_ROT_Y), UtilityMath::AXIS_Y)
         , MODEL_POSITION);

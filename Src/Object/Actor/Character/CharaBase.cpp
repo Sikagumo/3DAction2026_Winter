@@ -49,7 +49,7 @@ CharaBase::~CharaBase(void)
 }
 
 
-void CharaBase::InitLoad(void)
+void CharaBase::Load(void)
 {
 	// ŠÛ‰e‰æ‘œ
 	shadowHandle_ = ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::IMAGE_SHADOW);
@@ -57,7 +57,7 @@ void CharaBase::InitLoad(void)
 	timeDrawingSword_ = 0.0f;
 
 	// Še“Ç‚İ‚İˆ—
-	InitLoadPost();
+	LoadPost();
 }
 
 void CharaBase::InitAnimation(void)

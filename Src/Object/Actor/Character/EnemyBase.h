@@ -53,7 +53,10 @@ protected:
 	// プレイヤーとの距離
 	float diffDistancePlayer_ = 0.0f;
 
-	virtual void InitLoadPost(void)override = 0;
+
+	/// @brief リソース読み込み処理
+	virtual void LoadPost(void)override = 0;
+
 	virtual void InitAnimationPost(void)override = 0;
 	virtual void InitActionPost(void)override = 0;
 

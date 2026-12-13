@@ -51,7 +51,6 @@ public:
 		TIME_END,       // 後隙時間
 		TIME_HIT_STOP,  // ヒットストップ時間
 		TIME_TIMING_ACTIVE,  // 有効のタイミング
-		TIME_TIMING_HIT_STOP,// ヒットストップのタイミング
 
 		ANIMATION_SPEED, // モーションアニメーション速度
 
@@ -112,7 +111,6 @@ public:
 
 		// 行動有効時間
 		float timeTimingActive = 0.0f; // 行動実行時間
-		float timeTimingHitStop = 0.0f; // ヒットストップ実行時間
 
 		// アニメーション速度
 		float animationSpeed = 0.0f;
@@ -168,7 +166,6 @@ public:
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_END)], action.timeEnd, 0.0f);
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_HIT_STOP)], action.timeHitStop, 0.0f);
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_TIMING_ACTIVE)], action.timeTimingActive, 0.0f);
-		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_TIMING_HIT_STOP)], action.timeTimingHitStop, 0.0f);
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::ANIMATION_SPEED)], action.animationSpeed, 0.0f);
 
 		action_.emplace(action.actionName, action);

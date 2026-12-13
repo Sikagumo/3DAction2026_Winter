@@ -12,11 +12,9 @@ ActorBase::~ActorBase(void)
 {
 	Release();
 }
-
 void ActorBase::Initialize(void)
 {
 	// ‰Šú‰»ˆ—
-	InitLoad();
 	InitTransform();
 	InitCollider();
 	InitAnimation();
@@ -55,6 +53,7 @@ void ActorBase::Release(void)
 	{
 		delete own.second;
 	}
+	ownColliders_.clear();
 }
 
 const ColliderBase* ActorBase::GetOwnCollider(int key) const

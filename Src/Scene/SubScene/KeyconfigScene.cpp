@@ -15,6 +15,10 @@ KeyConfigScene::KeyConfigScene(void)
 {
 }
 
+void KeyConfigScene::Load(void)
+{
+}
+
 void KeyConfigScene::Initialize(void)
 {
 	frame_ = 0;

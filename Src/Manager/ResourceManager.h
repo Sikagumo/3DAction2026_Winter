@@ -1,6 +1,7 @@
 #pragma once
 
 #include <unordered_map>
+#include <vector>
 #include <string>
 #include "Resource.h"
 
@@ -30,9 +31,9 @@ public:
 		IMAGES_TEXTS,
 		IMAGES_TITLE_TEXT,
 		IMAGES_SELECT,
-		IMAGES_GAME_TEXT,
+		IMAGES_TEXT_GAME,
 		IMAGES_HP,
-		IMAGES_RESULT,
+		IMAGES_TEXT_RESULT,
 		IMAGES_PLAYER_WEAPON_INFO, // プレイヤーの武器説明
 		IMAGES_POUSE_TEX,
 		IMAGES_SELECT_PUSE_TEX,
@@ -48,26 +49,8 @@ public:
 		MODEL_ENEMY_SCABBARD,  // 敵の鞘
 
 		MODEL_STAGE,           // ステージ
+		MODEL_STAGE_TITLE,     // タイトルのステージ
 		MODEL_STAGE_COLLISION, // ステージの当たり判定
-
-		/* アニメーション */
-
-		ANIMATION_DAMAGE,        // 被ダメージアニメーション
-		ANIMATION_DEFEAT,        // 撃破アニメーション
-		ANIMATION_DRAWING_SWORD, // 抜刀アニメーション
-		ANIMATION_STAND_UP,      // 立ち上がりアニメーション
-		ANIMATION_IDLE,          // 待機アニメーション
-		ANIMATION_WALK,          // 歩行アニメーション
-		ANIMATION_RUN,           // ダッシュアニメーション
-		ANIMATION_DODGE,         // 回避アニメーション
-		ANIMATION_DEFENSE,       // 防御アニメーション
-		ANIMATION_SLASH_LIGHT_ACTIVE, // 初回弱攻撃アニメーション
-		ANIMATION_SLASH_LIGHT_1,   // 弱攻撃１アニメーション
-		ANIMATION_SLASH_LIGHT_2,   // 弱攻撃２アニメーション
-		ANIMATION_SLASH_LIGHT_3,   // 弱攻撃３アニメーション
-		ANIMATION_SLASH_HEAVY,     // 強攻撃アニメーション
-		ANIMATION_STABBING_STAND,      // 突き刺し１アニメーション
-		ANIMATION_STABBING_HOLD,      // 突き刺し２アニメーション
 
 		/* エフェクト */
 		EFFECT_BOSS_HIT,
@@ -134,6 +117,13 @@ public:
 
 	static void CreateInstance(void);
 	static ResourceManager& GetInstance(void) { return *instance_; };
+
+	/// @brief 解放処理
+	void ReleaseAll(void);
+	void ReleaseLoadedAll(void);
+	void ReleaseTarget(Resource::LOAD_TYPE loadType);
+	void ReleaseTarget(SRC src);
+	void ReleaseTargets(const std::vector<SRC>& srcs);
 	void DestroyInstance(void);
 
 	void Initialize(void);
@@ -165,6 +155,9 @@ public:
 	std::string GetHandlePath(SRC src);
 	std::string GetHandlePath(int src) { return GetHandlePath(static_cast<SRC>(src)); };
 
+	/// @brief 現在非同期ロード中のリソースパス一覧を取得する
+	std::vector<std::string> GetAsyncLoadingPaths(void) const;
+
 
 private:
 
@@ -176,11 +169,6 @@ private:
 
 	// 読み込み済みリソース
 	std::unordered_map<SRC, Resource*> loadedMap_;
-
-
-	/// @brief 解放処理
-	void Release(void);
-
 
 	ResourceManager(void);
 	~ResourceManager(void) = default;
@@ -203,7 +191,7 @@ private:
 	/// @param allNum 画像の数
 	/// @param numX 最大横画像数
 	/// @param numY 最大縦画像数
-	void _SetResource(Resource::LOAD_TYPE loadType, SRC src, std::string path
+	void SetResource(Resource::LOAD_TYPE loadType, SRC src, std::string path
 					  , int allNum = -1, int numX = -1, int numY = -1);
 
 	/// @brief 内部ロード処理

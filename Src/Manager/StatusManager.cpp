@@ -52,11 +52,14 @@ void StatusManager::DestroyInstance(void)
 {
 	if (instance_ != nullptr)
 	{
+#ifdef _DEBUG
 		if (!instance_->SaveStatusDat())
 		{
 			OutputDebugStringA("\nバイナリファイルを書き込みできませんでした。\n");
 		}
+#endif
 		delete instance_;
+		instance_ = nullptr;
 	}
 }
 
@@ -67,27 +70,38 @@ StatusManager::StatusManager(void)
 void StatusManager::Load(void)
 {
 	/* 初回読み込み処理 */
-	reader_ = std::make_unique<BinaryReader>();
+	player_ = std::make_unique<StatusPlayer>();
+	boss_ = std::make_unique<StatusBoss>();
+	enemy_.clear();
 
-	if (!ReadBinaryPlayerStatus(*reader_, *player_))
+#ifdef _DEBUG
+	// デバッグビルド：CSVファイルから読み込み
+	LoadPlayerStatus();
+	LoadPlayerAction();
+	LoadEnemy();
+	LoadBossAction();
+#else
+	// 書き出し済みバイナリファイルから読み込み
+	const std::string playerDatPath = std::string(PATH_PLAYER) + FILE_EXTENSION_DAT;
+	BinaryReader playerReader;
+	if (!OpenDat(playerDatPath, 2, playerReader)
+		|| !ReadBinaryPlayerStatus(playerReader, *player_)
+		|| !ReadBinaryPlayerAction(playerReader, *player_))
 	{
-		LoadPlayerStatus();
+		OutputDebugStringA(("\nプレイヤーバイナリファイルの読み込みに失敗しました: " + playerDatPath + "\n").c_str());
+		assert(false);
 	}
 
-	if (!ReadBinaryPlayerAction(*reader_, *player_))
+	const std::string enemyDatPath = std::string(PATH_ENEMY) + FILE_EXTENSION_DAT;
+	BinaryReader enemyReader;
+	if (!OpenDat(enemyDatPath, 2, enemyReader)
+		|| !ReadBinaryEnemyData(enemyReader, enemy_)
+		|| !ReadBinaryBossAction(enemyReader, *boss_))
 	{
-		LoadPlayerAction();
+		OutputDebugStringA(("\n敵バイナリファイルの読み込みに失敗しました: " + enemyDatPath + "\n").c_str());
+		assert(false);
 	}
-
-	if (!ReadBinaryEnemyData(*reader_, enemy_))
-	{
-		LoadEnemy();
-	}
-
-	if (!ReadBinaryBossAction(*reader_, *boss_))
-	{
-		LoadBossAction();
-	}
+#endif
 }
 
 const StatusEnemy& StatusManager::GetEnemyStatus(int target)
@@ -320,17 +334,17 @@ bool StatusManager::ReadBinaryPlayerAction(BinaryReader& reader, StatusPlayer& p
 		int32_t type = 0;
 		StatusPlayer::ActionParam action{};
 		const bool IS_OK =
+			reader.Read(type) &&
 			reader.ReadString(action.actionName) &&
 			reader.Read(action.timeActive) &&
 			reader.Read(action.timeInput) &&
 			reader.Read(action.timeEnd) &&
 			reader.Read(action.timeHitStop) &&
 			reader.Read(action.timeTimingActive) &&
-			reader.Read(action.timeTimingHitStop) &&
 			reader.Read(action.animationSpeed);
 		if (!IS_OK) { return false; }
 
-		player_->SetActionParam(action.actionName, action);
+		player.SetActionParam(action.actionName, action);
 	}
 	return true;
 }
@@ -392,6 +406,7 @@ bool StatusManager::ReadBinaryBossAction(BinaryReader& reader, StatusBoss& boss)
 		int32_t type = 0;
 		StatusBoss::ActionParam action{};
 		const bool IS_OK =
+			reader.Read(type) &&
 			reader.ReadString(action.actionName) &&
 			reader.Read(action.timeActive) &&
 			reader.Read(action.timeEnd) &&
@@ -526,7 +541,6 @@ void StatusManager::WritePlayerAction(std::ofstream& ofs) const
 		WriteValue(ofs, param.timeEnd);
 		WriteValue(ofs, param.timeHitStop);
 		WriteValue(ofs, param.timeTimingActive);
-		WriteValue(ofs, param.timeTimingHitStop);
 		WriteValue(ofs, param.animationSpeed);
 	}
 }

@@ -83,12 +83,18 @@ void Resource::LoadImageAndMovie(void)
 }
 void Resource::LoadImages(void)
 {
-	/* 複数画像の読み込み */
+	/* 複数画像の読み込み(GetGraphSizeが必要なため一時的に同期ロード) */
+	const int prevAsyncFlag = GetUseASyncLoadFlag();
+	SetUseASyncLoadFlag(FALSE);
+
 	int handle = LoadGraph(path_.c_str());
-	int sizeX, sizeY = 0;
+	int sizeX = 0;
+	int sizeY = 0;
 
 	// 画像単体のサイズを取得
 	GetGraphSize(handle, &sizeX, &sizeY);
+	DeleteGraph(handle);
+
 	sizeX /= numX_;
 	sizeY /= numY_;
 
@@ -96,6 +102,8 @@ void Resource::LoadImages(void)
 		allNum_, numX_, numY_,
 		sizeX, sizeY,
 		(&handleIds_[0]));
+
+	SetUseASyncLoadFlag(prevAsyncFlag);
 }
 void Resource::LoadModelAndAnimation(void)
 {
@@ -260,4 +268,22 @@ int Resource::GetHandleImagesId(int imageNum) const
 	handle = handleIds_[imageNum];
 
 	return handle;
+}
+
+bool Resource::IsAsyncLoading(void) const
+{
+	if (handleId_ != -1 && CheckHandleASyncLoad(handleId_) == TRUE)
+	{
+		return true;
+	}
+
+	for (int handle : handleIds_)
+	{
+		if (handle != -1 && CheckHandleASyncLoad(handle) == TRUE)
+		{
+			return true;
+		}
+	}
+
+	return false;
 }

@@ -27,6 +27,7 @@ public:
 	CharaBase(void);
 	virtual ~CharaBase(void) override;
 
+	void Load(void) override;
 	void Update(void)override final;
 
 	virtual void SetDamage(int damageHp, int damageStamina) = 0;
@@ -106,9 +107,10 @@ protected:
 
 	bool isAction_ = true;
 	
+	/// @brief 各リソース登録
+	virtual void LoadPost(void) = 0;
+
 	/// @brief 初期化処理
-	virtual void InitLoad(void)override final;      // リソース登録
-	virtual void InitLoadPost(void) = 0;            // 各リソース登録
 	virtual void InitAnimation(void)override final; // アニメーション登録
 	virtual void InitAnimationPost(void) = 0;       // 各アニメーション登録
 	virtual void InitActionPost(void) {};           // 行動処理登録

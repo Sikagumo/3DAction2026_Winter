@@ -1,8 +1,6 @@
 #include "../Manager/InputManager.h"
-#include "../Manager/SceneManager.h"
 #include "../../Lib/ImGui/backends/imgui_impl_dx11.h"
 #include "../../Lib/ImGui/backends/imgui_impl_win32.h"
-#include "UILayoutController.h"
 #include <DxLib.h>
 #include "ImGuiWrapper.h"
 
@@ -51,10 +49,6 @@ void ImGuiWrapper::Initialize(void)
 	ImGui_ImplDX11_Init(
 		(ID3D11Device*)DxLib::GetUseDirect3D11Device(),
 		(ID3D11DeviceContext*)DxLib::GetUseDirect3D11DeviceContext());
-
-	// UI配置コントローラ
-	layout_ = std::make_unique<UILayoutController>();
-	layout_->Load();
 }
 
 void ImGuiWrapper::Update(void)
@@ -68,33 +62,26 @@ void ImGuiWrapper::Update(void)
 
 void ImGuiWrapper::Draw(void)
 {
-#ifdef _DEBUG
-	// デバッグモード中のみ、レイアウト編集(エディタ・ドラッグ)を許可する
-	layout_->SetEditable(SceneManager::GetInstance().GetIsDebugMode());
-#endif
-
-	// UI配置コントローラの描画
-	layout_->Draw();
+	// DXライブラリ側の描画を先に確定させてからImGuiを手前に描画する
+	DxLib::RenderVertex();
 
 	// ImGui描画
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
-	// 他の描画処理から、DxLib描画に戻る時に必要な処理
+	// DXライブラリの描画設定に戻す
 	DxLib::RefreshDxLibDirect3DSetting();
 }
 
 void ImGuiWrapper::DestroyInstance(void)
 {
-	// 登録済みパネルの描画処理を破棄
-	layout_.reset();
-
 	// ImGuiの解放
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
 
 	delete instance_;
+	instance_ = nullptr;
 }
 
 LRESULT ImGuiWrapper::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
@@ -143,8 +130,8 @@ void ImGuiWrapper::UpdateInputMouse(void)
 	auto& input = InputManager::GetInstance();
 	auto mousePos = input.GetMousePos();
 	io.AddMousePosEvent(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y));
-	io.AddMouseButtonEvent(ImGuiMouseButton_Left, input.IsTrgDown(InputManager::TYPE::DEBUG_CLICK_LEFT));
-	io.AddMouseButtonEvent(ImGuiMouseButton_Right, input.IsTrgDown(InputManager::TYPE::DEBUG_CLICK_RIGHT));
+	io.AddMouseButtonEvent(ImGuiMouseButton_Left, input.IsNew(InputManager::TYPE::DEBUG_CLICK_LEFT));
+	io.AddMouseButtonEvent(ImGuiMouseButton_Right, input.IsNew(InputManager::TYPE::DEBUG_CLICK_RIGHT));
 }
 
 void ImGuiWrapper::UpdateNewFrame(void)

@@ -1,4 +1,4 @@
-#include "SceneBase.h"
+﻿#include "SceneBase.h"
 #include "../Application.h"
 #include "../Utility/UtilityMath.h"
 #include "../Manager/SceneManager.h"
@@ -7,6 +7,10 @@
 #include "../Manager/SoundManager.h"
 #include "../Camera/Camera.h"
 #include "../UI/UIController.h"
+#include "../Renderer/Vertex/TitleSwordAura.h"
+#ifdef _DEBUG
+#include "../../Lib/ImGui/imgui.h"
+#endif
 #include <DxLib.h>
 #include "TitleScene.h"
 
@@ -17,7 +21,20 @@ namespace
 
 	constexpr float TITLE_SCALE = 0.55f;
 	constexpr float PUSH_SCALE = 1.0f;
+
+	// タイトル画面の固定カメラ・剣配置パラメータ
+	constexpr VECTOR CAMERA_POS = { 0.0f, 0.0f, -100.0f };
+	constexpr VECTOR CAMERA_TARGET = { 0.0f, 0.0f, 0.0f };
+
+	constexpr VECTOR SWORD_POS = { 12.5f, 7.5f, -81.0f };
+	constexpr VECTOR LOCAL_ROT_SWORD = { 120.0f, 270.0f, 0.0f };
+	constexpr float SWORD_SCALE = 1.0f;
+
+	constexpr VECTOR STAGE_POS = { 0.0f, -100.0f, 250.0f };
+	constexpr VECTOR STAGE_LOCAL_ROT = { 0.0f, 0.0f, 0.0f };
+	constexpr float STAGE_SCALE = 1.0f;
 };
+
 TitleScene::TitleScene(void)
 	: SceneBase::SceneBase()
 {
@@ -27,12 +44,9 @@ TitleScene::~TitleScene(void)
 {
 }
 
-void TitleScene::Initialize(void)
+void TitleScene::Load(void)
 {
-	// �J�����o�^
-	SceneManager::GetInstance().GetCamera().SetCameraMode(Camera::MODE::FIXED_POINT);
-
-	// UI�o�^
+	// UI登録
 	auto& ui = SceneManager::GetInstance().GetUIController();
 	auto& res = ResourceManager::GetInstance();
 	ui.AddImage("title", res.LoadHandleId(ResourceManager::SRC::IMAGE_TITLE)
@@ -41,13 +55,62 @@ void TitleScene::Initialize(void)
 	ui.AddImage("push_space", res.LoadHandleId(ResourceManager::SRC::IMAGE_UI_PUSH_SPACE)
 		, { Application::SCREEN_HALF_X, UI_POS_PUSH }, PUSH_SCALE);
 
-	// BGM�Đ�
+	// 剣モデルとオーラシェーダ用テクスチャの事前読み込み
+	res.LoadHandleId(ResourceManager::SRC::MODEL_PLAYER_SWORD);
+	res.LoadHandleId(ResourceManager::SRC::MODEL_STAGE_TITLE);
+	res.LoadHandleId(ResourceManager::SRC::IMAGE_AURA_NOISE);
+	res.LoadHandleId(ResourceManager::SRC::IMAGE_AURA_VEIN);
+}
+
+void TitleScene::Initialize(void)
+{
+	// カメラ登録
+	auto& camera = SceneManager::GetInstance().GetCamera();
+	camera.SetCameraMode(Camera::MODE::FIXED_POINT);
+	camera.SetFixedPoint(CAMERA_POS, CAMERA_TARGET);
+
+	// 剣モデル初期化(非同期ロード完了後に複製)
+	auto& res = ResourceManager::GetInstance();
+	swordPos_ = SWORD_POS;
+	swordRot_ = LOCAL_ROT_SWORD;
+	swordScale_ = SWORD_SCALE;
+	swordTransform_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER_SWORD));
+	swordTransform_.InitTransform(swordScale_
+		, Quaternion::Identity()
+		, Quaternion::Euler(UtilityMath::Deg2Rad(swordRot_))
+		, swordPos_);
+
+	stagePos_ = STAGE_POS;
+	stageRot_ = STAGE_LOCAL_ROT;
+	stageScale_ = STAGE_SCALE;
+	stage_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_STAGE_TITLE));
+	stage_.InitTransform(stageScale_
+		, Quaternion::Identity()
+		, Quaternion::Euler(UtilityMath::Deg2Rad(stageRot_))
+		, stagePos_);
+
+	// タイトル専用の高解像度刀身＆呪いオーラシェーダ初期化
+	swordAura_ = std::make_unique<TitleSwordAura>();
+	swordAura_->Initialize(swordTransform_.modelId);
+
+	// BGM再生
 	SoundManager::GetInstance().Play(SoundManager::SRC::BGM_TITLE, true);
 }
 
 void TitleScene::Update(void)
 {
-	// �V�[���J��
+	// 剣とステージのパラメータ反映
+	swordTransform_.pos = swordPos_;
+	swordTransform_.quaRotLocal = Quaternion::Euler(UtilityMath::Deg2Rad(swordRot_));
+	swordTransform_.scl = VGet(swordScale_, swordScale_, swordScale_);
+	swordTransform_.Update();
+
+	stage_.pos = stagePos_;
+	stage_.quaRotLocal = Quaternion::Euler(UtilityMath::Deg2Rad(stageRot_));
+	stage_.scl = VGet(stageScale_, stageScale_, stageScale_);
+	stage_.Update();
+
+	// シーン遷移
 	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::SELECT_DECISION))
 	{
 		SceneManager::GetInstance().ChangeScene(SceneManager::SCENE_ID::GAME);
@@ -57,4 +120,53 @@ void TitleScene::Update(void)
 
 void TitleScene::Draw(void)
 {
+	MV1DrawModel(stage_.modelId);
+
+	// タイトル専用の高解像度刀身＆呪いオーラシェーダ描画
+	if (swordAura_)
+	{
+		swordAura_->DrawSwordModel(swordTransform_.modelId);
+		swordAura_->DrawAura(swordTransform_.modelId);
+	}
+
+	UtilityMath::DrawLineXYZ(swordTransform_.pos, swordTransform_.quaRot);
+
+#ifdef _DEBUG
+	DrawImGui();
+#endif
 }
+
+#ifdef _DEBUG
+void TitleScene::DrawImGui(void)
+{
+	if (ImGui::Begin("Title Debug"))
+	{
+		ImGui::Text("Sword");
+		ImGui::DragFloat3("Sword Pos", &swordPos_.x, 0.5f);
+		ImGui::DragFloat3("Sword Rot", &swordRot_.x, 1.0f);
+		ImGui::DragFloat("Sword Scale", &swordScale_, 0.1f, 0.01f, 200.0f);
+
+		if (ImGui::Button("Reset Sword"))
+		{
+			swordPos_ = SWORD_POS;
+			swordRot_ = LOCAL_ROT_SWORD;
+			swordScale_ = SWORD_SCALE;
+		}
+
+		ImGui::Separator();
+
+		ImGui::Text("Stage");
+		ImGui::DragFloat3("Stage Pos", &stagePos_.x, 1.0f);
+		ImGui::DragFloat3("Stage Rot", &stageRot_.x, 1.0f);
+		ImGui::DragFloat("Stage Scale", &stageScale_, 0.05f, 0.01f, 50.0f);
+
+		if (ImGui::Button("Reset Stage"))
+		{
+			stagePos_ = STAGE_POS;
+			stageRot_ = STAGE_LOCAL_ROT;
+			stageScale_ = STAGE_SCALE;
+		}
+	}
+	ImGui::End();
+}
+#endif

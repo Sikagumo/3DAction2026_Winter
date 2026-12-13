@@ -20,11 +20,12 @@ public:
 	SkyDome(const Transform& syncTransform);
 	~SkyDome(void)override = default;
 
+	void Load(void) override;
 	void Update(void) override;
 	void Draw(void) override;
 
 
-private:
+protected:
 
 	// 自機の情報
 	const Transform& syncTransform_;
@@ -38,7 +39,6 @@ private:
 	// 状態管理(更新ステップ)
 	std::function<void(void)> stateUpdate_;
 
-	void InitLoad(void)override;
 	void InitTransform(void)override;
 	void InitCollider(void)override {};
 	void InitAnimation(void)override {};

@@ -3,9 +3,9 @@
 #include "../UI/UILayoutController.h"
 #include "../UI/UIController.h"
 #include "../UI/UIImage.h"
-#include "../UI/ImGuiWrapper.h"
-#include "../../Lib/ImGui/backends/imgui_impl_dx11.h"
-#include "../../Lib/ImGui/backends/imgui_impl_win32.h"
+#ifdef _DEBUG
+#include "../../Lib/ImGui/imgui.h"
+#endif
 #include "../Utility/UtilityMath.h"
 #include "../Utility/UtilityCollision.h"
 #include "../Manager/SceneManager.h"
@@ -13,6 +13,7 @@
 #include "../Camera/Camera.h"
 #include "../Manager/InputManager.h"
 #include "../Object/Actor/SkyDome.h"
+#include "../Object/Actor/ActorBase.h"
 #include "../Object/Collider/ColliderBase.h"
 #include "../Object/Actor/Stage.h"
 #include "../Object/Actor/Character/Player.h"
@@ -25,6 +26,7 @@
 #include "../Common/Performance.h"
 #include "../Renderer/PixelMaterial.h"
 #include "../Renderer/PixelRenderer.h"
+#include "SubScene/PauseScene.h"
 #include <algorithm>
 #include <cmath>
 #include <DxLib.h>
@@ -43,8 +45,19 @@ namespace
 	// ゲームオーバー時のガラスひび割れ→破片飛散時間・強度パラメータ
 	constexpr float GAME_OVER_SHATTER_DURATION = 1.75f;
 	constexpr float SHATTER_REFRACT_SCALE = 1.0f;
-	constexpr float SHATTER_BG_DARK_ALPHA = 0.62f;
+	constexpr float SHATTER_BG_DARK_ALPHA = 0.85f; // 背景の透過率
 	constexpr float SHATTER_BLOOD_SCALE = 1.0f;
+
+	constexpr const char* NAME_PLAYER = "Player";
+	constexpr const char* NAME_BOSS = "Boss";
+	constexpr const char* NAME_STAGE = "Stage";
+	constexpr const char* NAME_SKYDOME = "SkyDome";
+
+	constexpr const char* NAME_UI_INFO = "Info";
+	constexpr const char* NAME_UI_GAMECLEAR = "GameClear";
+	constexpr const char* NAME_UI_GAMEOVER = "GameOver";
+	constexpr float UI_SCALE_INFO = 1.0f;
+	constexpr float UI_SCALE_RESULT = 1.0f;
 
 	// スタン時間
 	constexpr float STAN_TIME = 5.0f;
@@ -58,8 +71,6 @@ GameScene::GameScene(void)
 
 GameScene::~GameScene(void)
 {
-	ImGuiWrapper::GetInstance().GetLayout().Unbind("hp");
-
 	// カメラの当たり判定・追従対象無効化
 	SceneManager::GetInstance().GetCamera().SetFollow(nullptr);
 	SceneManager::GetInstance().GetCamera().ClearHitCollider();
@@ -74,6 +85,34 @@ GameScene::~GameScene(void)
 	}
 }
 
+void GameScene::Load(void)
+{
+	// プレイヤー
+	player_ = std::make_unique<Player>();
+	player_->Load();
+
+	// ボス
+	boss_ = std::make_unique<Boss>(player_);
+	boss_->Load();
+
+	// ステージ
+	stage_ = std::make_unique<Stage>(player_);
+	stage_->Load();
+
+	// スカイドーム
+	skyDome_ = std::make_unique<SkyDome>(player_->GetTransform());
+	skyDome_->Load();
+
+	// UI登録
+	auto& ui = SceneManager::GetInstance().GetUIController();
+	ui.AddImage(NAME_UI_INFO, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::IMAGE_INFO)
+		, { Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y }, UI_SCALE_INFO);
+	ui.AddImage(NAME_UI_GAMEOVER, ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_TEXT_RESULT, 0)
+		, { Application::SCREEN_HALF_X, Application::SCREEN_HALF_Y }, UI_SCALE_RESULT);
+	ui.AddImage(NAME_UI_GAMECLEAR, ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_TEXT_RESULT, 1)
+		, { Application::SCREEN_HALF_X, Application::SCREEN_HALF_Y }, UI_SCALE_RESULT);
+}
+
 void GameScene::Initialize(void)
 {
 	// フォグ割り当て
@@ -84,17 +123,10 @@ void GameScene::Initialize(void)
 	SetFogColor(FOG_COLOR.r, FOG_COLOR.g, FOG_COLOR.b);
 	SetFogStartEnd(FOG_POS_START, FOG_POS_END);
 
-
-	// プレイヤー
-	player_ = std::make_unique<Player>();
 	player_->Initialize();
-
-	// ボス
-	boss_ = std::make_unique<Boss>(player_);
+	
 	boss_->Initialize();
-
-	// ステージ
-	stage_ = std::make_unique<Stage>(player_);
+	
 	stage_->Initialize();
 
 	// ステージモデルのコライダーをキャラクターに登録
@@ -105,8 +137,6 @@ void GameScene::Initialize(void)
 	player_->AddHitCollider(boss_->GetOwnCollider(static_cast<int>(CharaBase::COLLIDER_TYPE::ATTACK_AREA)));
 	boss_->AddHitCollider(player_->GetOwnCollider(static_cast<int>(CharaBase::COLLIDER_TYPE::ATTACK_AREA)));
 
-	// スカイドーム
-	skyDome_ = std::make_unique<SkyDome>(player_->GetTransform());
 	skyDome_->Initialize();
 
 	// カメラ登録
@@ -115,15 +145,10 @@ void GameScene::Initialize(void)
 	camera.SetCameraMode(Camera::MODE::FOLLOW);
 	camera.AddHitCollider(stage_->GetOwnCollider(0));
 
-	ImGuiWrapper::GetInstance().GetLayout().Add({
-		.id = "hp", .title = "HP", .anchor = UILayoutController::ANCHOR::BOTTOM_LEFT,
-		.offset = { 16.0f, -16.0f }, .size = { 260.0f, 80.0f }, .noTitleBar = true,
-		.draw = [this]() { ImGui::Text("HP: %d", 0); } });
-
-	// UI登録
 	auto& ui = SceneManager::GetInstance().GetUIController();
-	ui.AddImage("info", ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::IMAGE_INFO)
-		, { Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y }, 1.0f);
+	ui.GetUI(NAME_UI_INFO)->SetVisible(false);
+	ui.GetUI(NAME_UI_GAMECLEAR)->SetVisible(false);
+	ui.GetUI(NAME_UI_GAMEOVER)->SetVisible(false);
 	ui.GetUI(Player::NAME_HP_BER)->SetVisible(false);
 	ui.GetUI(Player::NAME_STAMINA_BER)->SetVisible(false);
 	ui.GetUI(Boss::NAME_HP_BER)->SetVisible(false);
@@ -134,6 +159,20 @@ void GameScene::Initialize(void)
 	camera.Update();
 	SceneManager::GetInstance().SetPerformTime(TIME_PERFORM_PREMOVIE);
 
+	// シェーダ初期化
+	InitShader();
+
+	// 初期モード
+	mode_ = MODE::MAIN;
+	gameState_ = INIT_GAME_STATE;
+
+	constexpr VECTOR PERFORM_TO_POS = { 0.0f, 67.5f, 425.0f };
+	constexpr VECTOR PERFORM_TARGET_POS = { 0.0f, 55.0f, 485.0f };
+	camera.SetTrackingTarget(PERFORM_TO_POS, UtilityMath::AXIS_Y, PERFORM_TARGET_POS, TIME_PERFORM_PREMOVIE - 2.0f);
+}
+
+void GameScene::InitShader(void)
+{
 	// ゲームオーバー時のガラス破砕ポストエフェクト初期化
 	postEffectScreen_ = MakeScreen(
 		Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y, true);
@@ -151,69 +190,16 @@ void GameScene::Initialize(void)
 		Vector2(Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y));
 	gameOverShatterTime_ = 0.0f;
 	isCapturedGameOver_ = false;
-
-	/*	
-	// ポストエフェクト用スクリーン
-	postEffectScreen_ = MakeScreen(
-		Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y, true);
-
-	// ポストエフェクト用(モノトーン)
-	monoMaterial_ = std::make_unique<PixelMaterial>("Monotone.cso", 1);
-	monoMaterial_->AddConstBuf({ 1.0f, 1.0f, 1.0f, 1.0f });
-	monoMaterial_->AddTextureBuf(SceneManager::GetInstance().GetMainScreen());
-	monoRenderer_ = std::make_unique<PixelRenderer>(*monoMaterial_);
-	monoRenderer_->MakeSquareVertex(
-		Vector2(0, 0),
-		Vector2(Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y)
-	);
-
-	// ポストエフェクト用(走査線)
-	scanMaterial_ = std::make_unique<PixelMaterial>("ScanLine.cso", 2);
-	scanMaterial_->AddConstBuf({ 1.0f, 1.0f, 1.0f, 1.0f });
-	scanMaterial_->AddConstBuf({ 0.0f, 0.0f, 0.0f, 0.0f });
-	scanMaterial_->AddTextureBuf(SceneManager::GetInstance().GetMainScreen());
-	scanRenderer_ = std::make_unique<PixelRenderer>(*scanMaterial_);
-	scanRenderer_->MakeSquareVertex(
-		Vector2(0, 0),
-		Vector2(Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y)
-	);
-
-	// ポストエフェクト用(ビネット)
-	vineMaterial_ = std::make_unique<PixelMaterial>("Vignette.cso", 1);
-	vineMaterial_->AddConstBuf({ 3.5f, 0.0f, 0.0f, 0.0f });
-	vineMaterial_->AddTextureBuf(SceneManager::GetInstance().GetMainScreen());
-	vineRenderer_ = std::make_unique<PixelRenderer>(*vineMaterial_);
-	vineRenderer_->MakeSquareVertex(
-		Vector2(0, 0),
-		Vector2(Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y)
-	);
-
-	// ポストエフェクト用(レンズの歪み)
-	lensMaterial_ = std::make_unique<PixelMaterial>("LensDistortion.cso", 1);
-	lensMaterial_->AddConstBuf({ 3.5f, 0.0f, 0.0f, 0.0f });
-	lensMaterial_->AddTextureBuf(SceneManager::GetInstance().GetMainScreen());
-	lensRenderer_ = std::make_unique<PixelRenderer>(*lensMaterial_);
-	lensRenderer_->MakeSquareVertex(
-		Vector2(0, 0),
-		Vector2(Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y)
-	);*/
-
-
-	// 初期モード
-	mode_ = MODE::MAIN;
-	gameState_ = INIT_GAME_STATE;
-
-	constexpr VECTOR PERFORM_TO_POS = { 0.0f, 67.5f, 425.0f };
-	constexpr VECTOR PERFORM_TARGET_POS = { 0.0f, 55.0f, 485.0f };
-	camera.SetTrackingTarget(PERFORM_TO_POS, UtilityMath::AXIS_Y, PERFORM_TARGET_POS, TIME_PERFORM_PREMOVIE - 2.0f);
 }
+
 
 void GameScene::Update(void)
 {
 	// シーン遷移
 	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PAUSE))
 	{
-		SceneManager::GetInstance().ChangeScene(SceneManager::SCENE_ID::TITLE);
+		SceneManager::GetInstance().PushScene(std::make_unique<PauseScene>());
+		return;
 	}
 	
 
@@ -283,16 +269,30 @@ void GameScene::Draw(void)
 			DrawString(Application::SCREEN_HALF_X - 100, Application::SCREEN_SIZE_Y - 50, "今、此処に、我が道場生マレタリ", 0x55ff55);
 		}
 	}
+
+#ifdef _DEBUG
 	else if (gameState_ == GAME_STATE::GAME_ACTIVE)
 	{
 		boss_->DrawDebug();
 		player_->DrawDebug();
 	}
 
-#ifdef _DEBUG
-
 	SceneManager::GetInstance().GetCamera().DrawDebug();
 
+	if (ImGui::Begin("Sword / Scabbard"))
+	{
+		if (player_)
+		{
+			player_->DrawSwordImGui();
+		}
+		ImGui::Separator();
+
+		if (boss_)
+		{
+			boss_->DrawSwordImGui();
+		}
+	}
+	ImGui::End();
 #endif
 
 	int mainScreen = SceneManager::GetInstance().GetMainScreen();
@@ -421,6 +421,7 @@ void GameScene::UpdateStateGameActive(void)
 
 		SceneManager::GetInstance().GetPerformance().StartHitSlow(PERFORM_END_SLOW, PERFORM_END_SLOW_POWER);
 		SceneManager::GetInstance().SetPerformTime(PERFORM_END_TIME);
+		SceneManager::GetInstance().GetUIController().GetUI(NAME_UI_GAMECLEAR)->SetVisible(true);
 		gameState_ = GAME_STATE::GAME_CLEAR;
 	}
 	else if (player_->GetHp() <= 0)
@@ -458,6 +459,7 @@ void GameScene::UpdateStateGameOver(void)
 	}
 	if (performState_ > 1)
 	{
+		SceneManager::GetInstance().GetUIController().GetUI(NAME_UI_GAMEOVER)->SetVisible(true);
 		if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::SELECT_DECISION)
 			&& !SceneManager::GetInstance().IsActivePerformance())
 		{

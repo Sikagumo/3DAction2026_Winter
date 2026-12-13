@@ -8,7 +8,9 @@
 #include "Manager/SceneManager.h"
 #include "Manager/SoundManager.h"
 #include "Common/FrameRate.h"
+#ifdef _DEBUG
 #include "UI/ImGuiWrapper.h"
+#endif
 #include "resource.h"
 
 namespace
@@ -43,7 +45,7 @@ void Application::Initialize(void)
 	SetWindowIconID(IDI_ICON1);
 
 #ifdef _DEBUG
-	ChangeWindowMode(TRUE);
+	ChangeWindowMode(FALSE);
 #else
 	ChangeWindowMode(FALSE);
 #endif
@@ -67,7 +69,9 @@ void Application::Initialize(void)
 
 	InputManager::CreateInstance();
 
+#ifdef _DEBUG
 	ImGuiWrapper::CreateInstance();
+#endif
 
 	// 管理マネージャ初期化
 	StatusManager::CreateInstance();
@@ -97,12 +101,16 @@ void Application::Run(void)
 			InputManager::GetInstance().Update();
 			SceneManager::GetInstance().Update();
 
+#ifdef _DEBUG
 			ImGuiWrapper::GetInstance().Update();
+#endif
 
 			SceneManager::GetInstance().Draw();
 
+#ifdef _DEBUG
 			// ImGUI描画
 			ImGuiWrapper::GetInstance().Draw();
+#endif
 
 #ifdef _DEBUG
 			if (SceneManager::GetInstance().GetIsDebugMode())
@@ -145,7 +153,9 @@ void Application::DestroyInstance(void)
 	SoundManager::GetInstance().DestroyInstance();
 	StatusManager::GetInstance().DestroyInstance();
 	ResourceManager::GetInstance().DestroyInstance();
+#ifdef _DEBUG
 	ImGuiWrapper::GetInstance().DestroyInstance();
+#endif
 	InputManager::GetInstance().DestroyInstance();
 
 	// Effekseerを終了

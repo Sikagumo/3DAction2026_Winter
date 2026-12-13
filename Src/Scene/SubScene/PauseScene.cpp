@@ -1,11 +1,11 @@
-#include "PauseScene.h"
-#include <DxLib.h>
-#include <memory>
 #include "../../Application.h"
 #include "../../Manager/SceneManager.h"
 #include "../../Manager/InputManager.h"
 #include "../TitleScene.h"
 #include "KeyConfigScene.h"
+#include <DxLib.h>
+#include <memory>
+#include "PauseScene.h"
 
 namespace
 {
@@ -15,6 +15,10 @@ namespace
 
 PauseScene::PauseScene(void)
 	: SceneBase()
+{
+}
+
+void PauseScene::Load(void)
 {
 }
 

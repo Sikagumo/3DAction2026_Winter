@@ -42,10 +42,11 @@ void ActionPatternController::UpdateMotionActive(void)
         // 単発行動で実行済み時、処理終了
         if (isActiveAction_)
         {
+            bool temp = action_->IsActiveInput();
             if ((curActionParam_.nextStateTime <= 0.0f
                 && action_->IsActionEnd())
                 || (curActionParam_.isInputAction
-                && action_->IsActionEnd()))
+                && action_->IsActiveInput()))
             {
                 // 次の行動に遷移
                 ChangePatternNum();

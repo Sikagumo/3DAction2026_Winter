@@ -62,6 +62,10 @@ public:
 		MAX,
 	};
 
+	static constexpr float STICK_THRESHOLD = 1000.0f;
+	static constexpr float STICK_DIR_THRESHOLD = 0.25f;
+	static constexpr float MOUSE_THRESHOLD = 100.0f;
+
 
 	/// @brief インスタンス処理 
 	static void CreateInstance(void);
@@ -122,10 +126,6 @@ public:
 
 
 private:
-
-
-	static constexpr float STICK_THRESHOLD = 1000.0f;
-	static constexpr float MOUSE_THRESHOLD = 100.0f;
 
 	static InputManager* instance_;
 

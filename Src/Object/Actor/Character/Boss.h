@@ -67,11 +67,18 @@ public:
 
 	void SetActionState(int actionName) { actionStateNum_ = actionName; };
 
+#ifdef _DEBUG
+	/// @brief 刀と鞘のローカル位置・角度をImGuiで調整する
+	void DrawSwordImGui(void);
+#endif
+
 
 protected:
 
+	/// @brief リソース読み込み処理
+	void LoadPost(void)override;
+
 	/// @brief 初期化処理
-	void InitLoadPost(void)override;
 	void InitTransform(void)override;
 	void InitCollider(void)override;
 	void InitAnimationPost(void)override;
@@ -105,6 +112,12 @@ private:
 	//ACTION_TYPE nextActionType_;
 
 	static constexpr int PATTERN_MAX = 3;
+
+	// ImGui調整用の刀・鞘ローカル座標と角度(度数法)
+	VECTOR swordLocalPos_ = UtilityMath::VECTOR_ZERO;
+	VECTOR swordLocalRot_ = UtilityMath::VECTOR_ZERO;
+	VECTOR scabbardLocalPos_ = UtilityMath::VECTOR_ZERO;
+	VECTOR scabbardLocalRot_ = UtilityMath::VECTOR_ZERO;
 
 	// 更新状態
 	int actionStateNum_ = 0;
