@@ -58,3 +58,25 @@ struct VertexToPixelTitleSword
 	float3 localPos		: TEXCOORD5;	// ローカル座標
 	float4 diffuse		: COLOR0;		// ディフューズカラー
 };
+
+struct VertexToPixelTitleStage
+{
+	float4 svPos		: SV_POSITION;	// 座標( プロジェクション空間 )
+	float2 uv			: TEXCOORD0;	// テクスチャ座標
+	float3 worldPos		: TEXCOORD1;	// ワールド座標
+	float3 normal		: TEXCOORD2;	// 法線( ワールド空間 )
+	float3 stageLight	: TEXCOORD3;	// 頂点シェーダで算出したステージ基本ライティング
+	float4 bloodField	: TEXCOORD4;	// x:血飛沫ゾーン強度, y:壁面垂れ係数, z:凝血盛り上がり度, w:対象面マスク
+	float3 sprayDir		: TEXCOORD5;	// 頂点シェーダで算出した斬撃血飛沫の飛散方向ベクトル
+	float4 diffuse		: COLOR0;		// 頂点ディフューズカラー
+};
+
+struct VertexToPixelAfterimage
+{
+	float4 svPos		: SV_POSITION;	// 座標( プロジェクション空間 )
+	float2 uv			: TEXCOORD0;	// テクスチャ座標
+	float3 worldPos		: TEXCOORD1;	// ワールド座標
+	float3 normal		: TEXCOORD2;	// スキニング後ワールド法線
+	float4 ghostParam	: TEXCOORD3;	// x:実効アルファ, y:背面引き伸ばし係数, z:残像世代率(0:新～1:古), w:時間
+	float4 diffuse		: COLOR0;		// 頂点ディフューズカラー
+};

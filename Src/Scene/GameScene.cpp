@@ -1,4 +1,4 @@
-#include "SceneBase.h"
+ï»¿#include "SceneBase.h"
 #include "../Application.h"
 #include "../UI/UILayoutController.h"
 #include "../UI/UIController.h"
@@ -37,15 +37,19 @@ namespace
 	constexpr GameScene::GAME_STATE INIT_GAME_STATE = GameScene::GAME_STATE::PERFORMANCE;
 	constexpr float TIME_PERFORM_PREMOVIE = 7.5f;
 
+	// å½±ã®ç¯„å›²
+	constexpr VECTOR SHADOW_AREA_MIN = { -750.0f, -5.0f, -750.0f }; // æœ€å°ä½ç½®
+	constexpr VECTOR SHADOW_AREA_MAX = { 750.0f, 12.5f, 750.0f };   // æœ€å¤§ä½ç½®
+
 	constexpr float PERFORM_GAMEOVER_TIME = 3.25f;
 	constexpr float PERFORM_END_TIME = 2.5f;
 	constexpr float PERFORM_END_SLOW = 1.5f;
 	constexpr int PERFORM_END_SLOW_POWER = 2;
 
-	// ƒQ[ƒ€ƒI[ƒo[‚ÌƒKƒ‰ƒX‚Ğ‚ÑŠ„‚ê¨”j•Ğ”òUŠÔE‹­“xƒpƒ‰ƒ[ƒ^
+	// ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼æ™‚ã®ã‚¬ãƒ©ã‚¹ã²ã³å‰²ã‚Œâ†’ç ´ç‰‡é£›æ•£æ™‚é–“ãƒ»å¼·åº¦ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	constexpr float GAME_OVER_SHATTER_DURATION = 1.75f;
 	constexpr float SHATTER_REFRACT_SCALE = 1.0f;
-	constexpr float SHATTER_BG_DARK_ALPHA = 0.85f; // ”wŒi‚Ì“§‰ß—¦
+	constexpr float SHATTER_BG_DARK_ALPHA = 0.85f; // èƒŒæ™¯ã®é€éç‡
 	constexpr float SHATTER_BLOOD_SCALE = 1.0f;
 
 	constexpr const char* NAME_PLAYER = "Player";
@@ -59,19 +63,23 @@ namespace
 	constexpr float UI_SCALE_INFO = 1.0f;
 	constexpr float UI_SCALE_RESULT = 1.0f;
 
-	// ƒXƒ^ƒ“ŠÔ
+	// ã‚¹ã‚¿ãƒ³æ™‚é–“
 	constexpr float STAN_TIME = 5.0f;
 };
 
 GameScene::GameScene(void)
 	: SceneBase()
-	, mode_(MODE::MAIN)
 {
 }
 
 GameScene::~GameScene(void)
 {
-	// ƒJƒƒ‰‚Ì“–‚½‚è”»’èE’Ç]‘ÎÛ–³Œø‰»
+	if (shadowMap_ != -1)
+	{
+		DeleteShadowMap(shadowMap_);
+	}
+
+	// ã‚«ãƒ¡ãƒ©ã®å½“ãŸã‚Šåˆ¤å®šãƒ»è¿½å¾“å¯¾è±¡ç„¡åŠ¹åŒ–
 	SceneManager::GetInstance().GetCamera().SetFollow(nullptr);
 	SceneManager::GetInstance().GetCamera().ClearHitCollider();
 
@@ -87,23 +95,23 @@ GameScene::~GameScene(void)
 
 void GameScene::Load(void)
 {
-	// ƒvƒŒƒCƒ„[
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼
 	player_ = std::make_unique<Player>();
 	player_->Load();
 
-	// ƒ{ƒX
+	// ãƒœã‚¹
 	boss_ = std::make_unique<Boss>(player_);
 	boss_->Load();
 
-	// ƒXƒe[ƒW
+	// ã‚¹ãƒ†ãƒ¼ã‚¸
 	stage_ = std::make_unique<Stage>(player_);
 	stage_->Load();
 
-	// ƒXƒJƒCƒh[ƒ€
+	// ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ 
 	skyDome_ = std::make_unique<SkyDome>(player_->GetTransform());
 	skyDome_->Load();
 
-	// UI“o˜^
+	// UIç™»éŒ²
 	auto& ui = SceneManager::GetInstance().GetUIController();
 	ui.AddImage(NAME_UI_INFO, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::IMAGE_INFO)
 		, { Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y }, UI_SCALE_INFO);
@@ -115,7 +123,7 @@ void GameScene::Load(void)
 
 void GameScene::Initialize(void)
 {
-	// ƒtƒHƒOŠ„‚è“–‚Ä
+	// ãƒ•ã‚©ã‚°å‰²ã‚Šå½“ã¦
 	constexpr COLOR_U8 FOG_COLOR = { 0, 0, 0 };
 	constexpr float FOG_POS_START = 1000.0f;
 	constexpr float FOG_POS_END = 1500.0f;
@@ -129,17 +137,27 @@ void GameScene::Initialize(void)
 	
 	stage_->Initialize();
 
-	// ƒXƒe[ƒWƒ‚ƒfƒ‹‚ÌƒRƒ‰ƒCƒ_[‚ğƒLƒƒƒ‰ƒNƒ^[‚É“o˜^
+	// ã‚¹ãƒ†ãƒ¼ã‚¸ãƒ¢ãƒ‡ãƒ«ã®ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚’ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã«ç™»éŒ²
 	player_->AddHitCollider(stage_->GetOwnCollider(0));
 	boss_->AddHitCollider(stage_->GetOwnCollider(0));
 
-	// ‘Šè‚ÌUŒ‚”ÍˆÍ‚ğæ“¾
+	// ç›¸æ‰‹ã®æ”»æ’ƒç¯„å›²ã‚’å–å¾—
 	player_->AddHitCollider(boss_->GetOwnCollider(static_cast<int>(CharaBase::COLLIDER_TYPE::ATTACK_AREA)));
 	boss_->AddHitCollider(player_->GetOwnCollider(static_cast<int>(CharaBase::COLLIDER_TYPE::ATTACK_AREA)));
 
 	skyDome_->Initialize();
 
-	// ƒJƒƒ‰“o˜^
+	// å½±ã®åˆæœŸåŒ–
+	VECTOR lightDir = UtilityMath::VNormalize(SceneManager::LIGHT_DIR);
+	constexpr int SHADOW_RESOLUSION = 2048;
+	shadowMap_ = MakeShadowMap(SHADOW_RESOLUSION, SHADOW_RESOLUSION);
+	SetShadowMapLightDirection(shadowMap_, lightDir);
+	SetShadowMapDrawArea(shadowMap_, SHADOW_AREA_MIN, SHADOW_AREA_MAX);
+
+	// æ·±åº¦ãƒã‚¤ã‚¢ã‚¹å¾®èª¿æ•´(ç¸æ¨¡æ§˜ãŒå‡ºã‚‹å ´åˆã«èª¿æ•´)
+	SetShadowMapAdjustDepth(shadowMap_, 0.0005f);
+
+	// ã‚«ãƒ¡ãƒ©ç™»éŒ²
 	Camera& camera = SceneManager::GetInstance().GetCamera();
 	camera.SetFollow(&player_->GetTransform());
 	camera.SetCameraMode(Camera::MODE::FOLLOW);
@@ -155,15 +173,14 @@ void GameScene::Initialize(void)
 	ui.GetUI(Boss::NAME_STAMINA_BER)->SetVisible(false);
 
 
-	// ‰‰oŠÔŠ„‚è“–‚Ä
+	// æ¼”å‡ºæ™‚é–“å‰²ã‚Šå½“ã¦
 	camera.Update();
 	SceneManager::GetInstance().SetPerformTime(TIME_PERFORM_PREMOVIE);
 
-	// ƒVƒF[ƒ_‰Šú‰»
+	// ã‚·ã‚§ãƒ¼ãƒ€åˆæœŸåŒ–
 	InitShader();
 
-	// ‰Šúƒ‚[ƒh
-	mode_ = MODE::MAIN;
+	// åˆæœŸãƒ¢ãƒ¼ãƒ‰
 	gameState_ = INIT_GAME_STATE;
 
 	constexpr VECTOR PERFORM_TO_POS = { 0.0f, 67.5f, 425.0f };
@@ -173,7 +190,7 @@ void GameScene::Initialize(void)
 
 void GameScene::InitShader(void)
 {
-	// ƒQ[ƒ€ƒI[ƒo[‚ÌƒKƒ‰ƒX”jÓƒ|ƒXƒgƒGƒtƒFƒNƒg‰Šú‰»
+	// ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼æ™‚ã®ã‚¬ãƒ©ã‚¹ç ´ç •ãƒã‚¹ãƒˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆåˆæœŸåŒ–
 	postEffectScreen_ = MakeScreen(
 		Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y, true);
 	gameOverCaptureScreen_ = MakeScreen(
@@ -195,8 +212,9 @@ void GameScene::InitShader(void)
 
 void GameScene::Update(void)
 {
-	// ƒV[ƒ“‘JˆÚ
-	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PAUSE))
+	// ã‚·ãƒ¼ãƒ³é·ç§»
+	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PAUSE)
+		&& gameState_ != GAME_STATE::GAME_OVER && gameState_ != GAME_STATE::GAME_CLEAR)
 	{
 		SceneManager::GetInstance().PushScene(std::make_unique<PauseScene>());
 		return;
@@ -248,13 +266,23 @@ void GameScene::Update(void)
 
 void GameScene::Draw(void)
 {
-	// ”wŒi
+	// èƒŒæ™¯
 	skyDome_->Draw();
+
 	stage_->Draw();
+
+	// å½±é©å¿œ
+	ShadowMap_DrawSetup(shadowMap_);
+	player_->SetIsShadowPass(true);
+
 	player_->Draw();
 	boss_->Draw();
 
-	// ƒV[ƒ“‘JˆÚ(ƒQ[ƒ€ƒI[ƒo[‚Í•¶šE•‘Ñ‚ğ•`‰æ‚¹‚¸‘S‰æ–ÊƒKƒ‰ƒX”jÓ‚Ì‚İ‚É‚·‚é)
+	player_->SetIsShadowPass(false);
+	// å½±é©å¿œçµ‚äº†
+	ShadowMap_DrawEnd();
+
+	// ã‚·ãƒ¼ãƒ³é·ç§»(ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼æ™‚ã¯æ–‡å­—ãƒ»é»’å¸¯ã‚’æç”»ã›ãšå…¨ç”»é¢ã‚¬ãƒ©ã‚¹ç ´ç •ã®ã¿ã«ã™ã‚‹)
 	if (gameState_ == GAME_STATE::PERFORMANCE || gameState_ == GAME_STATE::GAME_CLEAR)
 	{
 		constexpr int MOVIE_SIZE = 65;
@@ -266,48 +294,22 @@ void GameScene::Draw(void)
 
 		if (gameState_ == GAME_STATE::GAME_CLEAR)
 		{
-			DrawString(Application::SCREEN_HALF_X - 100, Application::SCREEN_SIZE_Y - 50, "¡AŸˆ‚ÉA‰ä‚ª“¹ê¶ƒ}ƒŒƒ^ƒŠ", 0x55ff55);
+			DrawString(Application::SCREEN_HALF_X - 100, Application::SCREEN_SIZE_Y - 50, "ä»Šã€æ­¤å‡¦ã«ã€æˆ‘ãŒé“å ´ç”Ÿãƒãƒ¬ã‚¿ãƒª", 0x55ff55);
 		}
 	}
-
-#ifdef _DEBUG
-	else if (gameState_ == GAME_STATE::GAME_ACTIVE)
-	{
-		boss_->DrawDebug();
-		player_->DrawDebug();
-	}
-
-	SceneManager::GetInstance().GetCamera().DrawDebug();
-
-	if (ImGui::Begin("Sword / Scabbard"))
-	{
-		if (player_)
-		{
-			player_->DrawSwordImGui();
-		}
-		ImGui::Separator();
-
-		if (boss_)
-		{
-			boss_->DrawSwordImGui();
-		}
-	}
-	ImGui::End();
-#endif
 
 	int mainScreen = SceneManager::GetInstance().GetMainScreen();
 
-	// ƒQ[ƒ€ƒI[ƒo[‚ÌƒKƒ‰ƒX”jÓƒ|ƒXƒgƒGƒtƒFƒNƒg
+	// ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼æ™‚ã®ã‚¬ãƒ©ã‚¹ç ´ç •ãƒã‚¹ãƒˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆ
 	if (gameState_ == GAME_STATE::GAME_OVER
 		&& shatterMaterial_
 		&& shatterRenderer_ 
 		&& postEffectScreen_ != -1)
 	{
-		// Œ‚”juŠÔ‚Ì‰æ–Ê‚ğ1“x‚¾‚¯ƒLƒƒƒvƒ`ƒƒ‚µA”ò‚ÑU‚éƒKƒ‰ƒX”j•Ğ‚ÌƒeƒNƒXƒ`ƒƒ‚Æ‚µ‚Ä•Û‚·‚é
+		// æ’ƒç ´ç¬é–“ã®ç”»é¢ã‚’1åº¦ã ã‘ã‚­ãƒ£ãƒ—ãƒãƒ£ã—ã€é£›ã³æ•£ã‚‹ã‚¬ãƒ©ã‚¹ç ´ç‰‡ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ã¨ã—ã¦ä¿æŒã™ã‚‹
 		if (!isCapturedGameOver_ && gameOverCaptureScreen_ != -1)
 		{
 			SetDrawScreen(gameOverCaptureScreen_);
-			ClearDrawScreen();
 			DrawGraph(0, 0, mainScreen, false);
 			SetDrawScreen(mainScreen);
 			isCapturedGameOver_ = true;
@@ -320,7 +322,7 @@ void GameScene::Draw(void)
 		shatterMaterial_->SetConstBuf(1, { gameOverSeed_, SHATTER_BLOOD_SCALE, 0.0f, 0.0f });
 
 		SetDrawScreen(postEffectScreen_);
-		ClearDrawScreen();
+
 		shatterRenderer_->Draw();
 
 		SetDrawScreen(mainScreen);
@@ -328,16 +330,47 @@ void GameScene::Draw(void)
 		return;
 	}
 
-	// ƒ|ƒXƒgƒGƒtƒFƒNƒg(ƒ‚ƒmƒNƒ)
-	//-----------------------------------------
-	if (mode_ < MODE::MONO) { return; }
-	
-	//SetDrawScreen(postEffectScreen_);
+	// å½±ãƒãƒƒãƒ—ã‚’ã‚¹ãƒ­ãƒƒãƒˆ0ã«é©ç”¨
+	SetUseShadowMap(0, shadowMap_);
+	{
+		stage_->Draw();
+		player_->Draw();
+		boss_->Draw();
+	}
+	// å½±ãƒãƒƒãƒ—ã®é©ç”¨ã‚’è§£é™¤
+	SetUseShadowMap(0, -1);
 
-	// ‰æ–Ê‚ğ‰Šú‰»
-	ClearDrawScreen();
+#ifdef _DEBUG
+	if (!(gameState_ == GAME_STATE::PERFORMANCE || gameState_ == GAME_STATE::GAME_CLEAR)
+		&& gameState_ == GAME_STATE::GAME_ACTIVE)
+	{
+		boss_->DrawDebug();
+		player_->DrawDebug();
+	}
 
-	// ‰æ–ÊƒVƒF[ƒ_[‚ğ”½‰f
+	SceneManager::GetInstance().GetCamera().DrawDebug();
+
+	if (SceneManager::GetInstance().GetIsDebugMode())
+	{
+		// ImGUIèª¿æ•´ã®æç”»
+		if (ImGui::Begin("Sword / Scabbard"))
+		{
+			if (player_)
+			{
+				player_->DrawSwordImGui();
+			}
+			ImGui::Separator();
+
+			if (boss_)
+			{
+				boss_->DrawSwordImGui();
+			}
+		}
+		ImGui::End();
+	}
+#endif
+
+	// ç”»é¢ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚’åæ˜ 
 	SetShaderScreen();
 }
 
@@ -351,8 +384,8 @@ void GameScene::Collision(void)
 
 	if (UtilityCollision::IsHitCapsuleToCapsule(*playerAttack, *bossCapsule))
 	{
-		// ƒvƒŒƒCƒ„[‚ÌUŒ‚
-		boss_->SetDamage(player_->GetAttackPower(), 0);
+		// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æ”»æ’ƒ
+		boss_->SetDamage(player_->GetAttackPower(), boss_->GetAttackPowerStamina());
 		player_->ResetColliderAttackArea();
 		player_->ActiveActionHitStop();
 		SoundManager::GetInstance().Play(SoundManager::SRC::SE_SWORD_LIGHT, false);
@@ -365,16 +398,18 @@ void GameScene::Collision(void)
 	{
 		if (player_->IsActiveDodge())
 		{
+			// å›é¿ã§æ•µã®æ”»æ’ƒãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’å—ã‘ãªã‹ã£ãŸå ´åˆã€å›é¿ç„¡æ•µä¸­ã®ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼æ®‹åƒé ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ã‚’æœ‰åŠ¹åŒ–
+			player_->ActivateDodgeAfterimage();
 			return;
 		}
 
-		// “G‚ÌUŒ‚
-		player_->SetDamage(boss_->GetAttackPower(), 0);
+		// æ•µã®æ”»æ’ƒ
+		player_->SetDamage(boss_->GetAttackPower(), boss_->GetAttackPowerStamina());
 		boss_->ResetColliderAttackArea();
 
 		if (player_->IsActiveParry())
 		{
-			// ó‚¯—¬‚µ¬Œ÷A“G‚ğƒXƒ^ƒ“
+			// å—ã‘æµã—æˆåŠŸæ™‚ã€æ•µã‚’ã‚¹ã‚¿ãƒ³
 			boss_->SetStanTime(STAN_TIME);
 			boss_->GetActionPattern()->GetAnimation()->SetIsChangeReverse();
 			return;
@@ -386,19 +421,19 @@ void GameScene::Collision(void)
 
 void GameScene::UpdateStatePerformance(void)
 {
-	// ƒQ[ƒ€ó‘Ô‚É‘JˆÚ
+	// ã‚²ãƒ¼ãƒ çŠ¶æ…‹ã«é·ç§»
 	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::SELECT_DECISION)
 		|| !SceneManager::GetInstance().IsActivePerformance())
 	{
 		SceneManager::GetInstance().SetPerformTime(0.0f);
 
-		// ‰‰oI—¹Aó‘Ô‘JˆÚ
+		// æ¼”å‡ºçµ‚äº†æ™‚ã€çŠ¶æ…‹é·ç§»
 		gameState_ = GAME_STATE::GAME_ACTIVE;
 
-		// ƒJƒƒ‰‚ğƒvƒŒƒCƒ„[‚É’Ç]
+		// ã‚«ãƒ¡ãƒ©ã‚’ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«è¿½å¾“
 		SceneManager::GetInstance().GetCamera().SetCameraMode(Camera::MODE::FOLLOW);
 
-		// BGMÄ¶
+		// BGMå†ç”Ÿ
 		SoundManager::GetInstance().StopAllChoice(true);
 		SoundManager::GetInstance().Play(SoundManager::SRC::BGM_GAME, true);
 	}
@@ -406,7 +441,7 @@ void GameScene::UpdateStatePerformance(void)
 
 void GameScene::UpdateStateGameActive(void)
 {
-	// ‰‰o’†‚Íˆ—I—¹
+	// æ¼”å‡ºä¸­ã¯å‡¦ç†çµ‚äº†
 	if (SceneManager::GetInstance().IsActivePerformance()) { return; }
 
 	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::CAMERA_LOCKON))
@@ -473,18 +508,18 @@ void GameScene::SetShaderScreen(void)
 	/*
 	monoRenderer_->Draw();
 
-	// ƒƒCƒ“‚É–ß‚·
+	// ãƒ¡ã‚¤ãƒ³ã«æˆ»ã™
 	SetDrawScreen(mainScreen);
 	DrawGraph(0, 0, postEffectScreen_, false);
 	//-----------------------------------------
 
-	// ƒ|ƒXƒgƒGƒtƒFƒNƒg(‘–¸ü)
+	// ãƒã‚¹ãƒˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆ(èµ°æŸ»ç·š)
 	//-----------------------------------------
 	if (mode_ < MODE::SCAN) { return; }
 
 	SetDrawScreen(postEffectScreen_);
 
-	// ‰æ–Ê‚ğ‰Šú‰»
+	// ç”»é¢ã‚’åˆæœŸåŒ–
 	ClearDrawScreen();
 
 	scanMaterial_->SetConstBuf(
@@ -493,41 +528,41 @@ void GameScene::SetShaderScreen(void)
 	);
 	scanRenderer_->Draw();
 
-	// ƒƒCƒ“‚É–ß‚·
+	// ãƒ¡ã‚¤ãƒ³ã«æˆ»ã™
 	SetDrawScreen(mainScreen);
 	DrawGraph(0, 0, postEffectScreen_, false);
 	//-----------------------------------------
 
 
-	// ƒ|ƒXƒgƒGƒtƒFƒNƒg(ƒŒƒ“ƒY‚Ì˜c‚İ)
+	// ãƒã‚¹ãƒˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆ(ãƒ¬ãƒ³ã‚ºã®æ­ªã¿)
 	//-----------------------------------------
 	if (mode_ < MODE::LENS) { return; }
 
 	SetDrawScreen(postEffectScreen_);
 
-	// ‰æ–Ê‚ğ‰Šú‰»
+	// ç”»é¢ã‚’åˆæœŸåŒ–
 	ClearDrawScreen();
 
 	lensRenderer_->Draw();
 
-	// ƒƒCƒ“‚É–ß‚·
+	// ãƒ¡ã‚¤ãƒ³ã«æˆ»ã™
 	SetDrawScreen(mainScreen);
 	DrawGraph(0, 0, postEffectScreen_, false);
 	//-----------------------------------------
 
 
-	// ƒ|ƒXƒgƒGƒtƒFƒNƒg(ƒrƒlƒbƒg)
+	// ãƒã‚¹ãƒˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆ(ãƒ“ãƒãƒƒãƒˆ)
 	//-----------------------------------------
 	if (mode_ < MODE::VINE) { return; }
 
 	SetDrawScreen(postEffectScreen_);
 
-	// ‰æ–Ê‚ğ‰Šú‰»
+	// ç”»é¢ã‚’åˆæœŸåŒ–
 	ClearDrawScreen();
 
 	vineRenderer_->Draw();
 
-	// ƒƒCƒ“‚É–ß‚·
+	// ãƒ¡ã‚¤ãƒ³ã«æˆ»ã™
 	SetDrawScreen(mainScreen);
 	DrawGraph(0, 0, postEffectScreen_, false);
 	//-----------------------------------------

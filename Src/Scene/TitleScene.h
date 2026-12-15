@@ -4,6 +4,8 @@
 #include "../Object/Common/Transform.h"
 
 class TitleSwordAura;
+class TitleStageBlood;
+class TitleFogEffect;
 
 class TitleScene : public SceneBase
 {
@@ -28,6 +30,10 @@ private:
 
 	// タイトル背景のステージ
 	Transform stage_;
+	std::unique_ptr<TitleStageBlood> stageBlood_ = nullptr;
+
+	// タイトル画面全体を覆う赤黒い霧ポストエフェクト
+	std::unique_ptr<TitleFogEffect> fogEffect_ = nullptr;
 
 	// 剣の調整用パラメータ
 	VECTOR swordPos_ = {};

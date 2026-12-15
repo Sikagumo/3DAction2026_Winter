@@ -1,8 +1,5 @@
 #pragma once
 #include "../ActorBase.h"
-#include "../../../Common/Vector2.h"
-#include "../../Action/ActionPatternController.h"
-#include "../../../Utility/UtilityMath.h"
 #include <memory>
 #include <functional>
 
@@ -32,7 +29,11 @@ public:
 
 	virtual void SetDamage(int damageHp, int damageStamina) = 0;
 
+	/// @brief 攻撃力取得
 	int GetAttackPower(void)const { return curAttackPower_; };
+
+	/// @brief スタミナ減少値取得
+	int GetAttackPowerStamina(void)const { return curAttackPowerStamina_; };
 
 	int GetHp(void)const { return hp_; };
 
@@ -68,8 +69,6 @@ protected:
 	Transform sword_;         // 刀
 	Transform swordScabbard_; // 刀の鞘
 
-	int shadowHandle_ = -1;
-
 	int hp_ = 0;
 	int stamina_ = 0;
 
@@ -81,6 +80,7 @@ protected:
 	float curSpeed_ = 0.0f;
 
 	int curAttackPower_ = 0;
+	int curAttackPowerStamina_ = 0;
 
 	float moveSpeed_ = 0.0f;
 
@@ -95,6 +95,7 @@ protected:
 	float timeDodge_    = 0.0f; // 回避時間
 	float timeDodgeMax_ = 0.0f; // 回避最大時間
 	float termDodge_    = 0.0f;
+	VECTOR dodgeMove_;            // 今フレームの回避移動量
 
 	// 移動前の座標
 	VECTOR prevPos_;
@@ -119,8 +120,8 @@ protected:
 	virtual void UpdateProcess(void) = 0;
 
 	/// @brief 描画処理
-	virtual void DrawPre(void)override; // モデルよりも先に描画
-	void DrawLate(void)override;        // モデルよりも後に描画
+	virtual void DrawPre(void)override;  // モデルよりも先に描画
+	virtual void DrawLate(void)override; // モデルよりも後に描画
 
 	/// @brief 移動無効処理
 	void ResetMove(void);
@@ -139,9 +140,6 @@ protected:
 	void CollisionGravity(void);
 	void CollisionCapsule(void);
 	virtual void CollisionReserve(void) {};
-
-	// 影描画
-	void DrawShadowRound(void);
 
 	virtual void UpdateSwordParam(void) {};
 

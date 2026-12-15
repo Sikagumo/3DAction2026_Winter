@@ -22,6 +22,8 @@ public:
 		TITLE,
 		GAME
 	};
+
+	static constexpr VECTOR LIGHT_DIR = { 0.3f, -0.7f, 0.8f };
 	
 	/// @brief インスタンス処理
 	static void CreateInstance(void);

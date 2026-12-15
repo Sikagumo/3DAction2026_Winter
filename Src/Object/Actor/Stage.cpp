@@ -10,9 +10,24 @@
 
 namespace
 {
+	constexpr float STAGE_MIN_X = -700.0f;
+	constexpr float STAGE_MAX_X = 700.0f;
+	constexpr float STAGE_MIN_Z = -700.0f;
+	constexpr float STAGE_MAX_Z = 700.0f;
+	constexpr float STAGE_VIEW_POS_Y = 20.0f;
+
 	constexpr float MODEL_SCALE = 0.85f;
 	constexpr float LOCAL_ROT_Y = 0.0f;
 	constexpr VECTOR MODEL_POSITION = { 0.0f, 2.5f, 0.0f };
+
+	// XZïΩñ ÇÃéläpå`Çê¸Ç≈ï`Ç≠
+	void DrawBoxLines(float minX, float maxX, float minZ, float maxZ, float y, unsigned int color)
+	{
+		DrawLine3D(VGet(minX, y, minZ), VGet(maxX, y, minZ), color);
+		DrawLine3D(VGet(maxX, y, minZ), VGet(maxX, y, maxZ), color);
+		DrawLine3D(VGet(maxX, y, maxZ), VGet(minX, y, maxZ), color);
+		DrawLine3D(VGet(minX, y, maxZ), VGet(minX, y, minZ), color);
+	}
 };
 
 Stage::Stage(std::unique_ptr<Player>& player)
@@ -46,11 +61,14 @@ void Stage::InitTransform(void)
 
 void Stage::InitCollider(void)
 {
-    MV1SetupCollInfo(collisionTransform_.modelId);
+	MV1SetupCollInfo(collisionTransform_.modelId);
 
-    ColliderModel* colModel = new ColliderModel(ColliderBase::TAG::STAGE, &collisionTransform_);
+	ColliderModel* colModel = new ColliderModel(ColliderBase::TAG::STAGE, &collisionTransform_);
 
-    ownColliders_.emplace(0, colModel);
+	// à⁄ìÆÇ≈Ç´ÇÈîÕàÕ
+	colModel->SetBoundsXZ(STAGE_MIN_X, STAGE_MAX_X, STAGE_MIN_Z, STAGE_MIN_Z);
+
+	ownColliders_.emplace(0, colModel);
 }
 
 void Stage::InitAnimation(void)
@@ -65,12 +83,33 @@ void Stage::Update(void)
 {
 }
 
+void Stage::DrawCollision(void)
+{
+	if (collisionTransform_.modelId != -1)
+	{
+		MV1DrawModel(collisionTransform_.modelId);
+	}
+}
+
 void Stage::DrawLate(void)
 {
 #ifdef _DEBUG
     if (SceneManager::GetInstance().GetIsDebugMode())
     {
         MV1DrawModel(collisionTransform_.modelId);
+
+		const ColliderModel* col = dynamic_cast<const ColliderModel*>(GetOwnCollider(0));
+        if (col != nullptr && col->GetBoundsXZ().isValid)
+        {
+            const auto& b = col->GetBoundsXZ();
+            const float y = 5.0f;           // è∞ÇÃçÇÇ≥Ç…çáÇÌÇπÇÈ
+            const float margin = 18.0f;     // ÉLÉÉÉâÇÃîºåa(PlayerData.csvÇÃíl)
+
+            // ê‘: ê›íËÇµÇΩîÕàÕ / óŒ: îºåaÇà¯Ç¢ÇΩÅAé¿ç€Ç…ìÆÇØÇÈîÕàÕ
+            DrawBoxLines(b.minX, b.maxX, b.minZ, b.maxZ, y, GetColor(255, 0, 0));
+            DrawBoxLines(b.minX + margin, b.maxX - margin
+                       , b.minZ + margin, b.maxZ - margin, y, GetColor(0, 255, 0));
+        }
     }
 #endif
 }

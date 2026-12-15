@@ -45,7 +45,7 @@ void Application::Initialize(void)
 	SetWindowIconID(IDI_ICON1);
 
 #ifdef _DEBUG
-	ChangeWindowMode(FALSE);
+	ChangeWindowMode(TRUE);
 #else
 	ChangeWindowMode(FALSE);
 #endif

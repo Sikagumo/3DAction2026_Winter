@@ -23,11 +23,9 @@
 
 namespace
 {
-	constexpr SceneManager::SCENE_ID START_SCENE = SceneManager::SCENE_ID::TITLE;
+	constexpr SceneManager::SCENE_ID START_SCENE = SceneManager::SCENE_ID::GAME;
 
 	constexpr COLOR_U8 COLOR_BACK = { 0, 0, 0 };
-
-	constexpr VECTOR LIGHT_DIR = { 0.3f, -0.7f, 0.8f };
 
 	constexpr COLOR_U8 COLOR_FOG = { 0, 0, 0 };
 	constexpr float FOG_START = 25000.0f;

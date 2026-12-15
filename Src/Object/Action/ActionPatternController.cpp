@@ -10,7 +10,7 @@ ActionPatternController::ActionPatternController(int modelId)
     : animation_(std::make_unique<AnimationController>(modelId))
     , action_(std::make_unique<ActionController>(animation_))
     , curActionParam_(ActionParam())
-    , updateFunc_([this]() { UpdateMotionNone(); })
+    , updateFunc_([this](void) { UpdateMotionNone(); })
 {
 }
 
@@ -19,8 +19,15 @@ void ActionPatternController::Update(void)
     // 行動更新
     action_->Update();
 
-    if (curPatternState_ == -1) { return; }
+    // 行動パターン更新
+    if (curPatternState_ != -1)
+    {
+        UpdatePattern();
+    }
+}
 
+void ActionPatternController::UpdatePattern(void)
+{
     prePatternState_ = curPatternState_;
 
     // 経過時間の取得
@@ -43,6 +50,8 @@ void ActionPatternController::UpdateMotionActive(void)
         if (isActiveAction_)
         {
             bool temp = action_->IsActiveInput();
+
+            // 行動が終了しているか入力する行動で入力時
             if ((curActionParam_.nextStateTime <= 0.0f
                 && action_->IsActionEnd())
                 || (curActionParam_.isInputAction
@@ -75,6 +84,7 @@ void ActionPatternController::UpdateMotionEnd(void)
 {
     bool isMotionReset = true;
 
+
     for (auto& flag : curNextActionFlagFunc_)
     {
         if (!flag.second()) { continue; }
@@ -82,30 +92,31 @@ void ActionPatternController::UpdateMotionEnd(void)
         // モーションはリセットせずに次の行動に遷移
         ActiveActionPattern(flag.first);
         isMotionReset = false;
-
         break;
+    }
+
+    // 入力待ち行動で行動終了していないときは処理終了
+    if (curActionParam_.isInputAction
+        && curActionParam_.nextStateTime > 0.0f)
+    {
+        return;
     }
 
     if (isMotionReset)
     {
-        // 入力待ち行動で行動終了していないときは処理終了
-        if (curActionParam_.isInputAction
-            && curActionParam_.nextStateTime > 0.0f)
-        { return; }
-
         // 遷移条件に引っかからなかったらモーション停止
         ResetMotion();
     }
 }
 
 ActionPatternController::ActionParam ActionPatternController::CreateActionPatternParam(
-    const std::string& actionName, int animationNum, float activeTiming, float nextStateTime, bool isInputAction)
+    const std::string& actionName, int animationNum, float nextStateTime, float activeTiming, bool isInputAction)
 {
     // 行動パターン情報生成
     ActionParam param;
-    param.actionName = actionName;
+    param.actionName    = actionName;
     param.animationType = animationNum;
-    param.activeTiming = activeTiming;
+    param.activeTiming  = activeTiming;
     param.nextStateTime = nextStateTime;
     param.isInputAction = isInputAction;
     return param;
@@ -154,7 +165,7 @@ void ActionPatternController::ActiveActionPattern(int typePattern)
     curNextActionFlagFunc_ = patternList_.at(typePattern)->nextActionFlagFunc;
 
     // 有効状態に遷移
-    updateFunc_ = [this]() { UpdateMotionActive(); };
+    updateFunc_ = [this](void) { UpdateMotionActive(); };
 }
 
 void ActionPatternController::ResetMotion(void)
@@ -167,8 +178,10 @@ void ActionPatternController::ResetMotion(void)
     curPatternNum_  = 0;
     isActiveAction_ = false;
 
+    action_->ResetAction();
+
     // 無効状態に遷移
-    updateFunc_ = [this]() { UpdateMotionNone(); };
+    updateFunc_ = [this](void) { UpdateMotionNone(); };
 }
 
 bool ActionPatternController::GetIsActiveMotionEnd(void) const
@@ -203,7 +216,7 @@ void ActionPatternController::ChangePatternNum(void)
     if (curPatternNum_ >= PATTERN_SIZE)
     {
         // 行動パターン終了時、終了状態に遷移
-        updateFunc_ = [this]() { UpdateMotionEnd(); };
+        updateFunc_ = [this](void) { UpdateMotionEnd(); };
     }
 }
 

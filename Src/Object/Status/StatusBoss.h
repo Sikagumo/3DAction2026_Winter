@@ -28,7 +28,6 @@ public:
 		NAME,           // モーション名
 
 		TIME_ACTIVE,    // 有効時間
-		TIME_END,       // 後隙時間
 		TIME_TIMING_ACTIVE,  // 有効のタイミング
 
 		ANIMATION_SPEED,      // モーションアニメーション速度
@@ -45,8 +44,6 @@ public:
 
 		float timeActive = 0.0f;
 
-		float timeEnd = 0.0f;
-
 		float timeTimingActive = 0.0f;
 
 		float animationSpeed = 0.0f;
@@ -57,7 +54,7 @@ public:
 		int attackPower = 0;
 
 		// スタミナへの攻撃力
-		int attackStaminaPower = 0;
+		int attackPowerStamina = 0;
 	};
 
 
@@ -70,12 +67,11 @@ public:
 
 		action.actionName = loadString[static_cast<int>(ACTION_PARAM::NAME)];
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_ACTIVE)], action.timeActive, 0.0f);
-		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_END)], action.timeEnd, 0.0f);
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_TIMING_ACTIVE)], action.timeTimingActive, 0.0f);
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::ANIMATION_SPEED)], action.animationSpeed, 0.0f);
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::ATTACK_RADIUS)], action.attackRadius, 0.0f);
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::ATTACK_POWER)], action.attackPower, 0);
-		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::ATTACK_POWER_STAMINA)], action.attackStaminaPower, 0);
+		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::ATTACK_POWER_STAMINA)], action.attackPowerStamina, 0);
 		action_.emplace(action.actionName, action);
 	}
 	

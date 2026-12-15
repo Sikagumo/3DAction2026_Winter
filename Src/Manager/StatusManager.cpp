@@ -338,7 +338,6 @@ bool StatusManager::ReadBinaryPlayerAction(BinaryReader& reader, StatusPlayer& p
 			reader.ReadString(action.actionName) &&
 			reader.Read(action.timeActive) &&
 			reader.Read(action.timeInput) &&
-			reader.Read(action.timeEnd) &&
 			reader.Read(action.timeHitStop) &&
 			reader.Read(action.timeTimingActive) &&
 			reader.Read(action.animationSpeed);
@@ -409,12 +408,11 @@ bool StatusManager::ReadBinaryBossAction(BinaryReader& reader, StatusBoss& boss)
 			reader.Read(type) &&
 			reader.ReadString(action.actionName) &&
 			reader.Read(action.timeActive) &&
-			reader.Read(action.timeEnd) &&
 			reader.Read(action.timeTimingActive) &&
 			reader.Read(action.animationSpeed) &&
 			reader.Read(action.attackRadius) &&
 			reader.Read(action.attackPower) &&
-			reader.Read(action.attackStaminaPower);
+			reader.Read(action.attackPowerStamina);
 			
 		if (!IS_OK) { return false; }
 
@@ -538,7 +536,6 @@ void StatusManager::WritePlayerAction(std::ofstream& ofs) const
 		WriteString(ofs, param.actionName);
 		WriteValue(ofs, param.timeActive);
 		WriteValue(ofs, param.timeInput);
-		WriteValue(ofs, param.timeEnd);
 		WriteValue(ofs, param.timeHitStop);
 		WriteValue(ofs, param.timeTimingActive);
 		WriteValue(ofs, param.animationSpeed);
@@ -592,12 +589,11 @@ void StatusManager::WriteBossAction(std::ofstream& ofs) const
 		WriteValue(ofs, empty);
 		WriteString(ofs, param.actionName);
 		WriteValue(ofs, param.timeActive);
-		WriteValue(ofs, param.timeEnd);
 		WriteValue(ofs, param.timeTimingActive);
 		WriteValue(ofs, param.animationSpeed);
 		WriteValue(ofs, param.attackRadius);
 		WriteValue(ofs, param.attackPower);
-		WriteValue(ofs, param.attackStaminaPower);
+		WriteValue(ofs, param.attackPowerStamina);
 	}
 }
 

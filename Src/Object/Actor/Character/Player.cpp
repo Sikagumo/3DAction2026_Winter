@@ -1,4 +1,4 @@
-#include "../../../Application.h"
+ï»¿#include "../../../Application.h"
 #include "../../../Manager/ResourceManager.h"
 #include "../../../Manager/SoundManager.h"
 #include "../../../Utility/UtilityMath.h"
@@ -45,53 +45,53 @@ namespace
 	constexpr VECTOR START_POS = { 0.0f, 0.0f, 0.0f };
 	const float ATTACK_RADIUS = 18.5f;
 
-	// ƒ[ƒJƒ‹ˆÊ’u
+	// ãƒ­ãƒ¼ã‚«ãƒ«ä½ç½®
 	constexpr VECTOR LOCAL_POS_SWORD    = { 0.0f, 0.0f, 0.0f };
 	constexpr VECTOR LOCAL_POS_SWORD_ACTIVE = { 0.0f, 5.0f, -1.5f };
 	constexpr VECTOR LOCAL_POS_SCABBARD = { 7.5f, -6.0f, -3.5f };
 
-	// ƒ[ƒJƒ‹Šp“x
-	constexpr VECTOR LOCAL_ROT_SWORD        = { 0.0f, 0.0f, 0.0f };       // “(”[“)
-	constexpr VECTOR LOCAL_ROT_SWORD_ACTIVE = { 5.0f, 0.0f, -90.0f };     // “(—LŒø)
-	constexpr VECTOR LOCAL_ROT_SCABBARD     = { 287.5f, 200.0f, 180.0f }; // â
+	// ãƒ­ãƒ¼ã‚«ãƒ«è§’åº¦
+	constexpr VECTOR LOCAL_ROT_SWORD        = { 0.0f, 0.0f, 0.0f };       // åˆ€(ç´åˆ€æ™‚)
+	constexpr VECTOR LOCAL_ROT_SWORD_ACTIVE = { 5.0f, 0.0f, -90.0f };     // åˆ€(æœ‰åŠ¹æ™‚)
+	constexpr VECTOR LOCAL_ROT_SCABBARD     = { 287.5f, 200.0f, 180.0f }; // é˜
 
-	// HPƒo[
+	// HPãƒãƒ¼
 	constexpr Vector2 HP_POS = { 225, Application::SCREEN_SIZE_Y - 75 };
 	constexpr float HP_SCALE = 0.15f;
 	constexpr float HP_RATE_LEFT = 0.1f;
 	constexpr float HP_RATE_RIGHT = 0.8f;
 
-	// Œ•‚ÌˆÊ’u‚ÌƒtƒŒ[ƒ€
+	// å‰£ã®ä½ç½®ã®ãƒ•ãƒ¬ãƒ¼ãƒ 
 	constexpr int FRAME_NUM_SWORD = 20;
 
-	// Õ“Ë”»’è—pü•ªŠJn
+	// è¡çªåˆ¤å®šç”¨ç·šåˆ†é–‹å§‹
 	constexpr VECTOR COL_LINE_START_LOCAL_POS = { 0.0f, 80.0f, 0.0f };
 
-	// Õ“Ë”»’è—pü•ªI—¹
+	// è¡çªåˆ¤å®šç”¨ç·šåˆ†çµ‚äº†
 	constexpr VECTOR COL_LINE_END_LOCAL_POS = { -10.0f, -10.0f, 0.0f };
 
-	// Õ“Ë”»’è—pƒJƒvƒZƒ‹ã•”‹…‘Ì
+	// è¡çªåˆ¤å®šç”¨ã‚«ãƒ—ã‚»ãƒ«ä¸Šéƒ¨çƒä½“
 	constexpr VECTOR COL_CAPSULE_TOP_LOCAL_POS = { 0.0f, 75.0f, 0.0f };
 
-	// Õ“Ë”»’è—pƒJƒvƒZƒ‹‰º•”‹…‘Ì
+	// è¡çªåˆ¤å®šç”¨ã‚«ãƒ—ã‚»ãƒ«ä¸‹éƒ¨çƒä½“
 	constexpr VECTOR COL_CAPSULE_DOWN_LOCAL_POS = { 0.0f, 50.0f, 0.0f };
 
-	// UŒ‚ˆÊ’uƒ[ƒJƒ‹À•W
+	// æ”»æ’ƒä½ç½®ãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™
 	constexpr VECTOR COL_ATTACK_AREA_LOCAL_POS = { 0.0f, 77.5f, 0.0f };
 
 
-	// Õ“Ë”»’è—pƒJƒvƒZƒ‹‹…‘Ì”¼Œa
+	// è¡çªåˆ¤å®šç”¨ã‚«ãƒ—ã‚»ãƒ«çƒä½“åŠå¾„
 	constexpr float COL_CAPSULE_RADIUS = 20.0f;
 
 	constexpr float PARRY_TIME = 0.5f;
 
 	constexpr float DRAWING_ANIMATION_POINT = 0.5f;
 
-	// “ƒ‚ƒfƒ‹(Sword.mv1)‚Ìƒ[ƒJƒ‹‹óŠÔ‚É‚¨‚¯‚é‹O“¹ŠJn“_(’Õ•t‹ß)‚ÆI—¹“_(Ø‚Áæ)
+	// åˆ€ãƒ¢ãƒ‡ãƒ«(Sword.mv1)ã®ãƒ­ãƒ¼ã‚«ãƒ«ç©ºé–“ã«ãŠã‘ã‚‹è»Œé“é–‹å§‹ç‚¹(é”ä»˜è¿‘)ã¨çµ‚äº†ç‚¹(åˆ‡ã£å…ˆ)
 	constexpr VECTOR SWORD_TRAIL_LOCAL_ROOT = { 0.0f, 0.0f, -0.02f };
 	constexpr VECTOR SWORD_TRAIL_LOCAL_TIP  = { 0.0f, 0.0f, -0.365f };
 
-	/// @brief CSV—R—ˆ‚Ìƒpƒ‰ƒ[ƒ^‚ğs“®ƒRƒ“ƒgƒ[ƒ‰‚É•ÏŠ·
+	/// @brief CSVç”±æ¥ã®ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã‚’è¡Œå‹•ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ã«å¤‰æ›
 	ActionController::ActionParam ToControllerParam(
 		const std::unordered_map<std::string, StatusPlayer::ActionParam>& map,
 		std::string type)
@@ -100,9 +100,9 @@ namespace
 		if (it == map.end())
 		{
 #ifdef _DEBUG
-			assert((it == map.end()) + "\ns“®‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ‚Å‚µ‚½BGG\n");
+			assert((it == map.end()) + "\nè¡Œå‹•ãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“ã§ã—ãŸã€‚ï¼›ï¼›\n");
 #endif
-			return ActionController::ActionParam{};	// ‘S‚Ä0‚ÌƒtƒH[ƒ‹ƒoƒbƒN
+			return ActionController::ActionParam{};	// å…¨ã¦0ã®ãƒ•ã‚©ãƒ¼ãƒ«ãƒãƒƒã‚¯
 		}
 
 		const StatusPlayer::ActionParam& status = it->second;
@@ -111,9 +111,6 @@ namespace
 			.timeActive = status
 			.timeActive,
 			.timeActionTiming = status.timeTimingActive,
-			.timeEnd = status.timeEnd,
-			.timeStop = status.timeHitStop,
-			.timeInput = status.timeInput,
 		};
 	}
 };
@@ -133,7 +130,7 @@ void Player::ActiveActionHitStop(void)
 
 void Player::LoadPost(void)
 {
-	// ”ñ“¯Šúƒ[ƒh’†‚ÍŒ³ƒŠƒ\[ƒX‚Ì“Ç‚İ‚İ—\–ñ‚Ì‚İs‚¤
+	// éåŒæœŸãƒ­ãƒ¼ãƒ‰ä¸­ã¯å…ƒãƒªã‚½ãƒ¼ã‚¹ã®èª­ã¿è¾¼ã¿äºˆç´„ã®ã¿è¡Œã†
 	auto& res = ResourceManager::GetInstance();
 	res.LoadHandleId(ResourceManager::SRC::MODEL_PLAYER);
 	res.LoadHandleId(ResourceManager::SRC::MODEL_PLAYER_SWORD);
@@ -141,14 +138,14 @@ void Player::LoadPost(void)
 	res.LoadHandleId(ResourceManager::SRC::IMAGE_AURA_NOISE);
 	res.LoadHandleId(ResourceManager::SRC::IMAGE_AURA_VEIN);
 	
-	// HPƒo[
+	// HPãƒãƒ¼
 	SceneManager::GetInstance().GetUIController().
 		AddBer(NAME_HP_BER, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 1)
 			, HP_POS, HP_SCALE
 			, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 0)
 			, true, HP_RATE_LEFT, HP_RATE_RIGHT);
 
-	// ƒXƒ^ƒ~ƒiƒo[
+	// ã‚¹ã‚¿ãƒŸãƒŠãƒãƒ¼
 	SceneManager::GetInstance().GetUIController().
 		AddBer(NAME_STAMINA_BER, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_HP, 2)
 			, HP_POS, HP_SCALE
@@ -157,7 +154,7 @@ void Player::LoadPost(void)
 
 void Player::InitTransform(void)
 {
-	// “Eâ‚Ìƒ[ƒJƒ‹ˆÊ’u‚ÆŠp“x‚ğ‰Šú’l‚Å‰Šú‰»
+	// åˆ€ãƒ»é˜ã®ãƒ­ãƒ¼ã‚«ãƒ«ä½ç½®ã¨è§’åº¦ã‚’åˆæœŸå€¤ã§åˆæœŸåŒ–
 	swordLocalPos_ = LOCAL_POS_SWORD_ACTIVE;
 	swordLocalRot_ = LOCAL_ROT_SWORD_ACTIVE;
 	swordSheathLocalPos_ = LOCAL_POS_SWORD;
@@ -165,7 +162,7 @@ void Player::InitTransform(void)
 	scabbardLocalPos_ = LOCAL_POS_SCABBARD;
 	scabbardLocalRot_ = LOCAL_ROT_SCABBARD;
 
-	// ”ñ“¯Šúƒ[ƒhŠ®—¹Œã‚Éƒ‚ƒfƒ‹ƒnƒ“ƒhƒ‹‚ğ•¡»‚·‚é
+	// éåŒæœŸãƒ­ãƒ¼ãƒ‰å®Œäº†å¾Œã«ãƒ¢ãƒ‡ãƒ«ãƒãƒ³ãƒ‰ãƒ«ã‚’è¤‡è£½ã™ã‚‹
 	auto& res = ResourceManager::GetInstance();
 	transform_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER));
 	sword_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER_SWORD));
@@ -176,11 +173,11 @@ void Player::InitTransform(void)
 		, Quaternion::Euler(UtilityMath::Deg2Rad(LOCAL_ROT))
 		, START_POS);
 
-	// â
+	// é˜
 	VECTOR posScabbard = MV1GetFramePosition(transform_.modelId, FRAME_NUM_SCABBARD);
 	swordScabbard_.InitTransform(status_.scaleScabbard, Quaternion::Identity(), Quaternion::Identity());
 
-	// “
+	// åˆ€
 	VECTOR posSword = MV1GetFramePosition(swordScabbard_.modelId, 0);
 	sword_.InitTransform(status_.scaleSword
 		, Quaternion::Identity()
@@ -194,7 +191,7 @@ void Player::UpdateSwordParam(void)
 {
 	VECTOR scl = UtilityMath::VECTOR_ZERO;
 
-	// â‚ğ–{‘Ì‚É’Ç]
+	// é˜ã‚’æœ¬ä½“ã«è¿½å¾“
 	ModelFrameUtility::GetFrameWorldMatrix(transform_.modelId, FRAME_NUM_SCABBARD
 		, scl, swordScabbard_.matRot, swordScabbard_.pos);
 	ModelFrameUtility::SetFrameWorldMatrix(
@@ -204,28 +201,37 @@ void Player::UpdateSwordParam(void)
 	
 	if (isActiveSword_)
 	{
-		// “‚ğ–{‘Ì’Ç]
+		// åˆ€ã‚’æœ¬ä½“è¿½å¾“
 		ModelFrameUtility::GetFrameWorldMatrix(transform_.modelId, FRAME_NUM_SWORD, scl, sword_.matRot, sword_.pos);
 		ModelFrameUtility::SetFrameWorldMatrix(
 			transform_, FRAME_NUM_SWORD, sword_, swordLocalPos_, UtilityMath::Deg2Rad(swordLocalRot_));
 
-		// –{‘Ì‚ÌŒü‚« + è‚Ì‰ñ“]‚ğ•ÏŠ·‚µ‚Ä”½‰f‚·‚é
+		// æœ¬ä½“ã®å‘ã + æ‰‹ã®å›è»¢ã‚’å¤‰æ›ã—ã¦åæ˜ ã™ã‚‹
 		sword_.quaRot = Quaternion::GetRotation(sword_.matRot);
 	}
 	else
 	{
-		// “‚ğâ‚É’Ç]
+		// åˆ€ã‚’é˜ã«è¿½å¾“
 		ModelFrameUtility::GetFrameWorldMatrix(swordScabbard_.modelId, 0, scl, sword_.matRot, sword_.pos);
 		ModelFrameUtility::SetFrameWorldMatrix(
 			swordScabbard_, 0, sword_, swordSheathLocalPos_, UtilityMath::Deg2Rad(swordSheathLocalRot_));
 
-		// –{‘Ì‚ÌŒü‚« + è‚Ì‰ñ“]‚ğ•ÏŠ·‚µ‚Ä”½‰f‚·‚é
+		// æœ¬ä½“ã®å‘ã + æ‰‹ã®å›è»¢ã‚’å¤‰æ›ã—ã¦åæ˜ ã™ã‚‹
 		sword_.quaRot = Quaternion::GetRotation(swordScabbard_.matRot);
 	}
 	sword_.Update();
 
-	// “‚Ì‹O“¹
+	// åˆ€ã®è»Œé“
 	UpdateSwordTrail();
+
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼å›é¿æ®‹åƒã®è»Œè·¡æ›´æ–°(å›é¿ç„¡æ•µçµ‚äº†æ™‚ã«è‡ªå‹•è§£é™¤)
+	if (playerAfterimage_)
+	{
+		const bool isDodgeStartup = (actionPattern_ != nullptr
+			&& actionPattern_->GetAction()->GetCurActionName() == NAME_DODGE
+			&& !actionPattern_->GetAction()->IsEndActionActive());
+		playerAfterimage_->Update(transform_.pos, transform_.GetBack(), timeInvDodge_, isDodgeStartup);
+	}
 }
 
 #ifdef _DEBUG
@@ -285,23 +291,23 @@ void Player::UpdateSwordTrail(void)
 
 void Player::InitCollider(void)
 {
-	// å‚É’n–Ê‚Æ‚ÌÕ“Ë‚Åd—l‚·‚éü•ªƒRƒ‰ƒCƒ_
+	// ä¸»ã«åœ°é¢ã¨ã®è¡çªã§ä»•æ§˜ã™ã‚‹ç·šåˆ†ã‚³ãƒ©ã‚¤ãƒ€
 	ColliderLine* colLine
 		= new ColliderLine(ColliderBase::TAG::PLAYER, &transform_
 			, COL_LINE_START_LOCAL_POS, COL_LINE_END_LOCAL_POS);
 
-	// å‚É•Ç‚â–Ø‚È‚Ç‚ÌÕ“Ë‚Åd—l‚·‚éƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_
+	// ä¸»ã«å£ã‚„æœ¨ãªã©ã®è¡çªã§ä»•æ§˜ã™ã‚‹ã‚«ãƒ—ã‚»ãƒ«ã‚³ãƒ©ã‚¤ãƒ€
 	ColliderCapsule* colCapsule
 		= new ColliderCapsule(ColliderBase::TAG::PLAYER, &transform_
 			, COL_CAPSULE_TOP_LOCAL_POS, COL_CAPSULE_DOWN_LOCAL_POS
 			, status_.radius);
 
-	// UŒ‚”ÍˆÍƒRƒ‰ƒCƒ_
+	// æ”»æ’ƒç¯„å›²ã‚³ãƒ©ã‚¤ãƒ€
 	ColliderCapsule* colArea
 		= new ColliderCapsule(ColliderBase::TAG::PLAYER, &sword_
 			, UtilityMath::VECTOR_ZERO, COL_ATTACK_AREA_LOCAL_POS, 0.0f);
 
-	// “–‚½‚è”»’èƒŠƒXƒg‚ÉŠi”[
+	// å½“ãŸã‚Šåˆ¤å®šãƒªã‚¹ãƒˆã«æ ¼ç´
 	ownColliders_.emplace(static_cast<int>(COLLIDER_TYPE::CAPSULE), colCapsule);
 	ownColliders_.emplace(static_cast<int>(COLLIDER_TYPE::LINE), colLine);
 	ownColliders_.emplace(static_cast<int>(COLLIDER_TYPE::ATTACK_AREA), colArea);
@@ -311,62 +317,62 @@ void Player::InitAnimationPost(void)
 {
 	auto& animationSpeed = StatusManager::GetInstance().GetPlayerStatus().GetAnimationSpeed();
 
-	constexpr VECTOR ANIMATION_LOCAL_POS = { 0.0f, 50.0f, 0.0f};
+	constexpr VECTOR ANIMATION_LOCAL_POS = { 0.0f, 40.0f, 0.0f};
 
 	auto& animation = actionPattern_->GetAnimation();
-	// ‘Ò‹@ƒAƒjƒ[ƒVƒ‡ƒ“
+	// å¾…æ©Ÿã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::IDLE)
 		, animationSpeed.idle);
 
-	// •àsƒAƒjƒ[ƒVƒ‡ƒ“
+	// æ­©è¡Œã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::WALK)
 		, ANIMATION_LOCAL_POS, animationSpeed.walk);
 
-	// ƒ_ƒbƒVƒ…ƒAƒjƒ[ƒVƒ‡ƒ“
+	// ãƒ€ãƒƒã‚·ãƒ¥ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::RUN)
 		, ANIMATION_LOCAL_POS, animationSpeed.run);
 
-	// ”²“
+	// æŠœåˆ€
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::DRAWING_SWORD)
 		, GetActionParam(NAME_DRAWING_SWORD).animationSpeed);
 
-	// ”[“
+	// ç´åˆ€
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::SHEATHING_SWORD)
 		, GetActionParam(NAME_SHEATHING_SWORD).animationSpeed);
 
-	// ãUŒ‚‚P
+	// å¼±æ”»æ’ƒï¼‘
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::SLASH_LIGHT_1)
 		, GetActionParam(NAME_ATTACK_LIGHT_1).animationSpeed);
 
-	// ãUŒ‚‚Q
+	// å¼±æ”»æ’ƒï¼’
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::SLASH_LIGHT_2)
 		, GetActionParam(NAME_ATTACK_LIGHT_2).animationSpeed);
 
-	// ãUŒ‚‚R
+	// å¼±æ”»æ’ƒï¼“
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::SLASH_LIGHT_3)
 		, GetActionParam(NAME_ATTACK_LIGHT_3).animationSpeed);
 
-	// ‹­UŒ‚
+	// å¼·æ”»æ’ƒ
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::SLASH_HEAVY)
 		, GetActionParam(NAME_ATTACK_HEAVY).animationSpeed);
 
-	// –hŒä
+	// é˜²å¾¡
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::DEFENSE)
 		, GetActionParam(NAME_PARRY_ACTIVE).animationSpeed);
 
-	// ‰ñ”ğ
+	// å›é¿
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::DODGE)
 		, GetActionParam(NAME_DODGE).animationSpeed);
 
-	// ‰ñ•œ
+	// å›å¾©
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::DODGE)
 		, GetActionParam(NAME_DODGE).animationSpeed);
 
-	// ”íƒ_ƒ[ƒWƒAƒjƒ[ƒVƒ‡ƒ“
+	// è¢«ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::DAMAGE)
 		, GetActionParam(NAME_DAMAGE).animationSpeed);
 
-	// Œ‚”jƒAƒjƒ[ƒVƒ‡ƒ“
+	// æ’ƒç ´ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::DEFEAT)
 		, GetActionParam(NAME_DEFEAT).animationSpeed);
 
@@ -379,7 +385,7 @@ void Player::InitActionPost(void)
 
 	auto& action = actionPattern_->GetAction();
 
-	// ”[“
+	// ç´åˆ€
 	action->SetAction(NAME_SHEATHING_SWORD
 		, ToControllerParam(actionMap, NAME_SHEATHING_SWORD)
 		, MakeActionCommand([this](void)
@@ -388,69 +394,69 @@ void Player::InitActionPost(void)
 				ActionNone();
 			}));
 
-	// –hŒä
+	// é˜²å¾¡
 	action->SetAction(NAME_PARRY_ACTIVE
 		, ToControllerParam(actionMap, NAME_PARRY_ACTIVE)
-		, MakeActionCommand([this]() { ActionNone(); }));
+		, MakeActionCommand([this](void) { ActionNone(); }));
 
-	// ãUŒ‚
+	// å¼±æ”»æ’ƒ
 	action->SetAction(NAME_DRAWING_SWORD
 		, ToControllerParam(actionMap, NAME_DRAWING_SWORD)
-		, MakeActionCommand([this]() { ActionAttackLight(); })
+		, MakeActionCommand([this](void) { ActionAttackLight(); })
 	);
 	action->SetAction(NAME_ATTACK_LIGHT_1
 		, ToControllerParam(actionMap, NAME_ATTACK_LIGHT_1)
-		, MakeActionCommand([this]() { ActionAttackLight(); })
+		, MakeActionCommand([this](void) { ActionAttackLight(); })
 	);
 	action->SetAction(NAME_ATTACK_LIGHT_2
 		, ToControllerParam(actionMap, NAME_ATTACK_LIGHT_2)
-		, MakeActionCommand([this]() { ActionAttackLight(); })
+		, MakeActionCommand([this](void) { ActionAttackLight(); })
 	);
 	action->SetAction(NAME_ATTACK_LIGHT_3
 		, ToControllerParam(actionMap, NAME_ATTACK_LIGHT_3)
-		, MakeActionCommand([this]() { ActionAttackLight(); })
+		, MakeActionCommand([this](void) { ActionAttackLight(); })
 	);
 
-	// ‹­UŒ‚
+	// å¼·æ”»æ’ƒ
 	action->SetAction(NAME_ATTACK_HEAVY
 		, ToControllerParam(actionMap, NAME_ATTACK_HEAVY)
-		, MakeActionCommand([this]() { ActionAttackHeavy(); })
+		, MakeActionCommand([this](void) { ActionAttackHeavy(); })
 	);
 
-	// ”íƒ_ƒ[ƒW
+	// è¢«ãƒ€ãƒ¡ãƒ¼ã‚¸
 	action->SetAction(NAME_DAMAGE
 		, ToControllerParam(actionMap, NAME_DAMAGE)
-		, MakeActionCommand([this]() { ActionNone(); })
+		, MakeActionCommand([this](void) { ActionNone(); })
 	);
 
-	// ‰ñ”ğ
+	// å›é¿
 	action->SetAction(NAME_DODGE
 		, ToControllerParam(actionMap, NAME_DODGE)
-		, MakeActionCommand([this]() { ActionDodge(); })
+		, MakeActionCommand([this](void) { ActionDodge(); })
 	);
 
-	// ‰ñ•œ
+	// å›å¾©
 	action->SetAction(NAME_RECOVERY
 		, ToControllerParam(actionMap, NAME_RECOVERY)
-		, MakeActionCommand([this]() { ActionRecovery(); })
+		, MakeActionCommand([this](void) { ActionRecovery(); })
 	);
 
-	// Œ‚”j
+	// æ’ƒç ´
 	action->SetAction(NAME_DEFEAT
 		, ToControllerParam(actionMap, NAME_DEFEAT)
-		, MakeActionCommand([this]() { ActionNone(); })
+		, MakeActionCommand([this](void) { ActionNone(); })
 	);
 	auto slashFirst = ActionPatternController::CreateActionPatternParam(NAME_DRAWING_SWORD, static_cast<int>(ANIMATION_TYPE::DRAWING_SWORD)
-		, 0.0f, action->GetActionAllTime(NAME_DRAWING_SWORD), true);
+		, action->GetActionTime(NAME_DRAWING_SWORD), 0.0f, true);
 
 	auto slash1 = ActionPatternController::CreateActionPatternParam(NAME_ATTACK_LIGHT_1, static_cast<int>(ANIMATION_TYPE::SLASH_LIGHT_1)
-		, 0.0f, action->GetActionAllTime(NAME_ATTACK_LIGHT_1), true);
+		, action->GetActionTime(NAME_ATTACK_LIGHT_1), 0.0f, true);
 
 	auto slash2 = ActionPatternController::CreateActionPatternParam(NAME_ATTACK_LIGHT_2, static_cast<int>(ANIMATION_TYPE::SLASH_LIGHT_2)
-		, 0.0f, action->GetActionAllTime(NAME_ATTACK_LIGHT_2), true);
+		, action->GetActionTime(NAME_ATTACK_LIGHT_2), 0.0f, true);
 
 	auto slash3 = ActionPatternController::CreateActionPatternParam(NAME_ATTACK_LIGHT_3, static_cast<int>(ANIMATION_TYPE::SLASH_LIGHT_3)
-		, 0.0f, action->GetActionAllTime(NAME_ATTACK_LIGHT_3));
+		, action->GetActionTime(NAME_ATTACK_LIGHT_3));
 
 	auto checkCombo = [this](void)
 		{
@@ -472,7 +478,7 @@ void Player::InitActionPost(void)
 
 	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::SLASH_2)
 		, { slash2 }
-	, { { static_cast<int>(PATTERN_STATE::SLASH_3), checkCombo } });
+		, { { static_cast<int>(PATTERN_STATE::SLASH_3), checkCombo } });
 
 	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::SLASH_3)
 		, { slash3 }, { { -1, [this](void) { return false; } } });
@@ -490,7 +496,7 @@ void Player::InitPost(void)
 
 	recoveryCount_ = status_.recoveryCount;
 
-	// Šes“®ó‘ÔXVˆ—‚Ì‰Šú‰»
+	// å„è¡Œå‹•çŠ¶æ…‹æ›´æ–°å‡¦ç†ã®åˆæœŸåŒ–
 	updateActionFunc_ = [this](void) {};
 
 	InitSwordAura();
@@ -498,59 +504,74 @@ void Player::InitPost(void)
 
 void Player::InitSwordAura(void)
 {
-	if (sword_.modelId == -1)
-	{
-		return;
-	}
+	if (sword_.modelId == -1) { return; }
 
 	swordAura_ = std::make_unique<SwordAura>();
 	swordAura_->Initialize(sword_.modelId);
 
-	// “‚Ì‹O“¹(Œ•‘M)ƒŒƒ“ƒ_ƒ‰‰Šú‰»
+	// åˆ€ã®è»Œé“(å‰£é–ƒ)ãƒ¬ãƒ³ãƒ€ãƒ©åˆæœŸåŒ–
 	swordTrail_ = std::make_unique<SwordTrailRenderer>(COLOR_F{ 0.95f, 0.10f, 0.14f, 0.90f }, 0.55f);
 	swordTrail_->Initialize();
+
+	// å›é¿ç„¡æ•µä¸­ã®æ®‹åƒé ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€åˆæœŸåŒ–
+	playerAfterimage_ = std::make_unique<PlayerAfterimage>();
+	playerAfterimage_->Initialize(transform_.pos);
+}
+
+void Player::ActivateDodgeAfterimage(void)
+{
+	if (!playerAfterimage_) { return; }
+
+	float maxDodgeInv = 0.45f;
+	const auto it = actionStatus_.find(NAME_DODGE);
+	if (it != actionStatus_.end() && it->second.timeActive > 0.0f)
+	{
+		maxDodgeInv = it->second.timeActive;
+	}
+	if (timeInvDodge_ <= 0.0f)
+	{
+		timeInvDodge_ = maxDodgeInv;
+	}
+	playerAfterimage_->Activate(maxDodgeInv);
 }
 
 void Player::UpdateProcess(void)
 {
-	// HPŠ„‚è“–‚Ä
+	// HPå‰²ã‚Šå½“ã¦
 	auto* hpBer = dynamic_cast<UIBer*>(SceneManager::GetInstance().GetUIController().GetUI(NAME_HP_BER).get());
 	hpBer->SetBerRate(static_cast<float>(hp_) / status_.hp);
 
-	// ƒXƒ^ƒ~ƒiŠ„‚è“–‚Ä
+	// ã‚¹ã‚¿ãƒŸãƒŠå‰²ã‚Šå½“ã¦
 	auto* staminaBer = dynamic_cast<UIBer*>(SceneManager::GetInstance().GetUIController().GetUI(NAME_STAMINA_BER).get());
 	staminaBer->SetBerRate(static_cast<float>(stamina_) / status_.stamina);
 
-	// ‰‰o’†‚Í“®ì‚ğ–³Œø‰»‚·‚é
-	if (hp_ <= 0
-		|| SceneManager::GetInstance().IsActivePerformance()) {
-		return;
-	}
+	// æ¼”å‡ºä¸­ã¯å‹•ä½œã‚’ç„¡åŠ¹åŒ–ã™ã‚‹
+	if (hp_ <= 0 || SceneManager::GetInstance().IsActivePerformance()) { return; }
 
 	timeInvDodge_ = ((timeInvDodge_ > 0.0f) ? (timeInvDodge_ - SceneManager::GetInstance().GetDeltaTime()) : timeInvDodge_);
 
-	// ‰ñ”ğˆ—
+	// å›é¿å‡¦ç†
 	if (actionPattern_->GetAction()->GetCurActionName() == NAME_DODGE)
 	{
 		ProcessDodge();
 		return;
 	}
 
-	// ˆÚ“®‘€ì
+	// ç§»å‹•æ“ä½œ
 	if (!actionPattern_->GetAction()->IsActiveAction()
 		&& actionState_ != ACTION_STATE::DEFENSE)
 	{
 		if (curAttackPower_ > 0
 			&& actionPattern_->GetAction()->IsEndActionActive())
 		{
-			// UŒ‚–³Œø‰»
+			// æ”»æ’ƒç„¡åŠ¹åŒ–
 			ResetColliderAttackArea();
 		}
 
-		// ”íƒ_ƒ[ƒW’†‚Íˆ—I—¹
+		// è¢«ãƒ€ãƒ¡ãƒ¼ã‚¸ä¸­ã¯å‡¦ç†çµ‚äº†
 		if (GetAnimationType() != ANIMATION_TYPE::DAMAGE)
 		{
-			// ˆÚ“®ˆ—
+			// ç§»å‹•å‡¦ç†
 			ProcessMove();
 		}
 	}
@@ -559,7 +580,7 @@ void Player::UpdateProcess(void)
 		ResetMove();
 	}
 
-	// ˆ—
+	// å‡¦ç†
 	updateActionFunc_();
 
 	InputActions();
@@ -571,10 +592,10 @@ void Player::Draw(void)
 	constexpr COLOR_F DAMAGE_COLOR = { 1.0f, 0.25f, 0.25f, 1.0f };
 	COLOR_F diffuseColor = COLOR_F(1.0f, 1.0f, 1.0f, 1.0f);
 
-	// ƒ_ƒ[ƒW—LŒøAƒ‚ƒfƒ‹•ÏX
+	// ãƒ€ãƒ¡ãƒ¼ã‚¸æœ‰åŠ¹æ™‚ã€ãƒ¢ãƒ‡ãƒ«å¤‰æ›´
 	diffuseColor = ((timeInv_ > 0.0f) ? DAMAGE_COLOR : diffuseColor);
 
-	// ƒpƒŠƒB—LŒøA”’‚­Œõ‚ç‚¹‚é
+	// ãƒ‘ãƒªã‚£æœ‰åŠ¹æ™‚ã€ç™½ãå…‰ã‚‰ã›ã‚‹
 	diffuseColor = ((parryTime_ > 0.0f) ? PARRY_COLOR : diffuseColor);
 
 	MV1SetDifColorScale(transform_.modelId, diffuseColor);
@@ -588,9 +609,9 @@ void Player::DrawDebug(void)
 	DrawFormatString(0, 0, 0xff0000, "Player:speed(time:%.2f, speed:%.2f)"
 		, timeMove_, moveSpeed_);
 
-	actionPattern_->GetAction()->DrawDebug();
+	actionPattern_->GetAction()->DrawDebug({0, 16});
 
-	DrawFormatString(0, Application::SCREEN_HALF_Y + (8 * 1), 0xffffff, "ƒvƒŒƒCƒ„[HP:%d, ‘ÌŠ²:%d"
+	DrawFormatString(0, Application::SCREEN_HALF_Y + (8 * 1), 0xffffff, "ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼HP:%d, ä½“å¹¹:%d"
 		, hp_, stamina_);
 #endif
 }
@@ -602,38 +623,35 @@ void Player::DrawPre(void)
 	{
 		MV1DrawModel(swordScabbard_.modelId);
 	}
-
-	//UtilityMath::DrawLineXYZ(swordScabbard_.pos, swordScabbard_.quaRot);
 }
 
 void Player::DrawLate(void)
 {
-	// ƒvƒŒƒCƒ„[–{‘Ì‚Æ“‚Ì•s“§–¾•`‰æ‚ªŠ®—¹‚µ‚½’¼Œã(Zƒoƒbƒtƒ@—LŒø’†)‚Éô‚¢ƒI[ƒ‰‚Æ‹O“¹‚ğd‚Ë‚é
-	DrawSwordAura();
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼æœ¬ä½“ã¨åˆ€ã®ä¸é€æ˜æç”»ãŒå®Œäº†ã—ãŸç›´å¾Œ(Zãƒãƒƒãƒ•ã‚¡æœ‰åŠ¹ä¸­)ã«å‘ªã„ã‚ªãƒ¼ãƒ©ã¨è»Œé“ã‚’é‡ã­ã‚‹
+	if (isActiveSword_ && swordAura_)
+	{
+		swordAura_->DrawAura(sword_.modelId);
+	}
 
 	if (isActiveSword_ && swordTrail_)
 	{
 		swordTrail_->Draw();
 	}
 
-	CharaBase::DrawLate();
-}
-
-void Player::DrawSwordAura(void)
-{
-	if (!isActiveSword_ || !swordAura_)
+	// å›é¿ã§ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’å—ã‘ãªã‹ã£ãŸå ´åˆã€å›é¿ç„¡æ•µä¸­ã®é–“ã®ã¿ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼æ®‹åƒé ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ã‚’æç”»
+	if (!isShadowPass_ && playerAfterimage_ && timeInvDodge_ > 0.0f)
 	{
-		return;
+		playerAfterimage_->Draw(transform_.modelId, transform_.pos, timeInvDodge_);
 	}
 
-	swordAura_->DrawAura(sword_.modelId);
+	CharaBase::DrawLate();
 }
 
 void Player::CollisionReserve(void)
 {
-	/* ƒAƒjƒ[ƒVƒ‡ƒ“‚²‚Æ‚ÌÕ“ËˆÊ’u’²® */
+	/* ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã”ã¨ã®è¡çªä½ç½®èª¿æ•´ */
 
-	// ’Êí‚Ìü•ª‚É–ß‚·
+	// é€šå¸¸æ™‚ã®ç·šåˆ†ã«æˆ»ã™
 	if (ownColliders_.count(static_cast<int>(COLLIDER_TYPE::LINE)) != 0)
 	{
 		ColliderLine* colLine = dynamic_cast<ColliderLine*>(
@@ -642,7 +660,7 @@ void Player::CollisionReserve(void)
 		colLine->SetLocalPosEnd(COL_LINE_END_LOCAL_POS);
 	}
 
-	// ’Êí‚ÌƒJƒvƒZƒ‹‚É–ß‚·
+	// é€šå¸¸æ™‚ã®ã‚«ãƒ—ã‚»ãƒ«ã«æˆ»ã™
 	if (ownColliders_.count(static_cast<int>(COLLIDER_TYPE::CAPSULE)) != 0)
 	{
 		ColliderCapsule* colCapsule = dynamic_cast<ColliderCapsule*>(
@@ -654,6 +672,7 @@ void Player::CollisionReserve(void)
 
 void Player::SetDamage(int damageHp, int damageStamina)
 {
+	// ç„¡æ•µä¸­ã€æ’ƒç ´æ™‚ã€ç„¡åŠ¹çŠ¶æ…‹æ™‚ã¯å‡¦ç†çµ‚äº†
 	if (timeInv_ > 0.0f || hp_ <= 0 || !isAction_)
 	{
 		return;
@@ -661,7 +680,8 @@ void Player::SetDamage(int damageHp, int damageStamina)
 
 	if (actionState_ == ACTION_STATE::DODGE && timeInvDodge_ > 0.0f)
 	{
-		// ‰ñ”ğˆ—
+		// å›é¿å‡¦ç†(ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’å—ã‘ãªã‹ã£ãŸãŸã‚ç„¡æ•µä¸­ã®æ®‹åƒã‚’æœ‰åŠ¹åŒ–)
+		ActivateDodgeAfterimage();
 		return;
 	}
 
@@ -676,15 +696,15 @@ void Player::SetDamage(int damageHp, int damageStamina)
 		if (parryTime_ > 0.0f)
 		{
 #ifdef _DEBUG
-			printfDx("ƒpƒŠƒB¬Œ÷I");
+			printfDx("ãƒ‘ãƒªã‚£æˆåŠŸï¼");
 #endif
-			// ƒpƒŠƒB¬Œ÷Aƒ_ƒ[ƒW‚ğ–³Œø‰»
+			// ãƒ‘ãƒªã‚£æˆåŠŸæ™‚ã€ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’ç„¡åŠ¹åŒ–
 			SoundManager::GetInstance().Play(SoundManager::SRC::SE_PARRY, false);
 			return;
 		}
 		else
 		{
-			// ç”õó‘Ô’†‚Íƒ_ƒ[ƒW‚ğŒyŒ¸‚µAó‚¯—¬‚µ¬Œ÷‚Íƒ_ƒ[ƒW‚ğ–³Œø‰»
+			// å®ˆå‚™çŠ¶æ…‹ä¸­ã¯ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’è»½æ¸›ã—ã€å—ã‘æµã—æˆåŠŸæ™‚ã¯ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’ç„¡åŠ¹åŒ–
 			damagePowerHp = (damagePowerHp * DEFENSE_CUT_DAMAGE);
 			damagePowerStamina = (damagePowerStamina * DEFENSE_CUT_DAMAGE);
 		}
@@ -692,7 +712,8 @@ void Player::SetDamage(int damageHp, int damageStamina)
 	else if (actionPattern_->GetAction()->GetCurActionName() == NAME_DODGE
 		&& !actionPattern_->GetAction()->IsEndActionActive())
 	{
-		// ‰ñ”ğ¬Œ÷Aˆ—I—¹
+		// å›é¿æˆåŠŸæ™‚ã€å‡¦ç†çµ‚äº†(ç„¡æ•µä¸­ã®æ®‹åƒã‚’æœ‰åŠ¹åŒ–)
+		ActivateDodgeAfterimage();
 		return;
 	}
 
@@ -701,10 +722,10 @@ void Player::SetDamage(int damageHp, int damageStamina)
 
 	ResetMove();
 
-	// s“®I—¹Aƒ_ƒ[ƒW‰‰o
+	// è¡Œå‹•çµ‚äº†æ™‚ã€ãƒ€ãƒ¡ãƒ¼ã‚¸æ¼”å‡º
 	if (hp_ <= 0)
 	{
-		// Œ‚”jˆ—
+		// æ’ƒç ´å‡¦ç†
 		actionPattern_->ResetMotion();
 		ActiveAction(NAME_DEFEAT);
 		PlayAnimation(ANIMATION_TYPE::DEFEAT, false, 0.0f);
@@ -722,18 +743,18 @@ void Player::SetDamage(int damageHp, int damageStamina)
 #ifdef _DEBUG
 	if (actionState_ == ACTION_STATE::DEFENSE)
 	{
-		printfDx("ƒpƒŠƒB¸”s");
+		printfDx("ãƒ‘ãƒªã‚£å¤±æ•—");
 	}
 	else
 	{
-		printfDx("ƒ_ƒ[ƒW");
+		printfDx("ãƒ€ãƒ¡ãƒ¼ã‚¸");
 	}
 #endif
 }
 
 void Player::InputActions(void)
 {
-	// ”[“’†‚Íˆ—I—¹
+	// ç´åˆ€ä¸­ã¯å‡¦ç†çµ‚äº†
 	if (actionPattern_->GetAction()->GetCurActionName() != NAME_SHEATHING_SWORD
 		&& !actionPattern_->GetAction()->IsActiveAction())
 	{
@@ -780,7 +801,7 @@ void Player::InputActions(void)
 		}
 	}
 
-	// –hŒä
+	// é˜²å¾¡
 	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PLAYER_DEFENSE)
 		&& !actionPattern_->GetAction()->IsActiveAction())
 	{
@@ -795,28 +816,34 @@ void Player::InputActions(void)
 		//ActionDefense();
 	}
 
-	// ‰ñ”ğ
+	// å›é¿
 	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PLAYER_DODGE))
 	{
+		if (playerAfterimage_
+			&& (actionPattern_->GetAction()->GetCurActionName() != NAME_DODGE
+				|| actionPattern_->GetAction()->IsActionEnd()))
+		{
+			playerAfterimage_->OnStartDodge(transform_.pos, moveDir_);
+		}
 		ActiveAction(NAME_DODGE);
-		ResetMove();
 		PlayAnimation(ANIMATION_TYPE::DODGE, false);
+		ResetMove();
 		actionState_ = ACTION_STATE::DODGE;
 		updateActionFunc_ = [this](void) {};
 	}
 
-	// ‰ñ•œ
+	// å›å¾©
 	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PLAYER_RECOVERY)
 		&& !actionPattern_->GetAction()->IsActiveAction()
 		&& recoveryCount_ > 0)
 	{
 		ActiveAction(NAME_RECOVERY);
-		ResetMove();
 		PlayAnimation(ANIMATION_TYPE::RECOVERY, false);
+		ResetMove();
 		updateActionFunc_ = [this](void) {};
 	}
 
-	// ”[“
+	// ç´åˆ€
 	if (IsActiveSheathingSword())
 	{
 		ActiveAction(NAME_SHEATHING_SWORD);
@@ -831,7 +858,7 @@ void Player::ProcessMove(void)
 
 	VECTOR dir = UtilityMath::VECTOR_ZERO;
 
-	// ˆÚ“®ˆ—
+	// ç§»å‹•å‡¦ç†
 	if (input.IsNew(InputManager::TYPE::PLAYER_MOVE_BACK)) { dir.z += 1.0f; }
 	if (input.IsNew(InputManager::TYPE::PLAYER_MOVE_FRONT)) { dir.z += -1.0f; }
 	if (input.IsNew(InputManager::TYPE::PLAYER_MOVE_LEFT)) { dir.x += -1.0f; }
@@ -839,17 +866,17 @@ void Player::ProcessMove(void)
 
 	if (!UtilityMath::EqualsVZero(dir))
 	{
-		// ˆÚ“®’†‚Éƒ_ƒbƒVƒ…“ü—ÍAó‘ÔØ‘Ö
+		// ç§»å‹•ä¸­ã«ãƒ€ãƒƒã‚·ãƒ¥å…¥åŠ›æ™‚ã€çŠ¶æ…‹åˆ‡æ›¿
 		const bool IS_DASH = input.IsNew(InputManager::TYPE::PLAYER_DASH);
 
-		// ˆÚ“®‚ğ³‹K‰»
+		// ç§»å‹•ã‚’æ­£è¦åŒ–
 		const float len = std::sqrtf((dir.x * dir.x) + (dir.z * dir.z));
 		dir.x /= len;
 		dir.z /= len;
 		
 		timeMove_ += SceneManager::GetInstance().GetDeltaTime();
 
-		// ƒ_ƒbƒVƒ…‚Æ’Êí‚ÅÅ‚‘¬“x‚ğØ‘Ö
+		// ãƒ€ãƒƒã‚·ãƒ¥æ™‚ã¨é€šå¸¸æ™‚ã§æœ€é«˜é€Ÿåº¦ã‚’åˆ‡æ›¿
 		const float SPEED_MAX = (IS_DASH ? status_.speedDash : status_.speedWalk);
 
 		if (moveSpeed_ < SPEED_MAX)
@@ -858,7 +885,7 @@ void Player::ProcessMove(void)
 			moveSpeed_ = status_.speedInit + (SPEED_MAX - status_.speedInit) * rate;
 		}
 
-		// ƒAƒjƒ[ƒVƒ‡ƒ“Ä¶
+		// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å†ç”Ÿ
 		if (IS_DASH)
 		{
 			actionState_ = ACTION_STATE::DASH;
@@ -870,13 +897,13 @@ void Player::ProcessMove(void)
 			PlayAnimation(ANIMATION_TYPE::WALK, true);
 		}
 
-		// ƒJƒƒ‰‚Ì•ûŒü‚Åis
+		// ã‚«ãƒ¡ãƒ©ã®æ–¹å‘ã§é€²è¡Œ
 		Quaternion cameraRot = SceneManager::GetInstance().GetCamera().GetQuaRotY();
 
-		// ˆÚ“®•ûŒü‚ğæ“¾
+		// ç§»å‹•æ–¹å‘ã‚’å–å¾—
 		moveDir_ = Quaternion::PosAxis(cameraRot, dir);
 
-		// ‰Á‘¬“x‚ÉŠ„‚è“–‚Ä
+		// åŠ é€Ÿåº¦ã«å‰²ã‚Šå½“ã¦
 		movePow_ = VScale(moveDir_, moveSpeed_);
 	}
 	else
@@ -900,10 +927,13 @@ void Player::ProcessDefense(void)
 {
 	if (actionState_ == ACTION_STATE::DEFENSE)
 	{
-		if (!InputManager::GetInstance().IsNew(InputManager::TYPE::PLAYER_DEFENSE))
+		if (!InputManager::GetInstance().IsNew(InputManager::TYPE::PLAYER_DEFENSE)
+			&& parryTime_ <= 0.0f)
 		{
-			// –hŒäó‘Ô‰ğœ
+			// é˜²å¾¡çŠ¶æ…‹è§£é™¤
 			actionState_ = ACTION_STATE::IDLE;
+			PlayAnimation(ANIMATION_TYPE::IDLE, true);
+			updateActionFunc_ = [this](void) {};
 		}
 		else
 		{
@@ -917,7 +947,7 @@ void Player::ActionDefense(void)
 {
 	parryTime_ = PARRY_TIME;
 
-	// Œ•‚Ì•\¦
+	// å‰£ã®è¡¨ç¤º
 	timeDrawingSword_ = TIME_DRAWING_SWORD;
 }
 
@@ -928,6 +958,7 @@ void Player::ActiveAttackLight(void)
 void Player::ActionAttackLight(void)
 {
 	curAttackPower_ = status_.powerLight;
+	curAttackPowerStamina_ = status_.powerStaminaLight;
 	SetColliderAttackArea(ATTACK_RADIUS);
 }
 
@@ -938,6 +969,7 @@ void Player::ActiveAttackHeavy(void)
 void Player::ActionAttackHeavy(void)
 {
 	curAttackPower_ = status_.powerHeavy;
+	curAttackPowerStamina_ = status_.powerStaminaHeavy;
 	SetColliderAttackArea(ATTACK_RADIUS);
 
 	timeDrawingSword_ = TIME_DRAWING_SWORD;
@@ -959,17 +991,17 @@ bool Player::IsActiveSheathingSword(void)
 
 void Player::ActionRecovery(void)
 {
-	// ‰ñ•œ”Œ¸­
+	// å›å¾©æ•°æ¸›å°‘
 	recoveryCount_--;
 
-	// HP‰ñ•œ(ãŒÀ‚Â‚«)
+	// HPå›å¾©(ä¸Šé™ã¤ã)
 	hp_ += static_cast<int>(static_cast<float>(status_.hp) / status_.recoveryRate);
 	hp_ = ((hp_ > status_.hp) ? status_.hp : hp_);
 
-	// ‰ñ•œSEÄ¶
+	// å›å¾©SEå†ç”Ÿ
 	SoundManager::GetInstance().Play(SoundManager::SRC::SE_RECOVERY, false);
 
-	// ‰ñ•œƒGƒtƒFƒNƒg‚ÌÄ¶
+	// å›å¾©ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®å†ç”Ÿ
 }
 
 void Player::PlayAnimation(Player::ANIMATION_TYPE animationType, bool isLoop, float playPoint, bool isReversePlay, bool isReStart, bool isBlendAnimation)
@@ -981,7 +1013,7 @@ void Player::PlayAnimation(Player::ANIMATION_TYPE animationType, bool isLoop, fl
 		actionPattern_->GetAnimation()->ReStart();
 	}
 
-	// w’è‚µ‚½ƒAƒjƒ[ƒVƒ‡ƒ“‚ªŠ„‚è“–‚Ä‚ç‚ê‚Ä‚¢‚é‚Æ‚«Aˆ—I—¹
+	// æŒ‡å®šã—ãŸã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒå‰²ã‚Šå½“ã¦ã‚‰ã‚Œã¦ã„ã‚‹ã¨ãã€å‡¦ç†çµ‚äº†
 	if (type == actionPattern_->GetAnimation()->GetPlayType()
 		&& !actionPattern_->GetAnimation()->IsEnd()) { return; }
 
@@ -998,7 +1030,7 @@ Player::ANIMATION_TYPE Player::GetAnimationType(void)
 	if (animationType < 0 || animationType >= static_cast<int>(ANIMATION_TYPE::MAX))
 	{
 #ifdef _DEBUG
-		std::string text = "\nƒvƒŒƒCƒ„[‚ÌƒAƒjƒ[ƒVƒ‡ƒ“‚Ìí—Ş‚ªæ“¾‚Å‚«‚Ü‚¹‚ñ‚Å‚µ‚½BƒAƒjƒ[ƒVƒ‡ƒ“”Ô†F";
+		std::string text = "\nãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®ç¨®é¡ãŒå–å¾—ã§ãã¾ã›ã‚“ã§ã—ãŸã€‚ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç•ªå·ï¼š";
 		text = std::to_string(animationType);
 		OutputDebugString(text.c_str());
 #endif
@@ -1017,10 +1049,16 @@ bool Player::IsFastBlendTime(bool isBlendActive, ANIMATION_TYPE type) const
 
 void Player::ActiveAction(const std::string& actionName)
 {
-	// w’è‚µ‚½s“®‚ªŠ„‚è“–‚Ä‚ç‚ê‚Ä‚¢‚é‚Æ‚«Aˆ—I—¹
+	// æŒ‡å®šã—ãŸè¡Œå‹•ãŒå‰²ã‚Šå½“ã¦ã‚‰ã‚Œã¦ã„ã‚‹ã¨ãã€å‡¦ç†çµ‚äº†
 	if (actionPattern_->GetAction()->GetCurActionName() == actionName
 		&& !actionPattern_->GetAction()->IsActionEnd()){
 		return;
+	}
+
+	if (actionName.c_str() == "SlashLight2"
+		|| actionName == "SlashLight2")
+	{
+		int temp = 0;
 	}
 
 	actionPattern_->GetAction()->Active(actionName);
@@ -1032,7 +1070,7 @@ const StatusPlayer::ActionParam& Player::GetActionParam(const std::string& actio
 	if (param == actionStatus_.end())
 	{
 #ifdef _DEBUG
-		std::string text = "\nƒvƒŒƒCƒ„[‚Ìw’è‚µ‚½s“®‚ª–¢Š„“–‚Å‚·Bs“®–¼F";
+		std::string text = "\nãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æŒ‡å®šã—ãŸè¡Œå‹•ãŒæœªå‰²å½“ã§ã™ã€‚è¡Œå‹•åï¼š";
 		text += actionName;
 		OutputDebugString(text.c_str());
 #endif

@@ -217,13 +217,22 @@
     <ClInclude Include="Src\Renderer\PixelRenderer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Renderer\TitleFogEffect.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Renderer\Vertex\ModelRenderer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Renderer\Vertex\ModelMaterial.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Renderer\Vertex\PlayerAfterimage.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Renderer\Vertex\SwordTrailRenderer.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Renderer\Vertex\TitleStageBlood.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Renderer\Vertex\TitleSwordAura.h">
@@ -460,6 +469,9 @@
     <None Include="SrcShader\Common\Vertex\VertexShader3DHeader.hlsli">
       <Filter>シェーダー ファイル</Filter>
     </None>
+    <None Include="SrcShader\PostEffect\PlayerAfterimageCommon.hlsli">
+      <Filter>シェーダー ファイル</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="SrcShader\PostEffect\SwordAuraVS.hlsl">
@@ -487,6 +499,24 @@
       <Filter>シェーダー ファイル</Filter>
     </FxCompile>
     <FxCompile Include="SrcShader\PostEffect\TitleSwordAuraPS.hlsl">
+      <Filter>シェーダー ファイル</Filter>
+    </FxCompile>
+    <FxCompile Include="SrcShader\PostEffect\TitleStageVS.hlsl">
+      <Filter>シェーダー ファイル</Filter>
+    </FxCompile>
+    <FxCompile Include="SrcShader\PostEffect\TitleStagePS.hlsl">
+      <Filter>シェーダー ファイル</Filter>
+    </FxCompile>
+    <FxCompile Include="SrcShader\PostEffect\TitleFogPS.hlsl">
+      <Filter>シェーダー ファイル</Filter>
+    </FxCompile>
+    <FxCompile Include="SrcShader\PostEffect\PlayerAfterimage4VS.hlsl">
+      <Filter>シェーダー ファイル</Filter>
+    </FxCompile>
+    <FxCompile Include="SrcShader\PostEffect\PlayerAfterimage8VS.hlsl">
+      <Filter>シェーダー ファイル</Filter>
+    </FxCompile>
+    <FxCompile Include="SrcShader\PostEffect\PlayerAfterimagePS.hlsl">
       <Filter>シェーダー ファイル</Filter>
     </FxCompile>
   </ItemGroup>

@@ -16,7 +16,6 @@ public:
 
 		/* 単一画像 */
 		IMAGE_TITLE,  // タイトル画像
-		IMAGE_SHADOW,
 
 		IMAGE_INFO,
 		IMAGE_GAME_ICON,
@@ -53,10 +52,11 @@ public:
 		MODEL_STAGE_COLLISION, // ステージの当たり判定
 
 		/* エフェクト */
-		EFFECT_BOSS_HIT,
-		EFFECT_SLASH,
-		EFFECT_STABBING,
+		EFFECT_STABBING_STAND, // その場突き刺し
+		EFFECT_STABBING_HOLD,
 		EFFECT_SLAMDOWN,
+		EFFECT_HIT_DEFENSE,
+		EFFECT_HIT_PARRY,
 
 		/* シェーダ */
 		VS_NORMAL_MAP,

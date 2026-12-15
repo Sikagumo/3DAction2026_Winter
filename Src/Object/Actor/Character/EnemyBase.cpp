@@ -29,8 +29,6 @@ void EnemyBase::UpdateProcess(void)
 	// スタン中は行動速度を低下
 	actionPattern_->SetSpeedPlayBack((IsStanActive()) ? STAN_MULT : 1.0f);
 
-	actionPattern_->Update();
-
 	UpdateProcessPost();
 }
 

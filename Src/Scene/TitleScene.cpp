@@ -8,6 +8,8 @@
 #include "../Camera/Camera.h"
 #include "../UI/UIController.h"
 #include "../Renderer/Vertex/TitleSwordAura.h"
+#include "../Renderer/Vertex/TitleStageBlood.h"
+#include "../Renderer/TitleFogEffect.h"
 #ifdef _DEBUG
 #include "../../Lib/ImGui/imgui.h"
 #endif
@@ -89,9 +91,17 @@ void TitleScene::Initialize(void)
 		, Quaternion::Euler(UtilityMath::Deg2Rad(stageRot_))
 		, stagePos_);
 
+	// タイトルステージ専用の血飛沫頂点シェーダ初期化
+	stageBlood_ = std::make_unique<TitleStageBlood>();
+	stageBlood_->Initialize(stage_.modelId, stagePos_);
+
 	// タイトル専用の高解像度刀身＆呪いオーラシェーダ初期化
 	swordAura_ = std::make_unique<TitleSwordAura>();
 	swordAura_->Initialize(swordTransform_.modelId);
+
+	// タイトル画面全体の赤黒い霧ピクセルシェーダ初期化
+	fogEffect_ = std::make_unique<TitleFogEffect>();
+	fogEffect_->Initialize();
 
 	// BGM再生
 	SoundManager::GetInstance().Play(SoundManager::SRC::BGM_TITLE, true);
@@ -120,19 +130,34 @@ void TitleScene::Update(void)
 
 void TitleScene::Draw(void)
 {
-	MV1DrawModel(stage_.modelId);
+	// タイトルステージの描画(頂点シェーダによる血飛沫表現)
+	if (stageBlood_)
+	{
+		stageBlood_->Draw(stage_.modelId, stagePos_);
+	}
+	else
+	{
+		MV1DrawModel(stage_.modelId);
+	}
 
-	// タイトル専用の高解像度刀身＆呪いオーラシェーダ描画
+	// 剣シェーダの後ろ(背景ステージ手前)に流動する赤黒い霧ピクセルシェーダを描画
+	if (fogEffect_)
+	{
+		fogEffect_->Draw();
+	}
+
+	// 最前面にタイトル専用の高解像度刀身＆呪いオーラシェーダを描画
 	if (swordAura_)
 	{
 		swordAura_->DrawSwordModel(swordTransform_.modelId);
 		swordAura_->DrawAura(swordTransform_.modelId);
 	}
 
-	UtilityMath::DrawLineXYZ(swordTransform_.pos, swordTransform_.quaRot);
-
 #ifdef _DEBUG
-	DrawImGui();
+	if (SceneManager::GetInstance().GetIsDebugMode())
+	{
+		DrawImGui();
+	}
 #endif
 }
 

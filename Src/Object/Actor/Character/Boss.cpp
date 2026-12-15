@@ -47,12 +47,12 @@ namespace
 	const float ATTACK_RADIUS = 10.0f;
 
 	// ƒ[ƒJƒ‹À•W
-	static constexpr VECTOR LOCAL_POS_SWORD    = { 0.0f, 0.0f, 0.0f }; // “
-	static constexpr VECTOR LOCAL_POS_SCABBARD = { 0.0f, 8.5f, -10.0f }; // â
+	static constexpr VECTOR LOCAL_POS_SWORD    = { 10.0f, -5.0f, 4.5f };   // “
+	static constexpr VECTOR LOCAL_POS_SCABBARD = { 0.0f, -6.5f, -7.0f }; // â
 
 	// ƒ[ƒJƒ‹Šp“x
-	static constexpr VECTOR LOCAL_ROT_SWORD    = { 0.0f, 0.0f, -90.0f }; // “
-	static constexpr VECTOR LOCAL_ROT_SCABBARD = { 180.0f, 0.0f, -90.0f }; // â
+	static constexpr VECTOR LOCAL_ROT_SWORD    = { -90.0f, 0.0f, -75.0f }; // “
+	static constexpr VECTOR LOCAL_ROT_SCABBARD = { 180.0f, 0.0f, -90.0f };   // â
 
 	// Œ•‚ÌˆÊ’u‚ÌƒtƒŒ[ƒ€
 	constexpr int FRAME_NUM_SWORD = 45;
@@ -97,10 +97,8 @@ namespace
 		const StatusBoss::ActionParam& status = it->second;
 
 		return ActionController::ActionParam{
-			.timeActive = status
-			.timeActive,
+			.timeActive = status.timeActive,
 			.timeActionTiming = status.timeTimingActive,
-			.timeEnd = status.timeEnd,
 		};
 	}
 };
@@ -137,7 +135,7 @@ void Boss::InitTransform(void)
 {
 	// “Eâ‚Ìƒ[ƒJƒ‹ˆÊ’u‚ÆŠp“x‚ð‰Šú’l‚Å‰Šú‰»
 	swordLocalPos_ = LOCAL_POS_SWORD;
-	swordLocalRot_ = UtilityMath::VECTOR_ZERO;
+	swordLocalRot_ = LOCAL_ROT_SWORD;
 	scabbardLocalPos_ = LOCAL_POS_SCABBARD;
 	scabbardLocalRot_ = LOCAL_ROT_SCABBARD;
 
@@ -147,6 +145,7 @@ void Boss::InitTransform(void)
 	sword_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_ENEMY_SWORD));
 	swordScabbard_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_ENEMY_SCABBARD));
 
+	// “·‘Ì
 	transform_.InitTransform(status_.scale
 		, Quaternion::Identity()
 		, Quaternion::AngleAxis(UtilityMath::Deg2Rad(LOCAL_ROT_Y), UtilityMath::AXIS_Y)
@@ -161,7 +160,9 @@ void Boss::InitTransform(void)
 
 	// â
 	VECTOR posScabbard = MV1GetFramePosition(transform_.modelId, FRAME_NUM_SCABBARD);
-	swordScabbard_.InitTransform(SCABBARD_SCALE, Quaternion::Identity(), Quaternion::Identity());
+	swordScabbard_.InitTransform(SCABBARD_SCALE
+		, Quaternion::Identity()
+		, Quaternion::Identity());
 
 	UpdateSwordParam();
 }
@@ -283,8 +284,8 @@ void Boss::InitAnimationPost(void)
 		, GetActionParam(NAME_STABBING_STAND).animationSpeed);
 
 	// “Ëi“Ë‚«Žh‚µƒAƒjƒ[ƒVƒ‡ƒ“
-	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
-		, GetActionParam(NAME_STABBING_STAND).animationSpeed);
+	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::STABBING_HOLD)
+		, GetActionParam(NAME_STABBING_HOLD).animationSpeed);
 
 
 	PlayAnimation(ANIMATION_TYPE::STAND_UP, false);
@@ -299,43 +300,43 @@ void Boss::InitActionPost(void)
 	// “ã‚¬•¥‚¢ŽaŒ‚
 	action->SetAction(NAME_SLASH_SWEEP
 		, ToControllerParam(actionMap, NAME_SLASH_SWEEP)
-		, MakeActionCommand([this]() { AttackSlash(NAME_SLASH_SWEEP); })
+		, MakeActionCommand([this](void) { AttackSlash(NAME_SLASH_SWEEP); })
 	);
 
 	// Ø‚èã‚°ŽaŒ‚
 	action->SetAction(NAME_SLASH_UPWARD
 		, ToControllerParam(actionMap, NAME_SLASH_UPWARD)
-		, MakeActionCommand([this]() { AttackSlash(NAME_SLASH_UPWARD); })
+		, MakeActionCommand([this](void) { AttackSlash(NAME_SLASH_UPWARD); })
 	);
 
 	// ’µ‚ÑŽaŒ‚
 	action->SetAction(NAME_SLASH_LEAPSTRIKE
 		, ToControllerParam(actionMap, NAME_SLASH_LEAPSTRIKE)
-		, MakeActionCommand([this]() { AttackSlash(NAME_SLASH_LEAPSTRIKE); })
+		, MakeActionCommand([this](void) { AttackSlash(NAME_SLASH_LEAPSTRIKE); })
 	);
 
 	// ’@‚«‚Â‚¯ŽaŒ‚
 	action->SetAction(NAME_SLASH_SLAMDOWN
 		, ToControllerParam(actionMap, NAME_SLASH_SLAMDOWN)
-		, MakeActionCommand([this]() { AttackSlash(NAME_SLASH_SLAMDOWN); })
+		, MakeActionCommand([this](void) { AttackSlash(NAME_SLASH_SLAMDOWN); })
 	);
 
 	// “Ëi“Ë‚«Žh‚µ
 	action->SetAction(NAME_STABBING_HOLD
 		, ToControllerParam(actionMap, NAME_STABBING_HOLD)
-		, MakeActionCommand([this]() { AttackStabbing(); })
+		, MakeActionCommand([this](void) { AttackStabbing(); })
 	);
 
 	// ‚»‚Ìê“Ë‚«Žh‚µ
 	action->SetAction(NAME_STABBING_STAND
 		, ToControllerParam(actionMap, NAME_STABBING_STAND)
-		, MakeActionCommand([this]() { AttackStabbing(); })
+		, MakeActionCommand([this](void) { AttackStabbing(); })
 	);
 
 	// Œ‚”j
 	action->SetAction(NAME_DEFEAT
 		, ToControllerParam(actionMap, NAME_DEFEAT)
-		, MakeActionCommand([this]() { ActionNone(); })
+		, MakeActionCommand([this](void) { ActionNone(); })
 	);
 
 	
@@ -347,13 +348,14 @@ void Boss::InitActionPost(void)
 		};
 
 	auto slash1_1 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_SWEEP, static_cast<int>(ANIMATION_TYPE::SLASH_SWEEP)
-		, 0.0f, action->GetActionAllTime(NAME_SLASH_SWEEP));
+		, action->GetActionTime(NAME_SLASH_SWEEP));
 
 	auto slash1_2 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_UPWARD, static_cast<int>(ANIMATION_TYPE::SLASH_UPWARD)
-		, 0.0f, action->GetActionAllTime(NAME_SLASH_UPWARD));
+		, action->GetActionTime(NAME_SLASH_UPWARD));
 
 	auto slash1_3 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_SLAMDOWN, static_cast<int>(ANIMATION_TYPE::SLASH_SLAMDOWN)
-		, 0.0f, action->GetActionAllTime(NAME_SLASH_SLAMDOWN));
+		, action->GetActionTime(NAME_SLASH_SLAMDOWN));
+
 	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::SLASH_1)
 		, { slash1_1, slash1_2, slash1_3 }
 		, {
@@ -361,11 +363,11 @@ void Boss::InitActionPost(void)
 		});
 
 	auto rushStabbing_1 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_HOLD, static_cast<int>(ANIMATION_TYPE::STABBING_HOLD)
-		, 2.0f, action->GetActionAllTime(NAME_STABBING_HOLD));
+		, action->GetActionTime(NAME_STABBING_HOLD));
 	auto rushStabbing_2 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_HOLD, static_cast<int>(ANIMATION_TYPE::STABBING_HOLD)
-		, 1.5f, action->GetActionAllTime(NAME_STABBING_HOLD));
+		, action->GetActionTime(NAME_STABBING_HOLD), 1.5f);
 	auto rushStabbing_3 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_HOLD, static_cast<int>(ANIMATION_TYPE::STABBING_HOLD)
-		, 1.5f, action->GetActionAllTime(NAME_STABBING_HOLD));
+		, action->GetActionTime(NAME_STABBING_HOLD), 1.5f);
 
 	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::RUSH_STABBING)
 		, { rushStabbing_1, rushStabbing_2, rushStabbing_3 }
@@ -432,9 +434,12 @@ void Boss::UpdateProcessGameActive(void)
 		if (!isMove_)
 		{
 			// ÄUŒ‚
-			ResetMove();
 			ChangeActionPattern(PATTERN_STATE::SLASH_1);
 		}
+	}
+	else if (GetActionPatternState() == PATTERN_STATE::RUSH_STABBING)
+	{
+		ProcessStabbingHold();
 	}
 }
 
@@ -458,11 +463,13 @@ void Boss::DrawDebug(void)
 {
 #ifdef _DEBUG
 	EnemyBase::DrawDebug();
-	DrawFormatString(Application::SCREEN_HALF_X + 75, (8 * 2), 0xffffff, "[pattern:%d(%d/%d), action:%s]"
+	DrawFormatString(Application::SCREEN_HALF_X + 100, (8 * 1), 0xffffff, "[pattern:%d(%d/%d), action:%s]"
 		, actionPattern_->GetCurPatternState(), actionPattern_->GetCurPatternNum() + 1, actionPattern_->GetCurPatternMax()
 		, actionPattern_->GetAction()->GetCurActionName().c_str());
 
-	DrawFormatString(Application::SCREEN_HALF_X - 50, (8 * 2), 0xff0000, "Žt”ÍHP:%d, ‘ÌŠ²%d", hp_, stamina_);
+	DrawFormatString(Application::SCREEN_HALF_X - 50, (8 * 1), 0xff0000, "Žt”ÍHP:%d, ‘ÌŠ²%d", hp_, stamina_);
+
+	actionPattern_->GetAction()->DrawDebug({ Application::SCREEN_HALF_X + 100, (8 * 2) });
 #endif
 }
 
@@ -499,6 +506,8 @@ const StatusBoss::ActionParam& Boss::GetActionParam(const std::string& actionNam
 
 bool Boss::ProcessStan(void)
 {
+	bool isStan = false;
+
 	if (stanTime_ > 0.0f)
 	{
 		if (GetAnimationType() != ANIMATION_TYPE::DAMAGE
@@ -508,10 +517,10 @@ bool Boss::ProcessStan(void)
 			PlayAnimation(ANIMATION_TYPE::DAMAGE, false);
 		}
 
-		return true;
+		isStan = true;
 	}
 
-	return false;
+	return isStan;
 }
 
 void Boss::CollisionReserve(void)
@@ -526,7 +535,7 @@ void Boss::SetDamage(int damageHp, int damageStamina)
 	timeInv_ = DAMAGE_INV_TIME;
 
 	hp_ = (((hp_ - damageHp) <= 0) ? 0 : (hp_ - damageHp));
-	stamina_ = (((stamina_ - damageStamina) <= 0) ? 0 : (stamina_ - damageHp));
+	stamina_ = (((stamina_ - damageStamina) <= 0) ? 0 : (stamina_ - damageStamina));
 
 	ResetMove();
 
@@ -547,7 +556,6 @@ void Boss::SetDamage(int damageHp, int damageStamina)
 
 void Boss::ProcessMove(void)
 {
-	
 	InputManager& input = InputManager::GetInstance();
 
 	// ƒvƒŒƒCƒ„[’Ç”ö
@@ -586,23 +594,53 @@ void Boss::ProcessMove(void)
 	}
 }
 
+void Boss::ProcessStabbingHold(void)
+{
+	if (!UtilityMath::EqualsVZero(moveDir_))
+	{
+		VECTOR dir = moveDir_;
+
+		// ˆÚ“®‚ð³‹K‰»
+		const float len = std::sqrtf((dir.x * dir.x) + (dir.z * dir.z));
+		dir.x /= len;
+		dir.z /= len;
+
+		// ™X‚ÉÅ‚‘¬“x‚É“ž’B‚³‚¹‚é
+		if (moveSpeed_ < status_.speedMax)
+		{
+			timeMove_ += SceneManager::GetInstance().GetDeltaTime();
+
+			const float rate = UtilityCommon::EaseInOutQuart(timeMove_ / status_.speedAccTime);
+			moveSpeed_ = status_.speedInit + ((status_.speedMax - status_.speedInit) * rate);
+		}
+
+		// ƒAƒjƒ[ƒVƒ‡ƒ“Ä¶
+		PlayAnimation(ANIMATION_TYPE::WALK);
+
+		// ‰Á‘¬“x‚ÉŠ„‚è“–‚Ä
+		movePow_ = VScale(moveDir_, moveSpeed_);
+	}
+}
+
 void Boss::AttackSlash(const std::string& actionName)
 {
 	auto& param = GetActionParam(actionName);
 	curAttackPower_ = param.attackPower;
+	curAttackPowerStamina_ = param.attackPowerStamina;
 	SetColliderAttackArea(param.attackRadius);
 }
 
 void Boss::AttackStabbing(void)
 {
-	auto& param = GetActionParam(NAME_STABBING_STAND);
+	auto& param = GetActionParam(NAME_STABBING_HOLD);
 	const int COL_TYPE_ATTACK = static_cast<int>(COLLIDER_TYPE::ATTACK_AREA);
 	ColliderCapsule& capsule = dynamic_cast<ColliderCapsule&>(*ownColliders_.at(COL_TYPE_ATTACK));
 
 	if (curAttackPower_ != param.attackPower
-		&& capsule.GetRadius() != param.attackRadius)
+		|| capsule.GetRadius() != param.attackRadius)
 	{
 		curAttackPower_ = param.attackPower;
+		curAttackPowerStamina_ = param.attackPowerStamina;
 		SetColliderAttackArea(param.attackRadius);
 	}
 

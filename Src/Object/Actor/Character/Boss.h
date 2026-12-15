@@ -39,6 +39,7 @@ public:
 		IDLE,             // ‘Ò‹@
 		WALK,             // •às
 		DRAWING_SWORD,    // ”²“
+		SHEATHING_SWORD,  // ”[“
 		SLASH_SWEEP,      // “ã‚¬•¥‚¢aŒ‚
 		SLASH_UPWARD,     // Ø‚èã‚°aŒ‚
 		SLASH_LEAPSTRIKE, // ’µ‚ÑaŒ‚
@@ -122,8 +123,11 @@ private:
 	// XVó‘Ô
 	int actionStateNum_ = 0;
 
-	// ‘€ì
+	/// @brief ˆÚ“®ˆ—
 	void ProcessMove(void);
+
+	/// @brief “Ë‚«h‚µˆ—
+	void ProcessStabbingHold(void);
 
 	void AttackSlash(const std::string& actionName);
 	void AttackStabbing(void);

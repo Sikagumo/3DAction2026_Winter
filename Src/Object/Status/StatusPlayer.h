@@ -48,7 +48,6 @@ public:
 
 		TIME_ACTIVE,    // 有効時間
 		TIME_INPUT,     // 入力時間
-		TIME_END,       // 後隙時間
 		TIME_HIT_STOP,  // ヒットストップ時間
 		TIME_TIMING_ACTIVE,  // 有効のタイミング
 
@@ -106,7 +105,6 @@ public:
 		// 行動時間
 		float timeActive  = 0.0f; // 有効時間
 		float timeInput   = 0.0f; // 入力有効時間
-		float timeEnd     = 0.0f; // 終了時間(後隙)
 		float timeHitStop = 0.0f; // ヒットストップ有効時間
 
 		// 行動有効時間
@@ -163,7 +161,6 @@ public:
 		action.actionName = loadString[static_cast<int>(ACTION_PARAM::NAME)];
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_ACTIVE)], action.timeActive, 0.0f);
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_INPUT)], action.timeInput, 0.0f);
-		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_END)], action.timeEnd, 0.0f);
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_HIT_STOP)], action.timeHitStop, 0.0f);
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::TIME_TIMING_ACTIVE)], action.timeTimingActive, 0.0f);
 		UtilityCommon::ChangeString(loadString[static_cast<int>(ACTION_PARAM::ANIMATION_SPEED)], action.animationSpeed, 0.0f);

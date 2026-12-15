@@ -29,6 +29,7 @@ public:
         // 次の行動までの時間
         float nextStateTime = 0.0f;
 
+        // 入力する行動か否か
         bool isInputAction = false;
     };
 
@@ -58,11 +59,11 @@ public:
     /// @brief 行動パターン管理情報生成
     /// @param actionName 行動名
     /// @param animationNum アニメーション番号
-    /// @param activeTiming 有効
     /// @param nextStateTime 次の行動までの時間
+    /// @param activeTiming 行動開始までの時間
     /// @param isInputAction
     static ActionParam CreateActionPatternParam(const std::string& actionName, int animationNum
-        , float activeTiming, float nextStateTime, bool isInputAction = false);
+        , float nextStateTime, float activeTiming = 0.0f, bool isInputAction = false);
 
     /// @brief パターン割り当て
     /// @param type パターンの種類
@@ -137,6 +138,9 @@ private:
 
 
     void ChangePatternNum(void);
+
+    /// @brief 行動パターン更新
+    void UpdatePattern(void);
 
     /// @brief 行動処理
     void UpdateMotionNone(void){}; // 無効中の処理

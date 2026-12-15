@@ -42,17 +42,6 @@ public:
 		BOSS,    // ボス敵
 		SKYDOME, // スカイドーム
 	};
-
-	// ポストエフェクトモード
-	enum class MODE
-	{
-		MAIN,
-		MONO,
-		SCAN,
-		LENS,
-		VINE,
-		MAX
-	};
  
 	GameScene(void);
 	~GameScene(void)override;
@@ -81,9 +70,6 @@ private:
 
 	GAME_STATE gameState_ = GAME_STATE::NONE;
 
-	// ポストエフェクトモード
-	MODE mode_;
-
 	// ゲームオーバー時のガラス破砕ポストエフェクト用
 	int postEffectScreen_ = -1;
 	int gameOverCaptureScreen_ = -1;
@@ -94,6 +80,9 @@ private:
 	float gameOverSeed_ = 0.0f;
 
 	int performState_ = 0;
+
+	// 影
+	int shadowMap_ = -1;
 
 
 	/// @brief シェーダーを画面に割り当て

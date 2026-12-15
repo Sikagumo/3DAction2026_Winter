@@ -35,7 +35,7 @@ public:
 	};
 
 	static constexpr float ANIM_SPEED_DEFAULT = 30.0f;
-	static constexpr float BLEND_TIME_DEFAULT = 0.175f;
+	static constexpr float BLEND_TIME_DEFAULT = 0.125f;
 
 
 	/// @brief コンストラクタ

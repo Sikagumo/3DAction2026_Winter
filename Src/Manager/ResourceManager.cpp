@@ -30,7 +30,7 @@ const std::string ResourceManager::PATH_MODEL     = PATH_DATA + "Model/";
 const std::string ResourceManager::PATH_ANIMATION = PATH_DATA + "Model/Animation/";
 const std::string ResourceManager::PATH_SE        = PATH_DATA + "Sound/SE/";
 const std::string ResourceManager::PATH_BGM       = PATH_DATA + "Sound/BGM/";
-const std::string ResourceManager::PATH_CSV       = PATH_DATA + "CSV/";
+const std::string ResourceManager::PATH_CSV       = "CSV/";
 const std::string ResourceManager::PATH_MOVIE     = PATH_DATA + "Movie/";
 const std::string ResourceManager::PATH_SHADER    = PATH_DATA + "Shader/";
 
@@ -140,9 +140,6 @@ void ResourceManager::InitializeGameScene(void)
 
 	/* 画像 */
 
-	// 丸影
-	SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_SHADOW, PATH_IMAGE + "Shadow.png");
-
 	// 刀オーラ用テクスチャ
 	SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_AURA_NOISE, PATH_MODEL + "Gate/Noise2.png");
 	SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_AURA_VEIN, PATH_MODEL + "Gate/Aura03_T.png");
@@ -223,7 +220,11 @@ void ResourceManager::InitializeGameScene(void)
 	*/
 
 	/* エフェクト */
-
+	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_SLAMDOWN, PATH_MODEL + "SlamDown.efk");
+	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_STABBING_STAND, PATH_MODEL + "StabbingStand.efk");
+	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_STABBING_HOLD, PATH_MODEL + "Stabbing.efk");
+	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_HIT_DEFENSE, PATH_MODEL + "DefenseHit.efk");
+	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_HIT_PARRY, PATH_MODEL + "ParryHit.efk");
 
 	/* モデル */
 	SetResource(LOAD_TYPE::MODEL, SRC::MODEL_SKYDOME, PATH_MODEL + "SkyDome/SkyDome.mv1");

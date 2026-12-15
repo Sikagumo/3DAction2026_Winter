@@ -35,7 +35,7 @@ public:
 
 	void Load(void) override;
 	void Update(void)override;
-
+	void DrawCollision(void);
 
 protected:
 

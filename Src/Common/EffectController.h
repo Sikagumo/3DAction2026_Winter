@@ -19,6 +19,8 @@ public:
 		SWORD_HIT,
 		STABBING,
 		DODGE,
+		DEFENSE,
+		PARRY,
 		SLAM_DOWN,
 	};
 

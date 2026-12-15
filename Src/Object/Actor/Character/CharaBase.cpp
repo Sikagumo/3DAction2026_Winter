@@ -1,8 +1,7 @@
-#include "CharaBase.h"
 #include "../../Action/ActionPatternController.h"
-#include "../../Common/AnimationController.h"
 #include "../../Action/ActionController.h"
-#include "../../../Utility/Utilitymath.h"
+#include "../../Common/AnimationController.h"
+#include "../../../Utility/UtilityMath.h"
 #include "../../../Utility/UtilityCommon.h"
 #include "../../../Manager/SceneManager.h"
 #include "../../../Manager/ResourceManager.h"
@@ -12,9 +11,17 @@
 #include "../../Collider/ColliderModel.h"
 #include "../../Collider/ColliderCapsule.h"
 #include "../../../Application.h"
+#include "../../../Common/Vector2.h"
+#include <cmath>
+#include "CharaBase.h"
 
 namespace
 {
+	constexpr float STAGE_MIN_X = -840.0f;
+	constexpr float STAGE_MAX_X = 840.0f;
+	constexpr float STAGE_MIN_Z = -840.0f;
+	constexpr float STAGE_MAX_Z = 840.0f;
+
 	// 最大落下速度
 	constexpr float MAX_FALL_SPEED = -30.0f;
 
@@ -24,7 +31,11 @@ namespace
 	// 衝突時の押し戻し量
 	constexpr float COLLISION_BACK_DIS = 0.5f;
 
-	// 制限位置
+	// 1ステップの最大移動量(押し戻し上限 CNT_TRY_COLLISION * COLLISION_BACK_DIS = 10 未満)
+	constexpr float COLLISION_STEP_MAX = 8.0f;
+	static_assert(COLLISION_STEP_MAX < CNT_TRY_COLLISION* COLLISION_BACK_DIS);
+
+	// 制限位置ClampStageBounds
 	constexpr float LIMIT_POS_Y = -100.0f;
 
 	// 影のマテリアルパラメータ
@@ -38,7 +49,8 @@ CharaBase::CharaBase(void)
 	, moveDir_(UtilityMath::VECTOR_ZERO)
 	, movePow_(UtilityMath::VECTOR_ZERO)
 	, jumpPow_(UtilityMath::VECTOR_ZERO)
-	, dodgePowXZ_(UtilityMath::VECTOR2F_ZERO)
+	, dodgePowXZ_{ UtilityMath::DIR_FORWARD.x, UtilityMath::DIR_FORWARD.z }
+	, dodgeMove_(UtilityMath::VECTOR_ZERO)
 	, sword_(Transform())
 	, swordScabbard_(Transform())
 {
@@ -51,11 +63,6 @@ CharaBase::~CharaBase(void)
 
 void CharaBase::Load(void)
 {
-	// 丸影画像
-	shadowHandle_ = ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::IMAGE_SHADOW);
-
-	timeDrawingSword_ = 0.0f;
-
 	// 各読み込み処理
 	LoadPost();
 }
@@ -66,6 +73,8 @@ void CharaBase::InitAnimation(void)
 	{
 		actionPattern_ = std::make_unique<ActionPatternController>(transform_.modelId);
 	}
+
+	timeDrawingSword_ = 0.0f;
 
 	// 各アニメーション初期化
 	InitAnimationPost();
@@ -92,7 +101,7 @@ void CharaBase::Update(void)
 		transform_.pos.y = -(LIMIT_POS_Y);
 	}
 
-	if (actionPattern_->GetAction()->GetActionState() == ActionController::ACTION_STATE::END)
+	if (actionPattern_->GetAction()->GetActionCurTime() <= 0.0f)
 	{
 		// 攻撃当たり判定初期化
 		ResetColliderAttackArea();
@@ -137,10 +146,20 @@ void CharaBase::CalcGravityPow(void)
 
 void CharaBase::Collision(void)
 {
-	// 移動処理
-	transform_.pos = VAdd(transform_.pos, movePow_);
+	// 今フレームの総移動量(通常移動 + 回避)
+	const VECTOR move = VAdd(movePow_, dodgeMove_);
+	dodgeMove_ = UtilityMath::VECTOR_ZERO;
 
-	CollisionCapsule();
+	// 小刻みに分割して、毎ステップ衝突判定(すり抜け防止)
+	const float moveLen = VSize(VGet(move.x, 0.0f, move.z));
+	const int stepCnt = max(1, static_cast<int>(std::ceil(moveLen / COLLISION_STEP_MAX)));
+	const VECTOR step = VScale(move, 1.0f / static_cast<float>(stepCnt));
+
+	for (int i = 0; i < stepCnt; i++)
+	{
+		transform_.pos = VAdd(transform_.pos, step);
+		CollisionCapsule();
+	}
 
 	// ジャンプ量を加算
 	transform_.pos = VAdd(transform_.pos, jumpPow_);
@@ -288,101 +307,6 @@ void CharaBase::CollisionCapsule(void)
 	}
 }
 
-void CharaBase::DrawLate(void)
-{
-	/*　前描画　*/
-
-	// 丸影の描画
-	DrawShadowRound();
-}
-void CharaBase::DrawShadowRound(void)
-{
-	/* 丸影 */
-	const float SHADOW_HEIGHT = 700.0f;
-	const float SHADOW_SIZE = 50.0f;
-	MV1_COLL_RESULT_POLY_DIM HitResDim;
-	MV1_COLL_RESULT_POLY* HitRes;
-	VERTEX3D Vertex[3] = {};
-	VECTOR SlideVec;
-
-	// ライティングを無効にする
-	SetUseLighting(FALSE);
-
-	// Ｚバッファを有効にする
-	SetUseZBuffer3D(TRUE);
-
-	// テクスチャアドレスモードを CLAMP にする( テクスチャの端より先は端のドットが延々続く )
-	SetTextureAddressMode(DX_TEXADDRESS_CLAMP);
-
-	for (auto& col : hitColliders_)
-	{
-		// 影を落とすモデルの数だけ繰り返し
-		if (col->GetShape() != ColliderBase::SHAPE::MODEL) { continue; }
-
-		// プレイヤーの直下に存在する地面のポリゴンを取得
-		HitResDim = MV1CollCheck_Capsule(col->GetFollow()->modelId, -1, transform_.pos,
-										 VAdd(transform_.pos, VGet(0.0f, -SHADOW_HEIGHT, 0.0f)),
-										 SHADOW_SIZE);
-
-		// 頂点データで変化が無い部分をセット
-		Vertex[0].dif = SHADOW_COLOR_DIFFUSE;
-		Vertex[0].spc = SHADOW_COLOR_SPACULER;
-		Vertex[0].su = 0.0f;
-		Vertex[0].sv = 0.0f;
-		Vertex[1] = Vertex[0];
-		Vertex[2] = Vertex[0];
-
-		// 球の直下に存在するポリゴンの数だけ繰り返し
-		HitRes = HitResDim.Dim;
-		for (int i = 0; i < HitResDim.HitNum; i++, HitRes++)
-		{
-			// ポリゴンの座標は地面ポリゴンの座標
-			Vertex[0].pos = HitRes->Position[0];
-			Vertex[1].pos = HitRes->Position[1];
-			Vertex[2].pos = HitRes->Position[2];
-
-			// ちょっと持ち上げて重ならないようにする
-			SlideVec = VScale(HitRes->Normal, 0.5f);
-			Vertex[0].pos = VAdd(Vertex[0].pos, SlideVec);
-			Vertex[1].pos = VAdd(Vertex[1].pos, SlideVec);
-			Vertex[2].pos = VAdd(Vertex[2].pos, SlideVec);
-
-			// ポリゴンの不透明度を設定する
-			Vertex[0].dif.a = 0;
-			Vertex[1].dif.a = 0;
-			Vertex[2].dif.a = 0;
-			if (HitRes->Position[0].y > transform_.pos.y - SHADOW_HEIGHT)
-				Vertex[0].dif.a = static_cast<BYTE>(128 * (1.0f - fabs(HitRes->Position[0].y - transform_.pos.y) / SHADOW_HEIGHT));
-
-			if (HitRes->Position[1].y > transform_.pos.y - SHADOW_HEIGHT)
-				Vertex[1].dif.a = static_cast<BYTE>(128 * (1.0f - fabs(HitRes->Position[1].y - transform_.pos.y) / SHADOW_HEIGHT));
-
-			if (HitRes->Position[2].y > transform_.pos.y - SHADOW_HEIGHT)
-				Vertex[2].dif.a = static_cast<BYTE>(128 * (1.0f - fabs(HitRes->Position[2].y - transform_.pos.y) / SHADOW_HEIGHT));
-
-			// ＵＶ値は地面ポリゴンとキャラクターの相対座標から割り出す
-			Vertex[0].u = (HitRes->Position[0].x - transform_.pos.x) / (SHADOW_SIZE * 2.0f) + 0.5f;
-			Vertex[0].v = (HitRes->Position[0].z - transform_.pos.z) / (SHADOW_SIZE * 2.0f) + 0.5f;
-			Vertex[1].u = (HitRes->Position[1].x - transform_.pos.x) / (SHADOW_SIZE * 2.0f) + 0.5f;
-			Vertex[1].v = (HitRes->Position[1].z - transform_.pos.z) / (SHADOW_SIZE * 2.0f) + 0.5f;
-			Vertex[2].u = (HitRes->Position[2].x - transform_.pos.x) / (SHADOW_SIZE * 2.0f) + 0.5f;
-			Vertex[2].v = (HitRes->Position[2].z - transform_.pos.z) / (SHADOW_SIZE * 2.0f) + 0.5f;
-
-			// 影ポリゴンを描画
-			DrawPolygon3D(Vertex, 1, shadowHandle_, TRUE);
-		}
-
-		// 検出した地面ポリゴン情報の後始末
-		MV1CollResultPolyDimTerminate(HitResDim);
-	}
-
-	// ライティングを有効にする
-	SetUseLighting(TRUE);
-
-	// Ｚバッファを無効にする
-	SetUseZBuffer3D(FALSE);
-}
-
 void CharaBase::SetColliderAttackArea(float radius)
 {
 	const int TYPE_ATTACK_AREA = static_cast<int>(COLLIDER_TYPE::ATTACK_AREA);
@@ -420,6 +344,7 @@ void CharaBase::ResetColliderAttackArea(void)
 	if (capsule.GetRadius() <= 0.0f) { return; }
 
 	curAttackPower_ = 0;
+	curAttackPowerStamina_ = 0;
 
 	capsule.SetRadius(0.0f);
 }
@@ -446,6 +371,10 @@ void CharaBase::DrawPre(void)
 		// モデル向き描画
 		transform_.DrawModelDir();
 	}
+}
+
+void CharaBase::DrawLate(void)
+{
 }
 
 void CharaBase::DelayRotate(void)
@@ -486,7 +415,8 @@ void CharaBase::ProcessDodge(void)
 		// 瞬発的な回避量を位置に加算
 		VECTOR dodgePow = { dodgePowXZ_.x, 0.0f, dodgePowXZ_.y };
 		dodgePow = VScale(dodgePow, power);
-		transform_.pos = VAdd(transform_.pos, dodgePow);
+
+		dodgeMove_ = VAdd(dodgeMove_, dodgePow);
 	}
 	else if (!UtilityMath::EqualsVZero(dodgePowXZ_))
 	{
