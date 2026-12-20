@@ -15,13 +15,14 @@ public:
 	{
 		NONE = -1,
 
-		SWORD_SLASH,
-		SWORD_HIT,
-		STABBING,
-		DODGE,
-		DEFENSE,
-		PARRY,
-		SLAM_DOWN,
+		STABBING_STAND, // その場突き刺し
+		STABBING_HOLD,  // 突進突き刺し
+		DODGE,          // 回避
+		DEFENSE,        // 防御
+		DAMAGE,         // ダメージ
+		PARRY,          // 受け流し
+		SLAM_DOWN,      // 叩きつけ
+		RECOVERY,       // 回復
 	};
 
 	/// @brief デフォルトコンストラクタ
@@ -30,6 +31,7 @@ public:
 	/// @brief デストラクタ
 	~EffectController(void);
 
+	void Load(void);
 
 	/// @brief 初期化処理
 	void Initialize(void);
@@ -49,11 +51,11 @@ public:
 	/// @param type エフェクトの種類
 	/// @param pos 位置
 	/// @param aliveTime 有効時間
-	/// @param angle 回転
 	/// @param scale スケール
+	/// @param angle 回転
 	/// @return 再生開始時、true
-	bool Play(EFFECT_TYPE type, const VECTOR& pos, float aliveTime,
-			  const VECTOR& angle = UtilityMath::VECTOR_ZERO, const VECTOR& scale = UtilityMath::VECTOR_ONE);
+	bool Play(EFFECT_TYPE type, const VECTOR& pos, float aliveTime
+			, float scale = 1.0f, const VECTOR& angle = UtilityMath::VECTOR_ZERO);
 
 	/// @brief エフェクト停止処理
 	/// @param type エフェクトの種類

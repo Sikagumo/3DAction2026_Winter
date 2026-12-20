@@ -149,6 +149,8 @@ public:
 	/// @brief 再生中のアニメーションの総再生時間を取得
 	float GetPlayTimeTotal(void);
 
+	/// @brief 再生中のアニメーションが逆再生中か否か
+	bool IsCurReverseAnimation(void);
 
 private:
 

@@ -11,6 +11,16 @@ class PauseScene : public SceneBase
 {
 public:
 
+	enum class MENU_PARAM
+	{
+		RETURN_GAME,
+		KEY_CONFIG,
+		CONFIG,
+		INFO,
+		RETURN_TITLE,
+		GAME_END
+	};
+
 	PauseScene(void);
 	~PauseScene(void) override = default;
 
@@ -27,8 +37,8 @@ private:
 	int frame_ = 0;
 	int selectedIndex_ = 0;
 
-	std::vector<std::string> menuItems_;
-	std::map<std::string, std::function<void(void)>> commandTable_;
+	std::vector<int> menuHandles_;
+	std::map<MENU_PARAM, std::function<void(void)>> commandTable_;
 
 	// YES / NO ダイアログ用
 	std::vector<std::string> yesNoItems_;

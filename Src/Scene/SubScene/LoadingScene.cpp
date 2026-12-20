@@ -11,10 +11,11 @@ namespace
 {
 	constexpr int BAR_WIDTH = 520;
 	constexpr int BAR_HEIGHT = 24;
+
 	constexpr int BAR_OFFSET_Y = 40;
 	constexpr int TEXT_OFFSET_Y = -36;
-	constexpr int STATUS_OFFSET_Y = -6;
-	constexpr int REMAIN_OFFSET_Y = 78;
+	constexpr int STATUS_OFFSET_Y = 70;
+	constexpr int REMAIN_OFFSET_Y = 86;
 	constexpr int LIST_START_OFFSET_Y = 112;
 	constexpr int LIST_LINE_HEIGHT = 22;
 	constexpr size_t MAX_DISPLAY_PATHS = 5;
@@ -81,7 +82,13 @@ void LoadingScene::Draw(void)
 	const int progressInt = std::clamp(static_cast<int>(displayProgress_), 0, 100);
 
 	DrawFormatString(centerX - 110, centerY + TEXT_OFFSET_Y, WHITE_COLOR,
-		"NOW LOADING%s  %3d%%", dots[dotCount], progressInt);
+		"妖気充填中%s  %3d%%", dots[dotCount], progressInt);
+
+	// プログレスバー描画
+	DrawProgressBar(centerX, centerY + BAR_OFFSET_Y, displayProgress_);
+
+
+#ifdef _DEBUG
 
 	// 現在行っているロード処理の内容を表示
 	const char* currentTask = (remainLoadCount_ <= 0)
@@ -90,11 +97,6 @@ void LoadingScene::Draw(void)
 
 	DrawFormatString(centerX - (BAR_WIDTH / 2), centerY + STATUS_OFFSET_Y, SUB_TEXT_COLOR,
 		"処理内容: %s", currentTask);
-
-	// プログレスバー描画
-	DrawProgressBar(centerX, centerY + BAR_OFFSET_Y, displayProgress_);
-
-#ifdef _DEBUG
 
 	// 残りリソース数の表示
 	DrawFormatString(centerX - (BAR_WIDTH / 2), centerY + REMAIN_OFFSET_Y, GRAY_COLOR,

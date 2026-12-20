@@ -71,6 +71,8 @@ public:
 	/// @brief 被ダメージ処理
 	void SetDamage(int damageHp, int damageStamina)override;
 
+	float GetStaminaRate(void)const override { return (static_cast<float>(stamina_) / status_.stamina); }
+
 	void SetIsControl(bool isControl) { isControl_ = isControl; }
 	bool GetIsControl(void)const { return isControl_; }
 
@@ -84,7 +86,10 @@ public:
 	/// @brief シャドウマップ生成パス中フラグ(半透明残像の影落ち防止用)
 	void SetIsShadowPass(bool isShadowPass) { isShadowPass_ = isShadowPass; }
 
-	void ActiveActionHitStop(void);
+	/// @brief 実行中の行動のヒットストップ時間を取得
+	float GetCurActionHitStopTime(void);
+
+	void ActiveAutoMove(const VECTOR& dir, bool isCameraRot);
 
 #ifdef _DEBUG
 	/// @brief 刀と鞘のローカル位置・角度をImGuiで調整する
@@ -123,9 +128,6 @@ private:
 	const StatusPlayer::PlayerParam& status_;
 	const std::unordered_map<std::string, StatusPlayer::ActionParam>& actionStatus_;
 	static constexpr float TIME_DRAWING_SWORD = 12.5f;
-
-	// 行動更新関数
-	std::function<void(void)> updateActionFunc_ = [this](void) {};
 
 	// 行動状態
 	ACTION_STATE actionState_ = ACTION_STATE::NONE;
@@ -186,6 +188,9 @@ private:
 
 	/// @brief 回復
 	void ActionRecovery(void);
+
+	/// @brief 攻撃中か否か
+	bool IsActiveAttack(void)const;
 
 	/// @brief アニメーション再生
 	/// @param animationType アニメーションの種類

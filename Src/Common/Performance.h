@@ -52,10 +52,19 @@ public:
 	/// @param interval フレームに1回だけ更新を掛ける値
 	void StartHitSlow(float seconds, int interval = SLOW_INTERVAL);
 
+	/// @brief 振動演出
+	/// @param seconds 振動時間
+	/// @param shakeWidthX 横振動値
+	/// @param shakeWidthY 縦振動値
+	void StartShake(float seconds, int shakeWidthX = SHAKE_WIDTH_X, int shakeWidthY = SHAKE_WIDTH_Y);
 
 	/// @brief スロー演出中か否か
 	[[nodiscard("判定として利用してください")]]
 	bool IsSlow(void) const;
+
+	/// @brief 振動演出中か否か
+	[[nodiscard("判定として利用してください")]]
+	bool IsShake(void) const;
 
 	/// @brief ヒットストップ中か否か
 	[[nodiscard("判定として利用してください")]]
@@ -76,6 +85,7 @@ private:
 	// 演出時間
 	float hitStopTime_ = 0.0f;
 	float slowTime_ = 0.0f;
+	float shakeTime_ = 0.0f;
 
 	// 遅延の間引き判定用のフレームカウンタ
 	int slowFrameCount_ = 0;
@@ -87,6 +97,7 @@ private:
 
 	// 振動位置
 	Vector2 shakePos_;
+	Vector2 shakeWidth_;
 
 	void UpdateShake(void);
 };

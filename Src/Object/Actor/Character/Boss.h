@@ -17,7 +17,10 @@ public:
 		NONE = -1, //
 		SLASH_1,
 		SLASH_2,
+		BREAK_DEFENSE,
+		BREAK_RUSH,
 		STABBING_STAND,
+		STABBING_1,
 		RUSH_STABBING,
 		RUSH_1,
 		RUSH_2,
@@ -65,6 +68,8 @@ public:
 
 	/// @brief 被ダメージ処理
 	void SetDamage(int damageHp, int damageStamina)override;
+
+	float GetStaminaRate(void)const override { return (static_cast<float>(stamina_) / status_.stamina);  }
 
 	void SetActionState(int actionName) { actionStateNum_ = actionName; };
 
@@ -123,6 +128,11 @@ private:
 	// 更新状態
 	int actionStateNum_ = 0;
 
+	int countDamage_ = 0;
+	int countPlayerDodge_ = 0;
+	int countPlayerDefense_ = 0;
+
+
 	/// @brief 移動処理
 	void ProcessMove(void);
 
@@ -130,7 +140,7 @@ private:
 	void ProcessStabbingHold(void);
 
 	void AttackSlash(const std::string& actionName);
-	void AttackStabbing(void);
+	void AttackStabbing(const std::string& actionName);
 
 	/// @brief アニメーション再生
 	/// @param animationType アニメーションの種類
@@ -155,4 +165,16 @@ private:
 	PATTERN_STATE GetActionPatternState(void)const;
 
 	const StatusBoss::ActionParam& GetActionParam(const std::string& actionName);
+
+	bool IsActiveStabbing(void)const;
+
+	bool IsCheckMove(void);
+
+	bool IsCheckHpRate(float rate) const { return ((static_cast<float>(hp_) / status_.hp) <= rate); }
+
+	bool IsCheckPlayerDistance(float minDistance, float maxDistance) const { return (diffDistancePlayer_ >= minDistance && diffDistancePlayer_ <= maxDistance); }
+ 
+	bool IsCheckDamageCount(int count, bool isReset);
+	bool IsCheckDodgeCount(int count, bool isReset);
+	bool IsCheckDefenseCount(int count, bool isReset);
 };

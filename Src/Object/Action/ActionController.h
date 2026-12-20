@@ -74,7 +74,7 @@ public:
 
 	void SetSpeedPlayBack(float speedPlayBack) { speedPlayBack_ = speedPlayBack; }
 
-	/// @brief 指定した行動の総行動時間
+	/// @brief 指定した行動の総時間
 	/// @param actionName 指定の行動名
 	float GetActionTime(const std::string& actionName)const;
 

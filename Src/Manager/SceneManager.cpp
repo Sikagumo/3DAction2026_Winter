@@ -74,7 +74,6 @@ void SceneManager::Initialize(void)
 
 	// エフェクト
 	effect_ = std::make_unique<EffectController>();
-	effect_->Initialize();
 
 	// 非同期ロード
 	Loading::CreateInstance();
@@ -142,15 +141,13 @@ void SceneManager::Update(void)
 
 	if (!IS_PRE_HIT_STOP)
 	{
-		// ゲーム実行時間
-		totalTime_ += deltaTime_;
-
-		// 演出時間
-		performTime_ = ((performTime_ > 0.0f) ? (performTime_ - deltaTime_) : 0.0f);
-
-		if (CheckHitKey(KEY_INPUT_RETURN))
+		if (!IsPause())
 		{
-			performance_->StartHitSlow(3.0f);
+			// ゲーム実行時間
+			totalTime_ += deltaTime_;
+
+			// 演出時間
+			performTime_ = ((performTime_ > 0.0f) ? (performTime_ - deltaTime_) : 0.0f);
 		}
 
 		fader_->Update();
@@ -278,7 +275,7 @@ void SceneManager::ChangeScene(SCENE_ID nextId)
 float SceneManager::GetDeltaTime(void) const
 {
 	//return 1.0f / 60.0f;
-	return deltaTime_;
+	return deltaTime_ * 0.75f;
 }
 
 void SceneManager::PushScene(std::unique_ptr<SceneBase> scene)
@@ -432,8 +429,12 @@ void SceneManager::UpdateDeltaTime(void)
 
 void SceneManager::ActiveAsyncLoad(void)
 {
-	SceneBase* targetScene = scenes_.back().get();
 	std::string loadStatusText = "シーンのリソースを読み込み中...";
+	SceneBase* targetScene = scenes_.back().get();
+
+	ResourceManager::GetInstance().Initialize();
+
+
 	if (sceneId_ == SCENE_ID::TITLE)
 	{
 		ResourceManager::GetInstance().InitializeTitleScene();

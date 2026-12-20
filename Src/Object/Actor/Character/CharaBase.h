@@ -37,6 +37,8 @@ public:
 
 	int GetHp(void)const { return hp_; };
 
+	virtual float GetStaminaRate(void)const = 0;
+
 	float GetTimeInv(void)const { return timeInv_; };
 
 	const std::unique_ptr<ActionPatternController>& GetActionPattern(void)const { return actionPattern_; };
@@ -63,7 +65,7 @@ protected:
 
 	// 行動処理
 	std::map<int, std::function<void(void)>> functionActionMap_;
-	std::function<void(void)> functionAction_ = nullptr;
+	std::function<void(void)> updateActionFunc_ = [this](void) {};
 
 	// モデル
 	Transform sword_;         // 刀
@@ -100,6 +102,10 @@ protected:
 	// 移動前の座標
 	VECTOR prevPos_;
 
+	VECTOR effectPos_ = UtilityMath::VECTOR_ZERO;
+	float bodyOffsetY_ = 0.0f;
+	float angleY_ = 0.0f;
+
 	// ジャンプ判定
 	bool isFall_ = false;
 
@@ -107,6 +113,7 @@ protected:
 	float timeDrawingSword_ = 0.0f;
 
 	bool isAction_ = true;
+
 	
 	/// @brief 各リソース登録
 	virtual void LoadPost(void) = 0;
@@ -147,8 +154,6 @@ protected:
 	/// @param radius 範囲
 	void SetColliderAttackArea(float radius);
 
-	void ChangeUpdateAction(int actionType);
-
 	/// @brief 行動の処理なし
-	void ActionNone(void) {};
+	void ActionNone(void) { updateActionFunc_ = [this](void) {}; }
 };

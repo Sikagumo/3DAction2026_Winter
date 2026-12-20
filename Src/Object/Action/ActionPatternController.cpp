@@ -89,6 +89,9 @@ void ActionPatternController::UpdateMotionEnd(void)
     {
         if (!flag.second()) { continue; }
 
+        // -1 は「パターン終了 → 通常移動へ戻る」。リセット対象のままループを抜ける
+        if (flag.first == -1) { break; }
+
         // モーションはリセットせずに次の行動に遷移
         ActiveActionPattern(flag.first);
         isMotionReset = false;

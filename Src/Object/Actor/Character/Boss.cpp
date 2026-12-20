@@ -1,26 +1,27 @@
 #include "EnemyBase.h"
 #include "../../../Application.h"
 #include "../../../Manager/ResourceManager.h"
+#include "../../../Common/EffectController.h"
 #include "../../../Utility/UtilityMath.h"
 #include "../../../Utility/UtilityCommon.h"
 #include "../../../Utility/MatrixUtility.h"
 #include "../../../Utility/ModelFrameUtility.h"
-#include "../../Common/AnimationController.h"
-#include "../../Action/ActionController.h"
-#include "../../Action/ActionPatternController.h"
 #include "../../../Manager/InputManager.h"
 #include "../../../Manager/SceneManager.h"
+#include "../../../Manager/StatusManager.h"
 #include "../../../Camera/Camera.h"
 #include "../../../UI/UIBase.h"
 #include "../../../UI/UIBer.h"
-#include "../../../Manager/StatusManager.h"
 #include "../../../Scene/GameScene.h"
-#include "Player.h"
 #include "../../Status/StatusEnemy.h"
 #include "../../Status/StatusBoss.h"
 #include "../../Collider/ColliderLine.h"
 #include "../../Collider/ColliderSphere.h"
 #include "../../Collider/ColliderCapsule.h"
+#include "../../Common/AnimationController.h"
+#include "../../Action/ActionController.h"
+#include "../../Action/ActionPatternController.h"
+#include "Player.h"
 #include <unordered_map>
 #include <cassert>
 #include <memory>
@@ -33,25 +34,32 @@
 
 namespace
 {
-	constexpr const char* NAME_SLASH_SWEEP      = "Slash_Sweep";      // 薙ぎ払い残g気
-	constexpr const char* NAME_SLASH_UPWARD     = "Slash_Upward";     // 切り上げ斬撃
-	constexpr const char* NAME_SLASH_LEAPSTRIKE = "Slash_LeapStrike"; // 跳び斬撃
-	constexpr const char* NAME_SLASH_SLAMDOWN   = "Slash_SlamDown";   // 叩き斬撃
-	constexpr const char* NAME_STABBING_STAND   = "StabbingStand";    // その場突き刺し
-	constexpr const char* NAME_STABBING_HOLD    = "StabbingHold";     // 突進突き刺し
+	// 行動名
+	constexpr const char* NAME_SLASH_SWEEP         = "Slash_Sweep";        // 薙ぎ払い斬撃
+	constexpr const char* NAME_SLASH_SWEEP_STRONG  = "Slash_SweepStrong";  // 強化薙ぎ払い斬撃
+	constexpr const char* NAME_SLASH_UPWARD        = "Slash_Upward";       // 切り上げ斬撃
+	constexpr const char* NAME_SLASH_UPWARD_STRONG = "Slash_UpwardStrong"; // 強化薙ぎ払い斬撃
+	constexpr const char* NAME_SLASH_LEAPSTRIKE    = "Slash_LeapStrike";   // 跳び斬撃
+	constexpr const char* NAME_SLASH_SLAMDOWN        = "Slash_SlamDown";       // 叩き斬撃
+	constexpr const char* NAME_SLASH_SLAMDOWN_STRONG = "Slash_SlamDownStrong"; // 強化叩き斬撃
+	constexpr const char* NAME_STABBING_STAND        = "Stabbing_Stand";       // その場突き刺し
+	constexpr const char* NAME_STABBING_STAND_STRONG = "Stabbing_StandStrong"; // 強化その場突き刺し
+	constexpr const char* NAME_STABBING_HOLD  = "Stabbing_Hold";        // 突進突き刺し
 	constexpr const char* NAME_DAMAGE = "Damage";
 	constexpr const char* NAME_DEFEAT = "Defeat";
+
+	constexpr float EFFECT_FORWARD_OFFSET = 2.5f;
 
 	constexpr float LOCAL_ROT_Y = 180.0f;
 	constexpr VECTOR START_POS = { 0.0f, 2.5f, 500.0f };
 	const float ATTACK_RADIUS = 10.0f;
 
 	// ローカル座標
-	static constexpr VECTOR LOCAL_POS_SWORD    = { 10.0f, -5.0f, 4.5f };   // 刀
+	static constexpr VECTOR LOCAL_POS_SWORD    = { 1.5f, 6.5f, 1.5f };   // 刀
 	static constexpr VECTOR LOCAL_POS_SCABBARD = { 0.0f, -6.5f, -7.0f }; // 鞘
 
 	// ローカル角度
-	static constexpr VECTOR LOCAL_ROT_SWORD    = { -90.0f, 0.0f, -75.0f }; // 刀
+	static constexpr VECTOR LOCAL_ROT_SWORD    = { 0.0f, -200.0f, -65.0f }; // 刀
 	static constexpr VECTOR LOCAL_ROT_SCABBARD = { 180.0f, 0.0f, -90.0f };   // 鞘
 
 	// 剣の位置のフレーム
@@ -74,11 +82,14 @@ namespace
 
 	constexpr float PARRY_TIME = 0.875f;
 
+	// 突進の速度
+	constexpr float STABBING_HOLD_SPEED = 20.0f;
+
 	// HPバー
 	constexpr Vector2 HP_POS = { Application::SCREEN_HALF_X, 100 };
 	constexpr float HP_SCALE = 0.185f;
 	constexpr float HP_RATE_LEFT = 0.1f;
-	constexpr float HP_RATE_RIGHT = 0.8f;
+	constexpr float HP_RATE_RIGHT = 0.65f;
 
 	/// @brief CSV由来のパラメータを行動コントローラに変換
 	ActionController::ActionParam ToControllerParam(
@@ -155,8 +166,8 @@ void Boss::InitTransform(void)
 	VECTOR posSword = MV1GetFramePosition(transform_.modelId, FRAME_NUM_SWORD);
 	sword_.InitTransform(SWORD_SCALE
 		, Quaternion::Identity()
-		, Quaternion::Euler(UtilityMath::Deg2Rad(LOCAL_ROT_SWORD))
-		, posSword, LOCAL_POS_SWORD);
+		, Quaternion::Identity()
+		, posSword);
 
 	// 鞘
 	VECTOR posScabbard = MV1GetFramePosition(transform_.modelId, FRAME_NUM_SCABBARD);
@@ -253,11 +264,15 @@ void Boss::InitAnimationPost(void)
 
 	// 歩行アニメーション
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::WALK)
-		, 30.0f);
+		, 40.0f);
 
 	// 薙ぎ払い斬撃アニメーション
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::SLASH_SWEEP)
 		, GetActionParam(NAME_SLASH_SWEEP).animationSpeed);
+
+	// 薙ぎ払い斬撃アニメーション
+	//animation->AddInternal(static_cast<int>(ANIMATION_TYPE::SLASH_SWEEP)
+//		, GetActionParam(NAME_SLASH_SWEEP_STRONG).animationSpeed);
 
 	// 切り上げ斬撃アニメーション
 	animation->AddInternal(static_cast<int>(ANIMATION_TYPE::SLASH_UPWARD)
@@ -302,6 +317,11 @@ void Boss::InitActionPost(void)
 		, ToControllerParam(actionMap, NAME_SLASH_SWEEP)
 		, MakeActionCommand([this](void) { AttackSlash(NAME_SLASH_SWEEP); })
 	);
+	// 薙ぎ払い斬撃
+	action->SetAction(NAME_SLASH_SWEEP_STRONG
+		, ToControllerParam(actionMap, NAME_SLASH_SWEEP_STRONG)
+		, MakeActionCommand([this](void) { AttackSlash(NAME_SLASH_SWEEP_STRONG); })
+	);
 
 	// 切り上げ斬撃
 	action->SetAction(NAME_SLASH_UPWARD
@@ -324,13 +344,13 @@ void Boss::InitActionPost(void)
 	// 突進突き刺し
 	action->SetAction(NAME_STABBING_HOLD
 		, ToControllerParam(actionMap, NAME_STABBING_HOLD)
-		, MakeActionCommand([this](void) { AttackStabbing(); })
+		, MakeActionCommand([this](void) { AttackStabbing(NAME_STABBING_HOLD); })
 	);
 
 	// その場突き刺し
 	action->SetAction(NAME_STABBING_STAND
 		, ToControllerParam(actionMap, NAME_STABBING_STAND)
-		, MakeActionCommand([this](void) { AttackStabbing(); })
+		, MakeActionCommand([this](void) { AttackStabbing(NAME_STABBING_STAND); })
 	);
 
 	// 撃破
@@ -341,37 +361,83 @@ void Boss::InitActionPost(void)
 
 	
 	// 行動パターン管理クラス
-	auto checkIsMove = [this](void)
-		{
-			LookPlayerPos();
-			return !isMove_;
-		};
-
-	auto slash1_1 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_SWEEP, static_cast<int>(ANIMATION_TYPE::SLASH_SWEEP)
+	auto slashSweep1 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_SWEEP, static_cast<int>(ANIMATION_TYPE::SLASH_SWEEP)
 		, action->GetActionTime(NAME_SLASH_SWEEP));
 
-	auto slash1_2 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_UPWARD, static_cast<int>(ANIMATION_TYPE::SLASH_UPWARD)
+	auto slashSweep2 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_SWEEP_STRONG, static_cast<int>(ANIMATION_TYPE::SLASH_SWEEP)
+		, action->GetActionTime(NAME_SLASH_SWEEP_STRONG));
+
+	auto slashUpward1 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_UPWARD, static_cast<int>(ANIMATION_TYPE::SLASH_UPWARD)
 		, action->GetActionTime(NAME_SLASH_UPWARD));
 
-	auto slash1_3 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_SLAMDOWN, static_cast<int>(ANIMATION_TYPE::SLASH_SLAMDOWN)
+	auto slashSlamDown1 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_SLAMDOWN, static_cast<int>(ANIMATION_TYPE::SLASH_SLAMDOWN)
 		, action->GetActionTime(NAME_SLASH_SLAMDOWN));
 
+	auto slashSlamDown2 = ActionPatternController::CreateActionPatternParam(NAME_SLASH_SLAMDOWN, static_cast<int>(ANIMATION_TYPE::SLASH_SLAMDOWN)
+		, action->GetActionTime(NAME_SLASH_SLAMDOWN) - 1.0f, 1.0f);
+
+	auto slashLeapStrike = ActionPatternController::CreateActionPatternParam(NAME_SLASH_LEAPSTRIKE, static_cast<int>(ANIMATION_TYPE::SLASH_LEAPSTRIKE)
+		, action->GetActionTime(NAME_SLASH_LEAPSTRIKE));
+
+	auto stabbingStand = ActionPatternController::CreateActionPatternParam(NAME_STABBING_STAND, static_cast<int>(ANIMATION_TYPE::STABBING_STAND)
+		, action->GetActionTime(NAME_STABBING_STAND));
+
+	auto stabbingHold = ActionPatternController::CreateActionPatternParam(NAME_STABBING_HOLD, static_cast<int>(ANIMATION_TYPE::STABBING_HOLD)
+		, action->GetActionTime(NAME_STABBING_HOLD), 0.0f, true);
+
+	auto isActiveMove = [this](void) { return IsCheckMove(); };
+	auto isActiveSlash = [this](void) { return !IsCheckMove(); };
+	auto isActiveRushStabbing = [this](void) { return IsCheckHpRate(0.5f) && IsCheckPlayerDistance(500.0f, 5000.0f); };
+	auto isActiveBreakDefense = [this](void) { return IsCheckHpRate(0.5f) && IsCheckDefenseCount(5, IsCheckHpRate(0.5f)); };
+
+
 	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::SLASH_1)
-		, { slash1_1, slash1_2, slash1_3 }
+		, { slashSweep1, slashUpward1, slashLeapStrike }
 		, {
-			{ static_cast<int>(PATTERN_STATE::RUSH_STABBING), checkIsMove }
+			{ static_cast<int>(PATTERN_STATE::RUSH_STABBING), isActiveRushStabbing },
+			{ static_cast<int>(PATTERN_STATE::BREAK_DEFENSE), isActiveBreakDefense },
+			{ static_cast<int>(PATTERN_STATE::BREAK_RUSH), [this](void) { return IsCheckHpRate(0.7f) && IsCheckDamageCount(5, IsCheckHpRate(0.7f)); } },
+			{ static_cast<int>(PATTERN_STATE::STABBING_1), [this](void) { return IsCheckMove(); } },
+			{ static_cast<int>(PATTERN_STATE::SLASH_2), [this](void) { return false; } }
 		});
 
-	auto rushStabbing_1 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_HOLD, static_cast<int>(ANIMATION_TYPE::STABBING_HOLD)
-		, action->GetActionTime(NAME_STABBING_HOLD));
-	auto rushStabbing_2 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_HOLD, static_cast<int>(ANIMATION_TYPE::STABBING_HOLD)
-		, action->GetActionTime(NAME_STABBING_HOLD), 1.5f);
-	auto rushStabbing_3 = ActionPatternController::CreateActionPatternParam(NAME_STABBING_HOLD, static_cast<int>(ANIMATION_TYPE::STABBING_HOLD)
-		, action->GetActionTime(NAME_STABBING_HOLD), 1.5f);
+	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::SLASH_2)
+		, { slashSweep1, slashUpward1, slashSlamDown1 }
+		, {
+			{ static_cast<int>(PATTERN_STATE::RUSH_STABBING), isActiveRushStabbing },
+			{ static_cast<int>(PATTERN_STATE::BREAK_DEFENSE), isActiveBreakDefense },
+			{ static_cast<int>(PATTERN_STATE::SLASH_1), isActiveSlash }
+		});
+
+	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::BREAK_DEFENSE)
+		, { slashSlamDown1, slashSlamDown2 }
+		, {
+			{ static_cast<int>(PATTERN_STATE::RUSH_STABBING), isActiveRushStabbing },
+			{ static_cast<int>(PATTERN_STATE::SLASH_1), isActiveSlash }
+		});
+
+	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::BREAK_RUSH)
+		, { slashSweep2, stabbingStand, slashSlamDown2 }
+		, {
+			{ static_cast<int>(PATTERN_STATE::RUSH_STABBING), isActiveRushStabbing },
+			{ static_cast<int>(PATTERN_STATE::SLASH_1), isActiveSlash }
+		});
+
+	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::STABBING_1)
+		, { stabbingHold }
+		, {
+			{ -1, isActiveMove },
+			{ static_cast<int>(PATTERN_STATE::SLASH_1), isActiveSlash },
+			{ static_cast<int>(PATTERN_STATE::BREAK_DEFENSE), isActiveBreakDefense },
+		});
 
 	actionPattern_->SetActionPattern(static_cast<int>(PATTERN_STATE::RUSH_STABBING)
-		, { rushStabbing_1, rushStabbing_2, rushStabbing_3 }
-		, { { -1, [this](void) { return false; } } });
+		, { stabbingHold, stabbingHold, stabbingHold }
+		, {
+			{ -1, isActiveMove },
+			{ static_cast<int>(PATTERN_STATE::SLASH_1), isActiveSlash },
+			{ static_cast<int>(PATTERN_STATE::BREAK_DEFENSE), isActiveBreakDefense },
+		});
 
 	actionPattern_->ResetMotion();
 }
@@ -419,6 +485,18 @@ void Boss::UpdateProcessGameActive(void)
 		return;
 	}
 
+	SceneManager::GetInstance().GetCamera().SetLockOnTarget(transform_.pos, hp_);
+
+	// プレイヤーの操作回数を取得
+	countPlayerDodge_   = ((InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PLAYER_DODGE)) ? ++countPlayerDodge_ : countPlayerDodge_);
+	countPlayerDefense_ = ((InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PLAYER_DEFENSE)) ? ++countPlayerDefense_ : countPlayerDefense_);
+
+	VECTOR direction = UtilityMath::VNormalize(transform_.GetForward());
+	angleY_ = atan2f(direction.x, direction.z);
+	bodyOffsetY_ = (COL_CAPSULE_TOP_LOCAL_POS.y / 2);
+	effectPos_ = VAdd(transform_.pos, VScale(transform_.GetForward(), EFFECT_FORWARD_OFFSET));
+	effectPos_.y = bodyOffsetY_;
+
 	// スタン処理
 	if (ProcessStan()) { return; }
 
@@ -426,8 +504,12 @@ void Boss::UpdateProcessGameActive(void)
 		return;
 	}
 
+	updateActionFunc_();
+
 	if (GetActionPatternState() == PATTERN_STATE::NONE)
 	{
+		updateActionFunc_ = [](void) {};
+
 		// 移動処理
 		ProcessMove();
 
@@ -437,7 +519,7 @@ void Boss::UpdateProcessGameActive(void)
 			ChangeActionPattern(PATTERN_STATE::SLASH_1);
 		}
 	}
-	else if (GetActionPatternState() == PATTERN_STATE::RUSH_STABBING)
+	else if (IsActiveStabbing())
 	{
 		ProcessStabbingHold();
 	}
@@ -503,6 +585,54 @@ const StatusBoss::ActionParam& Boss::GetActionParam(const std::string& actionNam
 	return actionStatus_.at(actionName);
 }
 
+bool Boss::IsActiveStabbing(void) const
+{
+	if (actionPattern_->GetAction()->GetCurActionName() == "") { return false; }
+
+	if (!actionPattern_->GetAction()->IsEndActionActive()) { return false; }
+
+	return (GetActionPatternState() == PATTERN_STATE::RUSH_STABBING
+		|| GetActionPatternState() == PATTERN_STATE::STABBING_1);
+}
+
+bool Boss::IsCheckMove(void)
+{
+	// 移動判定を再確認
+	LookPlayerPos();
+	SearchField();
+	return isMove_;
+}
+
+bool Boss::IsCheckDamageCount(int count, bool isReset)
+{
+	bool ret = (countDamage_ <= count);
+
+	// カウンタが一定を経過したら、カウンタをリセット
+	countDamage_ = ((ret && isReset) ? 0 : countDamage_);
+
+	return ret;
+}
+
+bool Boss::IsCheckDodgeCount(int count, bool isReset)
+{
+	bool ret = (countPlayerDodge_ <= count);
+
+	// カウンタが一定を経過したら、カウンタをリセット
+	countPlayerDodge_ = ((ret && isReset) ? 0 : countPlayerDodge_);
+
+	return ret;
+}
+
+bool Boss::IsCheckDefenseCount(int count, bool isReset)
+{
+	bool ret = (countPlayerDefense_ <= count);
+
+	// カウンタが一定を経過したら、カウンタをリセット
+	countPlayerDefense_ = ((ret && isReset) ? 0 : countPlayerDefense_);
+
+	return ret;
+}
+
 
 bool Boss::ProcessStan(void)
 {
@@ -510,8 +640,9 @@ bool Boss::ProcessStan(void)
 
 	if (stanTime_ > 0.0f)
 	{
-		if (GetAnimationType() != ANIMATION_TYPE::DAMAGE
+		if ((GetAnimationType() != ANIMATION_TYPE::DAMAGE
 			&& actionPattern_->GetAnimation()->IsEnd())
+			&& actionPattern_->GetAnimation()->IsCurReverseAnimation())
 		{
 			actionPattern_->ResetMotion();
 			PlayAnimation(ANIMATION_TYPE::DAMAGE, false);
@@ -537,6 +668,8 @@ void Boss::SetDamage(int damageHp, int damageStamina)
 	hp_ = (((hp_ - damageHp) <= 0) ? 0 : (hp_ - damageHp));
 	stamina_ = (((stamina_ - damageStamina) <= 0) ? 0 : (stamina_ - damageStamina));
 
+	countDamage_++;
+
 	ResetMove();
 
 	if (hp_ <= 0)
@@ -545,6 +678,9 @@ void Boss::SetDamage(int damageHp, int damageStamina)
 		actionPattern_->ResetMotion();
 		ActiveAction(NAME_DEFEAT);
 		PlayAnimation(ANIMATION_TYPE::DEFEAT, false);
+
+		SceneManager::GetInstance().GetCamera().SetIsLockOn(false);
+		SceneManager::GetInstance().GetCamera().SetCameraMode(Camera::MODE::FIXED_POINT);
 	}
 	else if (actionPattern_->GetAction()->IsEndActionActive()
 		&& stamina_ <= (status_.stamina / 2))
@@ -590,12 +726,18 @@ void Boss::ProcessMove(void)
 		PlayAnimation(ANIMATION_TYPE::WALK);
 
 		// 加速度に割り当て
-		movePow_ = VScale(moveDir_, moveSpeed_);
+		movePow_ = VScale(dir, moveSpeed_);
 	}
 }
 
 void Boss::ProcessStabbingHold(void)
 {
+	if (actionPattern_->GetAction()->IsActionEnd())
+	{
+		ResetMove();
+		return;
+	}
+
 	if (!UtilityMath::EqualsVZero(moveDir_))
 	{
 		VECTOR dir = moveDir_;
@@ -605,21 +747,37 @@ void Boss::ProcessStabbingHold(void)
 		dir.x /= len;
 		dir.z /= len;
 
-		// 徐々に最高速度に到達させる
-		if (moveSpeed_ < status_.speedMax)
-		{
-			timeMove_ += SceneManager::GetInstance().GetDeltaTime();
-
-			const float rate = UtilityCommon::EaseInOutQuart(timeMove_ / status_.speedAccTime);
-			moveSpeed_ = status_.speedInit + ((status_.speedMax - status_.speedInit) * rate);
-		}
-
-		// アニメーション再生
-		PlayAnimation(ANIMATION_TYPE::WALK);
-
 		// 加速度に割り当て
-		movePow_ = VScale(moveDir_, moveSpeed_);
+		movePow_ = VScale(dir, STABBING_HOLD_SPEED);
 	}
+}
+
+void Boss::AttackStabbing(const std::string& actionName)
+{
+	auto& param = GetActionParam(actionName);
+	const int COL_TYPE_ATTACK = static_cast<int>(COLLIDER_TYPE::ATTACK_AREA);
+	ColliderCapsule& capsule = dynamic_cast<ColliderCapsule&>(*ownColliders_.at(COL_TYPE_ATTACK));
+
+	ResetMove();
+
+	updateActionFunc_ = [this](void) { ProcessStabbingHold(); };
+
+	// プレイヤーの向き追従
+	LookPlayerPos();
+
+	curAttackPower_ = param.attackPower;
+	curAttackPowerStamina_ = param.attackPowerStamina;
+	SetColliderAttackArea(param.attackRadius);
+
+	auto effectType = EffectController::EFFECT_TYPE::STABBING_HOLD;
+
+	if (actionPattern_->GetCurPatternState() != static_cast<int>(PATTERN_STATE::STABBING_STAND))
+	{
+		effectType = EffectController::EFFECT_TYPE::STABBING_STAND;
+	}
+	SceneManager::GetInstance().GetEffect()->Play(
+		effectType, effectPos_, param.timeActive
+		, 10.0f, VGet(0.0f, angleY_, 0.0f));
 }
 
 void Boss::AttackSlash(const std::string& actionName)
@@ -628,24 +786,19 @@ void Boss::AttackSlash(const std::string& actionName)
 	curAttackPower_ = param.attackPower;
 	curAttackPowerStamina_ = param.attackPowerStamina;
 	SetColliderAttackArea(param.attackRadius);
-}
+	ResetMove();
 
-void Boss::AttackStabbing(void)
-{
-	auto& param = GetActionParam(NAME_STABBING_HOLD);
-	const int COL_TYPE_ATTACK = static_cast<int>(COLLIDER_TYPE::ATTACK_AREA);
-	ColliderCapsule& capsule = dynamic_cast<ColliderCapsule&>(*ownColliders_.at(COL_TYPE_ATTACK));
+	updateActionFunc_ = [this](void) {};
 
-	if (curAttackPower_ != param.attackPower
-		|| capsule.GetRadius() != param.attackRadius)
+	if (actionName == NAME_SLASH_SLAMDOWN)
 	{
-		curAttackPower_ = param.attackPower;
-		curAttackPowerStamina_ = param.attackPowerStamina;
-		SetColliderAttackArea(param.attackRadius);
-	}
+		VECTOR effectPos = VAdd(transform_.pos, VScale(transform_.GetForward(), EFFECT_FORWARD_OFFSET + 50.0));
+		effectPos.y = 2.5f;
 
-	// プレイヤーの向き追従
-	LookPlayerPos();
+		SceneManager::GetInstance().GetEffect()->Play(
+			EffectController::EFFECT_TYPE::SLAM_DOWN, effectPos
+			, 1.25f, 32.5f, VGet(0.0f, angleY_, 0.0f));
+	}
 }
 
 void Boss::PlayAnimation(Boss::ANIMATION_TYPE animationType, bool isLoop, float playPoint, bool isReStart, bool isReversePlay)

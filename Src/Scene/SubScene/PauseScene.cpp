@@ -1,6 +1,7 @@
 #include "../../Application.h"
 #include "../../Manager/SceneManager.h"
 #include "../../Manager/InputManager.h"
+#include "../../Manager/ResourceManager.h"
 #include "../TitleScene.h"
 #include "KeyConfigScene.h"
 #include <DxLib.h>
@@ -11,6 +12,8 @@ namespace
 {
 	constexpr int MARGIN_SIZE = 50;      // 画面端からの余白
 	constexpr int EXPAND_INTERVAL = 30;  // 開閉にかけるフレーム数
+
+	constexpr float TEXT_SCALE = 0.5f;
 }
 
 PauseScene::PauseScene(void)
@@ -33,40 +36,44 @@ void PauseScene::Initialize(void)
 
 	yesNoItems_ = { "はい", "いいえ" };
 
-	menuItems_ =
+	auto& res = ResourceManager::GetInstance();
+	res.LoadHandleId(ResourceManager::SRC::IMAGES_TEXT_PAUSE);
+
+	menuHandles_ =
 	{
-		"ゲームに戻る",
-		"キーコンフィグ",
-		"設定",
-		"あそびかた",
-		"タイトルに戻る",
-		"ゲーム終了"
+		 res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_TEXT_PAUSE, 0)
+		, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_TEXT_PAUSE, 1)
+		, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_TEXT_PAUSE, 2)
+		, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_TEXT_PAUSE, 3)
+		, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_TEXT_PAUSE, 4)
+		, res.LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_TEXT_PAUSE, 5)
 	};
 
-	commandTable_["ゲームに戻る"] = [this](void)
+
+	commandTable_[MENU_PARAM::RETURN_GAME] = [this](void)
 		{
 			update_ = &PauseScene::DisappearUpdate;
 			draw_ = &PauseScene::ExpandDraw;
 		};
 
-	commandTable_["キーコンフィグ"] = [this](void)
+	commandTable_[MENU_PARAM::KEY_CONFIG] = [this](void)
 		{
 			auto keyConfig = std::make_unique<KeyConfigScene>();
 			keyConfig->Initialize();
 			SceneManager::GetInstance().PushScene(std::move(keyConfig));
 		};
 
-	commandTable_["設定"] = [this](void)
+	commandTable_[MENU_PARAM::CONFIG] = [this](void)
 		{
 			// TODO: 設定画面への遷移
 		};
 
-	commandTable_["あそびかた"] = [this](void)
+	commandTable_[MENU_PARAM::INFO] = [this](void)
 		{
 			// TODO: あそびかた画面への遷移
 		};
 
-	commandTable_["タイトルに戻る"] = [this](void)
+	commandTable_[MENU_PARAM::RETURN_TITLE] = [this](void)
 		{
 			execYesFunc_ = [this](void)
 				{
@@ -79,7 +86,7 @@ void PauseScene::Initialize(void)
 			draw_ = &PauseScene::YesNoDraw;
 		};
 
-	commandTable_["ゲーム終了"] = [this](void)
+	commandTable_[MENU_PARAM::GAME_END] = [this](void)
 		{
 			execYesFunc_ = [this](void)
 				{
@@ -122,7 +129,7 @@ void PauseScene::NormalUpdate(void)
 		return;
 	}
 
-	const int menuCount = static_cast<int>(menuItems_.size());
+	const int menuCount = static_cast<int>(menuHandles_.size());
 
 	if (input.IsTrgDown(InputManager::TYPE::SELECT_UP))
 	{
@@ -136,8 +143,7 @@ void PauseScene::NormalUpdate(void)
 
 	if (input.IsTrgDown(InputManager::TYPE::SELECT_DECISION))
 	{
-		const std::string& menuString = menuItems_[selectedIndex_];
-		commandTable_[menuString]();
+		commandTable_[static_cast<MENU_PARAM>(selectedIndex_)]();
 	}
 }
 
@@ -242,27 +248,25 @@ void PauseScene::DrawFrame(float rate)
 void PauseScene::DrawMenu(void)
 {
 	constexpr int MENU_TOP_OFFSET = MARGIN_SIZE + 100;
-	constexpr int MENU_LEFT_OFFSET = MARGIN_SIZE + 300;
-	constexpr int MENU_ITEM_HEIGHT = 40;
-	constexpr unsigned int MENU_ITEM_COLOR = 0xffffff;
+	constexpr int MENU_LEFT_OFFSET = MARGIN_SIZE + 400;
+	constexpr int MENU_ITEM_HEIGHT = 100;
+
 	constexpr unsigned int INDICATOR_COLOR = 0xffaaaa;
-	constexpr int MENU_INDENT_SIZE = 10;
+	constexpr int MENU_INDENT_SIZE = 50;
 	constexpr unsigned int SELECTED_COLOR = 0xffaaff;
 
 	int y = MENU_TOP_OFFSET;
 
-	for (const auto& item : menuItems_)
+	for (const auto& item : menuHandles_)
 	{
 		int x = MENU_LEFT_OFFSET;
-		unsigned int itemColor = MENU_ITEM_COLOR;
 
-		if (menuItems_[selectedIndex_] == item)
+		if (menuHandles_[selectedIndex_] == item)
 		{
-			DrawString(x - 30, y, "⇒", INDICATOR_COLOR);
+			DrawString(x - 200, y, "⇒", INDICATOR_COLOR);
 			x += MENU_INDENT_SIZE;
-			itemColor = SELECTED_COLOR;
 		}
-		DrawFormatString(x, y, itemColor, "%s", item.c_str());
+		DrawRotaGraph(x, y, TEXT_SCALE, 0.0, item, true);
 
 		y += MENU_ITEM_HEIGHT;
 	}

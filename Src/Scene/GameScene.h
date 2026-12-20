@@ -63,9 +63,6 @@ private:
 	// ステージ
 	std::unique_ptr<Stage> stage_ = nullptr;
 
-	// スカイドーム
-	std::unique_ptr<SkyDome> skyDome_ = nullptr;
-
 	std::unordered_map<std::string, std::unique_ptr<ActorBase>> objects_;
 
 	GAME_STATE gameState_ = GAME_STATE::NONE;

@@ -14,6 +14,7 @@
 #include "../../../Manager/InputManager.h"
 #include "../../../Manager/SceneManager.h"
 #include "../../../Common/Performance.h"
+#include "../../../Common/EffectController.h"
 #include "../../../Camera/Camera.h"
 #include "../../../Manager/StatusManager.h"
 #include "../../../UI/UIBase.h"
@@ -45,6 +46,9 @@ namespace
 	constexpr VECTOR START_POS = { 0.0f, 0.0f, 0.0f };
 	const float ATTACK_RADIUS = 18.5f;
 
+	constexpr float EFFECT_DEFENSE_SCALE = 15.0f;
+	constexpr float EFFECT_FORWARD_OFFSET = 25.0f;
+
 	// ローカル位置
 	constexpr VECTOR LOCAL_POS_SWORD    = { 0.0f, 0.0f, 0.0f };
 	constexpr VECTOR LOCAL_POS_SWORD_ACTIVE = { 0.0f, 5.0f, -1.5f };
@@ -59,7 +63,7 @@ namespace
 	constexpr Vector2 HP_POS = { 225, Application::SCREEN_SIZE_Y - 75 };
 	constexpr float HP_SCALE = 0.15f;
 	constexpr float HP_RATE_LEFT = 0.1f;
-	constexpr float HP_RATE_RIGHT = 0.8f;
+	constexpr float HP_RATE_RIGHT = 0.725f;
 
 	// 剣の位置のフレーム
 	constexpr int FRAME_NUM_SWORD = 20;
@@ -83,7 +87,7 @@ namespace
 	// 衝突判定用カプセル球体半径
 	constexpr float COL_CAPSULE_RADIUS = 20.0f;
 
-	constexpr float PARRY_TIME = 0.5f;
+	constexpr float PARRY_TIME = 0.2f;
 
 	constexpr float DRAWING_ANIMATION_POINT = 0.5f;
 
@@ -122,10 +126,43 @@ Player::Player(void)
 {
 }
 
-void Player::ActiveActionHitStop(void)
+float Player::GetCurActionHitStopTime(void)
 {
-	float time = GetActionParam(actionPattern_->GetAction()->GetCurActionName()).timeHitStop;
-	SceneManager::GetInstance().GetPerformance().StartHitStop(time);
+	if (actionPattern_->GetAction()->GetCurActionName() == "") { return 0.0f; }
+
+	return GetActionParam(actionPattern_->GetAction()->GetCurActionName()).timeHitStop;
+}
+
+void Player::ActiveAutoMove(const VECTOR& dir, bool isCameraRot)
+{
+	VECTOR direction = dir;
+
+	if (!UtilityMath::EqualsVZero(direction))
+	{
+		// 移動を正規化
+		const float len = std::sqrtf((direction.x * direction.x) + (direction.z * direction.z));
+		direction.x /= len;
+		direction.z /= len;
+
+		moveSpeed_ = status_.speedWalk;
+		actionState_ = ACTION_STATE::WALK;
+		PlayAnimation(ANIMATION_TYPE::WALK, true);
+
+		if (isCameraRot)
+		{
+			// カメラの方向で移動方向を取得
+			Quaternion cameraRot = SceneManager::GetInstance().GetCamera().GetQuaRotY();
+			moveDir_ = Quaternion::PosAxis(cameraRot, direction);
+		}
+		else
+		{
+			// ワールド座標で移動方向を取得
+			moveDir_ = direction;
+		}
+
+		// 加速度に割り当て
+		movePow_ = VScale(moveDir_, moveSpeed_);
+	}
 }
 
 void Player::LoadPost(void)
@@ -168,6 +205,7 @@ void Player::InitTransform(void)
 	sword_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER_SWORD));
 	swordScabbard_.SetModel(res.LoadModelDuplicate(ResourceManager::SRC::MODEL_PLAYER_SCABBARD));
 
+	// 胴体
 	transform_.InitTransform(status_.scale
 		, Quaternion::Identity()
 		, Quaternion::Euler(UtilityMath::Deg2Rad(LOCAL_ROT))
@@ -175,7 +213,9 @@ void Player::InitTransform(void)
 
 	// 鞘
 	VECTOR posScabbard = MV1GetFramePosition(transform_.modelId, FRAME_NUM_SCABBARD);
-	swordScabbard_.InitTransform(status_.scaleScabbard, Quaternion::Identity(), Quaternion::Identity());
+	swordScabbard_.InitTransform(status_.scaleScabbard
+		, Quaternion::Identity()
+		, Quaternion::Identity());
 
 	// 刀
 	VECTOR posSword = MV1GetFramePosition(swordScabbard_.modelId, 0);
@@ -397,7 +437,7 @@ void Player::InitActionPost(void)
 	// 防御
 	action->SetAction(NAME_PARRY_ACTIVE
 		, ToControllerParam(actionMap, NAME_PARRY_ACTIVE)
-		, MakeActionCommand([this](void) { ActionNone(); }));
+		, MakeActionCommand([this](void) {}));
 
 	// 弱攻撃
 	action->SetAction(NAME_DRAWING_SWORD
@@ -550,6 +590,14 @@ void Player::UpdateProcess(void)
 
 	timeInvDodge_ = ((timeInvDodge_ > 0.0f) ? (timeInvDodge_ - SceneManager::GetInstance().GetDeltaTime()) : timeInvDodge_);
 
+	parryTime_ -= ((parryTime_ > 0.0f) ? SceneManager::GetInstance().GetDeltaTime() : 0.0f);
+
+	VECTOR direction = UtilityMath::VNormalize(transform_.GetForward());
+	angleY_ = atan2f(direction.x, direction.z);
+	bodyOffsetY_ = (COL_CAPSULE_TOP_LOCAL_POS.y / 2);
+	effectPos_ = VAdd(transform_.pos, VScale(transform_.GetForward(), EFFECT_FORWARD_OFFSET));
+	effectPos_.y = bodyOffsetY_;
+
 	// 回避処理
 	if (actionPattern_->GetAction()->GetCurActionName() == NAME_DODGE)
 	{
@@ -569,7 +617,7 @@ void Player::UpdateProcess(void)
 		}
 
 		// 被ダメージ中は処理終了
-		if (GetAnimationType() != ANIMATION_TYPE::DAMAGE)
+		if (!(GetAnimationType() == ANIMATION_TYPE::DAMAGE && !actionPattern_->GetAnimation()->IsEnd()))
 		{
 			// 移動処理
 			ProcessMove();
@@ -579,6 +627,8 @@ void Player::UpdateProcess(void)
 	{
 		ResetMove();
 	}
+
+	ProcessDefense();
 
 	// 処理
 	updateActionFunc_();
@@ -700,6 +750,10 @@ void Player::SetDamage(int damageHp, int damageStamina)
 #endif
 			// パリィ成功時、ダメージを無効化
 			SoundManager::GetInstance().Play(SoundManager::SRC::SE_PARRY, false);
+			SceneManager::GetInstance().GetEffect()->Play(
+				EffectController::EFFECT_TYPE::PARRY
+				, effectPos_, 1.0f
+				, EFFECT_DEFENSE_SCALE, VGet(0.0f, angleY_, 0.0f));
 			return;
 		}
 		else
@@ -722,6 +776,18 @@ void Player::SetDamage(int damageHp, int damageStamina)
 
 	ResetMove();
 
+	if (actionState_ == ACTION_STATE::DEFENSE)
+	{
+#ifdef _DEBUG
+		printfDx("パリィ失敗");
+#endif
+
+		SceneManager::GetInstance().GetEffect()->Play(
+			EffectController::EFFECT_TYPE::DEFENSE
+			, effectPos_, 1.0f
+			, (EFFECT_DEFENSE_SCALE / 2), VGet(0.0f, angleY_, 0.0f));
+	}
+
 	// 行動終了時、ダメージ演出
 	if (hp_ <= 0)
 	{
@@ -730,26 +796,12 @@ void Player::SetDamage(int damageHp, int damageStamina)
 		ActiveAction(NAME_DEFEAT);
 		PlayAnimation(ANIMATION_TYPE::DEFEAT, false, 0.0f);
 	}
-	else if (actionPattern_->GetAction()->GetCurActionName() != NAME_ATTACK_HEAVY
-		&& actionPattern_->GetAction()->GetCurActionName() != NAME_ATTACK_LIGHT_1
-		&& stamina_ <= (status_.stamina / 2))
+	else if (!IsActiveAttack() && stamina_ <= (status_.stamina / 2))
 	{
-		PlayAnimation(ANIMATION_TYPE::DAMAGE, false, 0.0f, false, true);
-		ActiveAction(NAME_DAMAGE);
-		ResetMove();
 		actionState_ = ACTION_STATE::IDLE;
+		ActiveAction(NAME_DAMAGE);
+		PlayAnimation(ANIMATION_TYPE::DAMAGE, false, 0.0f, false, true);
 	}
-
-#ifdef _DEBUG
-	if (actionState_ == ACTION_STATE::DEFENSE)
-	{
-		printfDx("パリィ失敗");
-	}
-	else
-	{
-		printfDx("ダメージ");
-	}
-#endif
 }
 
 void Player::InputActions(void)
@@ -770,6 +822,7 @@ void Player::InputActions(void)
 			}
 
 			ResetMove();
+			actionState_ = ACTION_STATE::ACTION;
 			timeDrawingSword_ = TIME_DRAWING_SWORD;
 			updateActionFunc_ = [this](void) {};
 			isActiveSword_ = true;
@@ -806,12 +859,12 @@ void Player::InputActions(void)
 		&& !actionPattern_->GetAction()->IsActiveAction())
 	{
 		ActiveAction(NAME_PARRY_ACTIVE);
-		PlayAnimation(ANIMATION_TYPE::DEFENSE, false);
+		PlayAnimation(ANIMATION_TYPE::DEFENSE, false, 0.0f, false, true);
 		ResetMove();
 		actionState_ = ACTION_STATE::DEFENSE;
 		parryTime_ = PARRY_TIME;
 		timeDrawingSword_ = TIME_DRAWING_SWORD;
-		updateActionFunc_ = [this](void) { ProcessDefense(); };
+		updateActionFunc_ = [this](void) { };
 		isActiveSword_ = true;
 		//ActionDefense();
 	}
@@ -879,6 +932,10 @@ void Player::ProcessMove(void)
 		// ダッシュ時と通常時で最高速度を切替
 		const float SPEED_MAX = (IS_DASH ? status_.speedDash : status_.speedWalk);
 
+		// ダッシュ→歩行の速度調整
+		moveSpeed_ = ((!IS_DASH && (moveSpeed_ > status_.speedWalk)) ? status_.speedWalk : moveSpeed_);
+
+
 		if (moveSpeed_ < SPEED_MAX)
 		{
 			const float rate = UtilityCommon::EaseInOutQuart(timeMove_ / status_.speedAccTime);
@@ -940,8 +997,6 @@ void Player::ProcessDefense(void)
 			timeDrawingSword_ = TIME_DRAWING_SWORD;
 		}
 	}
-
-	parryTime_ -= ((parryTime_ > 0.0f) ? SceneManager::GetInstance().GetDeltaTime() : 0.0f);
 }
 void Player::ActionDefense(void)
 {
@@ -973,6 +1028,12 @@ void Player::ActionAttackHeavy(void)
 	SetColliderAttackArea(ATTACK_RADIUS);
 
 	timeDrawingSword_ = TIME_DRAWING_SWORD;
+
+	VECTOR effectPos = effectPos_;
+	effectPos.y = 2.5f;
+	SceneManager::GetInstance().GetEffect()->Play(
+		EffectController::EFFECT_TYPE::SLAM_DOWN, effectPos
+		, 1.25f, 32.5f, VGet(0.0f, angleY_, 0.0f));
 }
 
 bool Player::IsActiveSheathingSword(void)
@@ -1002,6 +1063,18 @@ void Player::ActionRecovery(void)
 	SoundManager::GetInstance().Play(SoundManager::SRC::SE_RECOVERY, false);
 
 	// 回復エフェクトの再生
+	SceneManager::GetInstance().GetEffect()->Play(
+		EffectController::EFFECT_TYPE::RECOVERY
+		, effectPos_, 1.0f
+		, 10.0f, VGet(0.0f, angleY_, 0.0f));
+}
+
+bool Player::IsActiveAttack(void) const
+{
+	return (actionPattern_->GetAction()->GetCurActionName() == NAME_ATTACK_HEAVY
+		|| actionPattern_->GetAction()->GetCurActionName() == NAME_ATTACK_LIGHT_1
+		|| actionPattern_->GetAction()->GetCurActionName() == NAME_ATTACK_LIGHT_2
+		|| actionPattern_->GetAction()->GetCurActionName() == NAME_ATTACK_LIGHT_3);
 }
 
 void Player::PlayAnimation(Player::ANIMATION_TYPE animationType, bool isLoop, float playPoint, bool isReversePlay, bool isReStart, bool isBlendAnimation)
@@ -1053,12 +1126,6 @@ void Player::ActiveAction(const std::string& actionName)
 	if (actionPattern_->GetAction()->GetCurActionName() == actionName
 		&& !actionPattern_->GetAction()->IsActionEnd()){
 		return;
-	}
-
-	if (actionName.c_str() == "SlashLight2"
-		|| actionName == "SlashLight2")
-	{
-		int temp = 0;
 	}
 
 	actionPattern_->GetAction()->Active(actionName);

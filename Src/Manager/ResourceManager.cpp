@@ -51,7 +51,23 @@ ResourceManager::ResourceManager(void)
 
 void ResourceManager::Initialize(void)
 {
+	SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_INFO_KEYBOARD, PATH_IMAGE + "InfoKeyBoard.png");
+	SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_INFO_PAD, PATH_IMAGE + "InfoPadController.png");
+
+	// 画像枚数
+	int imagesAllNum = 0;
+
+	// １画像の横枚数
+	Vector2 imagesNum = UtilityMath::VECTOR2_ZERO;
+
+	// 一時停止テキスト
+	imagesAllNum = 6;
+	imagesNum.x = 1;
+	imagesNum.y = 6;
+	SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_TEXT_PAUSE, PATH_IMAGE + "PauseText.png"
+		, imagesAllNum, imagesNum.x, imagesNum.y);
 }
+
 void ResourceManager::InitializeTitleScene(void)
 {
 	/* 画像 */
@@ -64,8 +80,6 @@ void ResourceManager::InitializeTitleScene(void)
 	// 刀オーラ用テクスチャ
 	SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_AURA_NOISE, PATH_MODEL + "Gate/Noise2.png");
 	SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_AURA_VEIN, PATH_MODEL + "Gate/Aura03_T.png");
-
-	//SetResource(LOAD_TYPE::IMAGE, SRC::IMAGE_INFO, PATH_IMAGE + "sousa.png");
 
 	/* 複数画像 */
 
@@ -176,13 +190,6 @@ void ResourceManager::InitializeGameScene(void)
 	SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_TEXTS, PATH_IMAGE + "Text.png"
 				, imagesAllNum, imagesNumX, imagesNumY);
 
-	// タイトル文字
-	imagesAllNum = 8;
-	imagesNumX = 1;
-	imagesNumY = 8;
-	SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_TITLE_TEXT, PATH_IMAGE + "TextsTitle.png"
-				, imagesAllNum, imagesNumX, imagesNumY);
-
 	// 選択文字
 	imagesAllNum = 18;
 	imagesNumX = 2;
@@ -196,13 +203,6 @@ void ResourceManager::InitializeGameScene(void)
 	imagesNumY = 1;
 	SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_GAME_TEXT, PATH_IMAGE + "TextsGame.png"
 				, imagesAllNum, imagesNumX, imagesNumY);
-
-	// 武器説明の文字
-	imagesAllNum = 4;
-	imagesNumX = 1;
-	imagesNumY = 4;
-	SetResource(LOAD_TYPE::IMAGES, SRC::IMAGES_PLAYER_WEAPON_INFO, PATH_IMAGE + "WeaponInfo.png"
-		, imagesAllNum, imagesNumX, imagesNumY);
 
 	// ポーズシーンの文字
 	imagesAllNum = 4;
@@ -220,11 +220,13 @@ void ResourceManager::InitializeGameScene(void)
 	*/
 
 	/* エフェクト */
-	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_SLAMDOWN, PATH_MODEL + "SlamDown.efk");
-	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_STABBING_STAND, PATH_MODEL + "StabbingStand.efk");
-	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_STABBING_HOLD, PATH_MODEL + "Stabbing.efk");
-	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_HIT_DEFENSE, PATH_MODEL + "DefenseHit.efk");
-	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_HIT_PARRY, PATH_MODEL + "ParryHit.efk");
+	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_SLAMDOWN, PATH_EFFECT + "SlamDown.efk");
+	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_STABBING_STAND, PATH_EFFECT + "StabbingStand.efk");
+	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_STABBING_HOLD, PATH_EFFECT + "Stabbing.efk");
+	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_HIT_DEFENSE, PATH_EFFECT + "DefenseHit.efk");
+	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_HIT_PARRY, PATH_EFFECT + "ParryHit.efk");
+	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_HIT_DAMAGE, PATH_EFFECT + "HitDamage.efk");
+	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_RECOVERY, PATH_EFFECT + "Recovery.efk");
 
 	/* モデル */
 	SetResource(LOAD_TYPE::MODEL, SRC::MODEL_SKYDOME, PATH_MODEL + "SkyDome/SkyDome.mv1");
@@ -256,10 +258,6 @@ void ResourceManager::InitializeGameScene(void)
 	SetResource(LOAD_TYPE::SOUND, SRC::SE_SLASH_LIGHT, PATH_SE + "SlashLight.mp3");
 	SetResource(LOAD_TYPE::SOUND, SRC::SE_RECOVERY, PATH_SE + "Recovery.mp3");
 	SetResource(LOAD_TYPE::SOUND, SRC::SE_UI_CANCEL, PATH_SE + "Cancel.mp3");
-
-	/* エフェクト */
-	//SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_STABBING, PATH_SE + "Stabbing.mp3");
-	SetResource(LOAD_TYPE::EFFECT, SRC::EFFECT_SLAMDOWN, PATH_SE + "SlamDown.efk");
 
 	/* シェーダ */
 	//SetResource(LOAD_TYPE::PIXEL_SHADER, SRC::PS_NORMAL_MAP, PATH_SHADER + "NormalMap.cso");

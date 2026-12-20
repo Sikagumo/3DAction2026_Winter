@@ -464,6 +464,13 @@ float AnimationController::GetPlayTimeTotal(void)
 	return time;
 }
 
+bool AnimationController::IsCurReverseAnimation(void)
+{
+	if (playType_ == -1) { return false; }
+
+	return (animations_.at(playType_).isReversePlay);
+}
+
 bool AnimationController::AttachAnimation(Animation& animation)
 {
 	if (animation.type == ANIMATION_TYPE::INTERNAL)

@@ -19,6 +19,18 @@ EffectController::~EffectController(void)
 	Release();
 }
 
+void EffectController::Load(void)
+{
+	auto& res = ResourceManager::GetInstance();
+	res.LoadHandleId(ResourceManager::SRC::EFFECT_STABBING_STAND);
+	res.LoadHandleId(ResourceManager::SRC::EFFECT_STABBING_HOLD);
+	res.LoadHandleId(ResourceManager::SRC::EFFECT_SLAMDOWN);
+	res.LoadHandleId(ResourceManager::SRC::EFFECT_HIT_DEFENSE);
+	res.LoadHandleId(ResourceManager::SRC::EFFECT_HIT_PARRY);
+	res.LoadHandleId(ResourceManager::SRC::EFFECT_HIT_DAMAGE);
+	res.LoadHandleId(ResourceManager::SRC::EFFECT_RECOVERY);
+}
+
 void EffectController::Initialize(void)
 {
 	effects_.clear();
@@ -32,10 +44,13 @@ void EffectController::SetEffects(void)
 	using RESOURCE = ResourceManager::SRC;
 
 	// エフェクトを登録
-	//SetEffect(EFFECT_TYPE::SWORD_HIT, static_cast<int>(RESOURCE::EFFECT_BOSS_HIT));
-	//SetEffect(EFFECT_TYPE::STABBING, static_cast<int>(RESOURCE::EFFECT_STABBING));
-	//SetEffect(EFFECT_TYPE::DODGE, static_cast<int>(RESOURCE::EFFECT_DODGE));
+	SetEffect(EFFECT_TYPE::STABBING_STAND, static_cast<int>(RESOURCE::EFFECT_STABBING_STAND));
+	SetEffect(EFFECT_TYPE::STABBING_HOLD, static_cast<int>(RESOURCE::EFFECT_STABBING_HOLD));
+	SetEffect(EFFECT_TYPE::DEFENSE, static_cast<int>(RESOURCE::EFFECT_HIT_DEFENSE));
+	SetEffect(EFFECT_TYPE::PARRY, static_cast<int>(RESOURCE::EFFECT_HIT_PARRY));
+	SetEffect(EFFECT_TYPE::DAMAGE, static_cast<int>(RESOURCE::EFFECT_HIT_DAMAGE));
 	SetEffect(EFFECT_TYPE::SLAM_DOWN, static_cast<int>(RESOURCE::EFFECT_SLAMDOWN));
+	SetEffect(EFFECT_TYPE::RECOVERY, static_cast<int>(RESOURCE::EFFECT_RECOVERY));
 }
 
 void EffectController::SetEffect(EFFECT_TYPE type, int resource)
@@ -44,7 +59,7 @@ void EffectController::SetEffect(EFFECT_TYPE type, int resource)
 
 	std::unique_ptr<Effect> res = std::make_unique<Effect>();
 	res->type = type;
-	res->src = resource;
+	res->handle = ResourceManager::GetInstance().LoadHandleId(static_cast<ResourceManager::SRC>(resource));
 	effects_.emplace(type, std::move(res));
 }
 
@@ -88,7 +103,7 @@ void EffectController::StopEffect(EFFECT_TYPE type)
 	it->second->aliveTime = 0.0f;
 }
 
-bool EffectController::Play(EFFECT_TYPE type, const VECTOR& pos, float aliveTime, const VECTOR& angle, const VECTOR& scale)
+bool EffectController::Play(EFFECT_TYPE type, const VECTOR& pos, float aliveTime, float scale, const VECTOR& angle)
 {
 	const auto findEffect = effects_.find(type);
 	if (findEffect == effects_.end() || findEffect->second == nullptr)
@@ -115,7 +130,7 @@ bool EffectController::Play(EFFECT_TYPE type, const VECTOR& pos, float aliveTime
 	}
 
 	effect.pos = pos;
-	effect.scale = scale;
+	effect.scale = VGet(scale, scale, scale);
 	effect.angle = angle;
 	effect.aliveTime = aliveTime;
 

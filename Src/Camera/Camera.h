@@ -12,24 +12,10 @@ class Camera : public ActorBase
 
 public:
 
-	// ロックオン切替イージング終了時間
-	static constexpr float LOCKON_DURATION = 0.2f;
-
 	// カメラのクリップ範囲
 	static constexpr float VIEW_NEAR = 10.0f;
 	static constexpr float VIEW_FAR = 20000.0f;
 
-	// 追従位置からカメラ位置までの相対座標
-	static constexpr VECTOR FOLLOW_LOCAL_POS = { 25.0f, 125.0f, -140.0f };
-	static constexpr VECTOR FOLLOW_LOCAL_POS_LOCKON = { 60.0f, 45.0f, -150.0f };
-
-	// 追従位置から注視点までの相対座標
-	static constexpr VECTOR FOLLOW_TARGET_LOCAL_POS = { 50.0f, 75.0f, 35.0f };
-
-
-	// カメラのX回転上限度角
-	static constexpr float LIMIT_X_UP = 40.0f * (DX_PI_F / 180.0f);
-	static constexpr float LIMIT_X_DOWN = 35.0f * (DX_PI_F / 180.0f);
 	
 	/// @brief カメラモード
 	enum class MODE
@@ -47,14 +33,6 @@ public:
 	{
 		SPHERE,
 		MAX,
-	};
-
-	/// @brief ロックオン対象の情報(対象は常に1つだけ)
-	struct TargetParam
-	{
-		VECTOR pos = { 0.0f, 0.0f, 0.0f };
-		int hp = 0;
-		int maxHp = 0;
 	};
 
 	Camera(void);
@@ -109,12 +87,6 @@ public:
 	/// @param targetPos 追従位置
 	/// @param targetHp 追従位置
 	void SetLockOnTarget(const VECTOR& targetPos, int targetHp);
-
-	/// @brief ロックオン対象を破棄する(ロックオン中なら解除も行う)
-	void ClearLockOnTarget(void);
-
-	/// @brief ロックオン対象の有効性確認と、無効時のロックオン解除 
-	void FollowLockOnPosition(void);
 
 	// ロックオンするか否かの設定
 	void SetIsLockOn(bool isLockOn);
@@ -188,6 +160,13 @@ private:
 	// 追従距離の補間速度
 	static constexpr float FOLLOW_DIST_LERP_SPEED = 5.0f;
 
+	/// @brief ロックオン対象の情報(対象は常に1つだけ)
+	struct TargetParam
+	{
+		VECTOR pos = { 0.0f, 0.0f, 0.0f };
+		int hp = 0;
+		int maxHp = 0;
+	};
 
 	// 更新処理
 	std::function<void(void)> update_ = nullptr;
@@ -230,7 +209,7 @@ private:
 		float term = 0.0f;
 
 		// イージング終了時間
-		float endTime = 0.0f;
+		float endTime = 1.0f;
 
 		// イージング開始地点
 		VECTOR fromPosition = {}; // カメラ位置

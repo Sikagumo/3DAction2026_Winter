@@ -26,18 +26,30 @@ namespace
 	// カメラの初期角度
 	constexpr VECTOR DERFAULT_ANGLES = { 0.0f, 0.0f, 0.0f };
 
-	// 追従対象の最大Y軸座標
-	constexpr float TARGET_POS_MAX_Y = 275.0f;
-
 	// マウス移動量が反映される最小値
 	constexpr float MOUSE_MOVE_THRESHOLD = 0.025f;
 
 	// 追従有効範囲
-	constexpr float POS_SPACE_MIN = 300.0f;
-	constexpr float POS_SPACE_MAX = 1750.0f;
+	constexpr float POS_SPACE_MIN = 1.0f;
+	constexpr float POS_SPACE_MAX = 10000.0f;
+
+	// ロックオン切替イージング終了時間
+	static constexpr float LOCKON_DURATION = 0.2f;
 
 	// Y軸の押し出し最小地点
 	constexpr float RESOLVE_FOLLOW_POS_MIN_Y = -5.0f;
+
+	// 追従位置→カメラ位置までの相対座標
+	static constexpr VECTOR FOLLOW_LOCAL_POS = { 25.0f, 125.0f, -125.0f };
+	static constexpr VECTOR FOLLOW_LOCAL_POS_LOCKON = { 60.0f, 100.0f, -87.5f };
+
+	// 追従位置→注視点までの相対座標
+	static constexpr VECTOR FOLLOW_TARGET_LOCAL_POS = { 35.0f, 75.0f, 12.5f };
+
+	// カメラのX回転上限度角
+	static constexpr float LIMIT_X_UP = 40.0f * (DX_PI_F / 180.0f);
+	static constexpr float LIMIT_X_DOWN = 35.0f * (DX_PI_F / 180.0f);
+
 
 	// カメラの回転量
 	const float ROT_POW_KEY = UtilityMath::Deg2Rad(5.0f);
@@ -90,11 +102,16 @@ void Camera::InitPost(void)
 
 void Camera::Update(void)
 {
+	if (SceneManager::GetInstance().IsPause()) { return; }
+
 	// 更新前情報
 	prePos_ = transform_.pos;
 
 	// 各状態別処理
-	update_();
+	if (update_ != nullptr)
+	{
+		update_();
+	}
 
 	// ターゲット対象切替時のイージング進行
 	if (easing_.term < 1.0f)
@@ -113,7 +130,7 @@ void Camera::SetBeforeDraw(void)
 	SetCameraPositionAndTargetAndUpVec(
 		transform_.pos, 
 		targetPos_, 
-		transform_.GetUp()
+		UtilityMath::AXIS_Y
 	);
 
 	// DXライブラリのカメラとEffekseerのカメラを同期する。
@@ -144,6 +161,8 @@ VECTOR Camera::GetForward(void) const
 
 void Camera::SetCameraMode(MODE mode)
 {
+	if (SceneManager::GetInstance().IsPause()) { return; }
+
 	// カメラの初期設定
 	SetDefault();
 
@@ -181,13 +200,6 @@ void Camera::SetCameraMode(MODE mode)
 
 void Camera::SetLockOnTarget(const VECTOR& targetPos, int targetHp)
 {
-	if (targetHp <= 0)
-	{
-		// 対象が無効(HP0以下)の場合、対象を破棄
-		ClearLockOnTarget();
-		return;
-	}
-
 	if (!hasTarget_)
 	{
 		// 初めて登録される対象の場合、最大HPを記録
@@ -200,25 +212,9 @@ void Camera::SetLockOnTarget(const VECTOR& targetPos, int targetHp)
 	lockOnParam_.hp  = targetHp;
 }
 
-void Camera::ClearLockOnTarget(void)
-{
-	// ロックオン中なら先に解除する(解除時の同期処理で対象位置を使うため、情報の破棄より前に行う)
-	if (isLockOn_)
-	{
-		SetIsLockOn(false);
-	}
-
-	hasTarget_ = false;
-	lockOnParam_ = TargetParam();
-}
-
 bool Camera::CanLockOn(void) const
 {
-	// 追従対象が一定以上の高さにいる場合は不可
-	if (!hasTarget_
-		|| lockOnParam_.pos.y > TARGET_POS_MAX_Y) {
-		return false;
-	}
+	if (!hasTarget_) { return false; }
 
 	// XZ平面上での、カメラと対象との距離
 	VECTOR posTarget = VGet(lockOnParam_.pos.x, 0.0f, lockOnParam_.pos.z);
@@ -229,24 +225,11 @@ bool Camera::CanLockOn(void) const
 	return (sizeXZ >= POS_SPACE_MIN && sizeXZ <= POS_SPACE_MAX);
 }
 
-void Camera::FollowLockOnPosition(void)
-{
-	if (!isLockOn_) { return; }
-
-	// 対象が無効、または一定以上の高さにいる場合、ロックオン解除
-	if (!hasTarget_ || lockOnParam_.pos.y > TARGET_POS_MAX_Y)
-	{
-		SetIsLockOn(false);
-	}
-}
-
 void Camera::SetIsLockOn(bool isLockOn)
 {
 	// 状態が変わらない場合は何もしない
-	if (isLockOn_ == isLockOn) { return; }
-
 	// ロックオン開始は、有効な対象が範囲内にいる場合のみ
-	if (isLockOn && !CanLockOn()) { return; }
+	if (isLockOn_ == isLockOn || (isLockOn && !CanLockOn())) { return; }
 
 	// ロックオン解除時、アングルとY軸回転を同期
 	if (!isLockOn)
@@ -311,7 +294,6 @@ void Camera::SyncFollow(void)
 	if (isLockOn_)
 	{
 		VECTOR lockOn = VAdd(pos, VSub(lockOnParam_.pos, pos));
-		lockOn.y = std::clamp(lockOn.y, -TARGET_POS_MAX_Y, TARGET_POS_MAX_Y);
 		newTarget = lockOn;
 	}
 
@@ -387,9 +369,6 @@ void Camera::SetBeforeDrawFollow(void)
 		// ロックオン切替
 		SetIsLockOn(!isLockOn_);
 	}
-
-	// ロックオン中、対象が無効になったら解除する
-	FollowLockOnPosition();
 
 	// カメラ位置の補間
 	transform_.pos = UtilityMath::Lerp(prePos_, transform_.pos, LERP_RATE_MOVE);

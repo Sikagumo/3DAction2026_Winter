@@ -88,9 +88,6 @@ void CharaBase::Update(void)
 	prevPos_ = transform_.pos;
 
 	actionPattern_->Update();
-	
-
-	//functionAction_();
 
 	// 各キャラクターごとの更新処理
 	UpdateProcess();
@@ -349,21 +346,6 @@ void CharaBase::ResetColliderAttackArea(void)
 	capsule.SetRadius(0.0f);
 }
 
-void CharaBase::ChangeUpdateAction(int actionType)
-{
-	const auto it = functionActionMap_.find(actionType);
-	if (it == functionActionMap_.end())
-	{
-#ifdef _DEBUG
-		OutputDebugString("\n行動が登録されていません\n");
-#endif
-		return;
-	}
-
-	// 行動登録
-	functionAction_ = it->second;
-}
-
 void CharaBase::DrawPre(void)
 {
 	if (SceneManager::GetInstance().GetIsDebugMode())
@@ -402,7 +384,10 @@ void CharaBase::ProcessDodge(void)
 {
 	constexpr float DODGE_TERM_MAX = 0.875f;
 
-	if (UtilityMath::EqualsVZero(dodgePowXZ_)) { return; }
+	if (UtilityMath::EqualsVZero(dodgePowXZ_))
+	{ 
+		dodgePowXZ_ = { transform_.GetForward().x, transform_.GetForward().z };
+	}
 
 	float term = UtilityCommon::EaseInOutQuart((timeDodge_ / timeDodgeMax_));
 	if (term < DODGE_TERM_MAX)

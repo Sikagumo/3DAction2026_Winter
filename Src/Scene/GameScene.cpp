@@ -8,7 +8,8 @@
 #endif
 #include "../Utility/UtilityMath.h"
 #include "../Utility/UtilityCollision.h"
-#include "../Manager/SceneManager.h"
+#include "../Common/EffectController.h"
+#include "../Manager/SoundManager.h"
 #include "../Manager/SoundManager.h"
 #include "../Camera/Camera.h"
 #include "../Manager/InputManager.h"
@@ -24,6 +25,7 @@
 #include "../Object/Collider/ColliderSphere.h"
 #include "../Object/Common/AnimationController.h"
 #include "../Common/Performance.h"
+#include "../Common/EffectCOntroller.h"
 #include "../Renderer/PixelMaterial.h"
 #include "../Renderer/PixelRenderer.h"
 #include "SubScene/PauseScene.h"
@@ -62,6 +64,8 @@ namespace
 	constexpr const char* NAME_UI_GAMEOVER = "GameOver";
 	constexpr float UI_SCALE_INFO = 1.0f;
 	constexpr float UI_SCALE_RESULT = 1.0f;
+
+	constexpr float EFFECT_DAMAGE_SCALE = 2.5f;
 
 	// スタン時間
 	constexpr float STAN_TIME = 5.0f;
@@ -107,10 +111,6 @@ void GameScene::Load(void)
 	stage_ = std::make_unique<Stage>(player_);
 	stage_->Load();
 
-	// スカイドーム
-	skyDome_ = std::make_unique<SkyDome>(player_->GetTransform());
-	skyDome_->Load();
-
 	// UI登録
 	auto& ui = SceneManager::GetInstance().GetUIController();
 	ui.AddImage(NAME_UI_INFO, ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::IMAGE_INFO)
@@ -119,6 +119,8 @@ void GameScene::Load(void)
 		, { Application::SCREEN_HALF_X, Application::SCREEN_HALF_Y }, UI_SCALE_RESULT);
 	ui.AddImage(NAME_UI_GAMECLEAR, ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMAGES_TEXT_RESULT, 1)
 		, { Application::SCREEN_HALF_X, Application::SCREEN_HALF_Y }, UI_SCALE_RESULT);
+
+	SceneManager::GetInstance().GetEffect()->Load();
 }
 
 void GameScene::Initialize(void)
@@ -145,8 +147,6 @@ void GameScene::Initialize(void)
 	player_->AddHitCollider(boss_->GetOwnCollider(static_cast<int>(CharaBase::COLLIDER_TYPE::ATTACK_AREA)));
 	boss_->AddHitCollider(player_->GetOwnCollider(static_cast<int>(CharaBase::COLLIDER_TYPE::ATTACK_AREA)));
 
-	skyDome_->Initialize();
-
 	// 影の初期化
 	VECTOR lightDir = UtilityMath::VNormalize(SceneManager::LIGHT_DIR);
 	constexpr int SHADOW_RESOLUSION = 2048;
@@ -172,6 +172,7 @@ void GameScene::Initialize(void)
 	ui.GetUI(Boss::NAME_HP_BER)->SetVisible(false);
 	ui.GetUI(Boss::NAME_STAMINA_BER)->SetVisible(false);
 
+	SceneManager::GetInstance().GetEffect()->Initialize();
 
 	// 演出時間割り当て
 	camera.Update();
@@ -212,16 +213,18 @@ void GameScene::InitShader(void)
 
 void GameScene::Update(void)
 {
-	// シーン遷移
-	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PAUSE)
-		&& gameState_ != GAME_STATE::GAME_OVER && gameState_ != GAME_STATE::GAME_CLEAR)
+	if (SceneManager::GetInstance().IsPause()) { return; }
+	else
 	{
-		SceneManager::GetInstance().PushScene(std::make_unique<PauseScene>());
-		return;
-	}
-	
+		InputManager::GetInstance().SetCursorMode(Input::CURSOR_MODE::CONFINED_SIDE);
 
-	skyDome_->Update();
+		if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::PAUSE)
+			&& gameState_ != GAME_STATE::GAME_OVER && gameState_ != GAME_STATE::GAME_CLEAR)
+		{
+			SceneManager::GetInstance().PushScene(std::make_unique<PauseScene>());
+			return;
+		}
+	}
 
 	stage_->Update();
 
@@ -240,6 +243,8 @@ void GameScene::Update(void)
 	else if (gameState_ == GAME_STATE::GAME_ACTIVE)
 	{
 		UpdateStateGameActive();
+
+		Collision();
 	}
 	else if (gameState_ == GAME_STATE::GAME_OVER)
 	{
@@ -260,15 +265,10 @@ void GameScene::Update(void)
 	ui.GetUI(Player::NAME_STAMINA_BER)->SetVisible(isActiveGame);
 	ui.GetUI(Boss::NAME_HP_BER)->SetVisible(isActiveGame);
 	ui.GetUI(Boss::NAME_STAMINA_BER)->SetVisible(isActiveGame);
-
-	Collision();
 }
 
 void GameScene::Draw(void)
 {
-	// 背景
-	skyDome_->Draw();
-
 	stage_->Draw();
 
 	// 影適応
@@ -281,6 +281,16 @@ void GameScene::Draw(void)
 	player_->SetIsShadowPass(false);
 	// 影適応終了
 	ShadowMap_DrawEnd();
+
+	// 影マップをスロット0に適用
+	SetUseShadowMap(0, shadowMap_);
+	{
+		stage_->Draw();
+		player_->Draw();
+		boss_->Draw();
+	}
+	// 影マップの適用を解除
+	SetUseShadowMap(0, -1);
 
 	// シーン遷移(ゲームオーバー時は文字・黒帯を描画せず全画面ガラス破砕のみにする)
 	if (gameState_ == GAME_STATE::PERFORMANCE || gameState_ == GAME_STATE::GAME_CLEAR)
@@ -303,7 +313,7 @@ void GameScene::Draw(void)
 	// ゲームオーバー時のガラス破砕ポストエフェクト
 	if (gameState_ == GAME_STATE::GAME_OVER
 		&& shatterMaterial_
-		&& shatterRenderer_ 
+		&& shatterRenderer_
 		&& postEffectScreen_ != -1)
 	{
 		// 撃破瞬間の画面を1度だけキャプチャし、飛び散るガラス破片のテクスチャとして保持する
@@ -327,18 +337,7 @@ void GameScene::Draw(void)
 
 		SetDrawScreen(mainScreen);
 		DrawGraph(0, 0, postEffectScreen_, false);
-		return;
 	}
-
-	// 影マップをスロット0に適用
-	SetUseShadowMap(0, shadowMap_);
-	{
-		stage_->Draw();
-		player_->Draw();
-		boss_->Draw();
-	}
-	// 影マップの適用を解除
-	SetUseShadowMap(0, -1);
 
 #ifdef _DEBUG
 	if (!(gameState_ == GAME_STATE::PERFORMANCE || gameState_ == GAME_STATE::GAME_CLEAR)
@@ -381,13 +380,21 @@ void GameScene::Collision(void)
 
 	const auto& playerAttack = dynamic_cast<const ColliderCapsule*>(player_->GetOwnCollider(COLLIDER_TYPE_ATTACK_AREA));
 	const auto& bossCapsule = dynamic_cast<const ColliderCapsule*>(boss_->GetOwnCollider(COLLIDER_TYPE_CAPSULE));
+	VECTOR effectPos = UtilityMath::VECTOR_ZERO;
 
 	if (UtilityCollision::IsHitCapsuleToCapsule(*playerAttack, *bossCapsule))
 	{
+
 		// プレイヤーの攻撃
 		boss_->SetDamage(player_->GetAttackPower(), boss_->GetAttackPowerStamina());
 		player_->ResetColliderAttackArea();
-		player_->ActiveActionHitStop();
+
+		effectPos = boss_->GetTransform().pos;
+		effectPos.y += 40.0;
+		SceneManager::GetInstance().GetEffect()->Play(EffectController::EFFECT_TYPE::DAMAGE,
+			effectPos, 1.5f, EFFECT_DAMAGE_SCALE);
+
+		SceneManager::GetInstance().GetPerformance().StartHitStop(player_->GetCurActionHitStopTime(),0, 0, 0.0f);
 		SoundManager::GetInstance().Play(SoundManager::SRC::SE_SWORD_LIGHT, false);
 	}
 
@@ -400,6 +407,7 @@ void GameScene::Collision(void)
 		{
 			// 回避で敵の攻撃ダメージを受けなかった場合、回避無敵中のプレイヤー残像頂点シェーダを有効化
 			player_->ActivateDodgeAfterimage();
+			boss_->ResetColliderAttackArea();
 			return;
 		}
 
@@ -410,10 +418,21 @@ void GameScene::Collision(void)
 		if (player_->IsActiveParry())
 		{
 			// 受け流し成功時、敵をスタン
+			boss_->SetDamage(0, 8);
 			boss_->SetStanTime(STAN_TIME);
 			boss_->GetActionPattern()->GetAnimation()->SetIsChangeReverse();
 			return;
 		}
+
+		if (player_->GetStaminaRate() <= 0.5f)
+		{
+			SceneManager::GetInstance().GetPerformance().StartShake(0.375f);
+		}
+
+		effectPos = player_->GetTransform().pos;
+		effectPos.y += 40.0f;
+		SceneManager::GetInstance().GetEffect()->Play(EffectController::EFFECT_TYPE::DAMAGE,
+			effectPos, 1.5f, EFFECT_DAMAGE_SCALE);
 
 		SoundManager::GetInstance().Play(SoundManager::SRC::SE_SWORD_LIGHT, false, true, 0.1f);
 	}
@@ -443,11 +462,6 @@ void GameScene::UpdateStateGameActive(void)
 {
 	// 演出中は処理終了
 	if (SceneManager::GetInstance().IsActivePerformance()) { return; }
-
-	if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::CAMERA_LOCKON))
-	{
-		SceneManager::GetInstance().GetCamera().SetIsLockOn(!SceneManager::GetInstance().GetCamera().GetIsLockOn());
-	}
 
 	if (boss_->GetHp() <= 0)
 	{
