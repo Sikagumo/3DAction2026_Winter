@@ -54,6 +54,12 @@ namespace
 	constexpr float SHATTER_BG_DARK_ALPHA = 0.85f; // 背景の透過率
 	constexpr float SHATTER_BLOOD_SCALE = 1.0f;
 
+	// ゲームクリア時の和風（濃墨・灰和紙・金泥・灰燼）ポストエフェクトパラメータ
+	constexpr float GAME_CLEAR_WAFU_DURATION = 1.80f;
+	constexpr float GAME_CLEAR_INK_STRENGTH  = 0.75f; // 濃墨・灰和紙の深さ
+	constexpr float GAME_CLEAR_GOLD_STRENGTH = 0.75f; // 金泥・金砂子の艶
+	constexpr float GAME_CLEAR_EMBER_AMOUNT  = 0.30f; // 火の粉・黒灰の量
+
 	constexpr const char* NAME_PLAYER = "Player";
 	constexpr const char* NAME_BOSS = "Boss";
 	constexpr const char* NAME_STAGE = "Stage";
@@ -208,6 +214,20 @@ void GameScene::InitShader(void)
 		Vector2(Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y));
 	gameOverShatterTime_ = 0.0f;
 	isCapturedGameOver_ = false;
+
+	// ゲームクリア時の和風（濃墨・灰和紙・金泥・灰燼）ポストエフェクト初期化
+	const float texelX = 1.0f / static_cast<float>(Application::SCREEN_SIZE_X);
+	const float texelY = 1.0f / static_cast<float>(Application::SCREEN_SIZE_Y);
+	gameClearMaterial_ = std::make_unique<PixelMaterial>("GameClearWafuPS.cso", 2);
+	gameClearMaterial_->SetTextureAddress(PixelMaterial::TEXADDRESS::CLAMP);
+	gameClearMaterial_->AddConstBuf({ 0.0f, 0.0f, aspect, GAME_CLEAR_INK_STRENGTH });
+	gameClearMaterial_->AddConstBuf({ GAME_CLEAR_GOLD_STRENGTH, GAME_CLEAR_EMBER_AMOUNT, texelX, texelY });
+	gameClearMaterial_->AddTextureBuf(SceneManager::GetInstance().GetMainScreen());
+	gameClearRenderer_ = std::make_unique<PixelRenderer>(*gameClearMaterial_);
+	gameClearRenderer_->MakeSquereVertex(
+		Vector2(0, 0),
+		Vector2(Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y));
+	gameClearEffectTime_ = 0.0f;
 }
 
 
@@ -252,6 +272,8 @@ void GameScene::Update(void)
 	}
 	else if (gameState_ == GAME_STATE::GAME_CLEAR)
 	{
+		gameClearEffectTime_ += SceneManager::GetInstance().GetDeltaTime();
+
 		if (InputManager::GetInstance().IsTrgDown(InputManager::TYPE::SELECT_DECISION)
 			&& !SceneManager::GetInstance().IsActivePerformance())
 		{
@@ -292,6 +314,32 @@ void GameScene::Draw(void)
 	// 影マップの適用を解除
 	SetUseShadowMap(0, -1);
 
+	int mainScreen = SceneManager::GetInstance().GetMainScreen();
+
+	// ゲームクリア時の和風（濃墨・灰和紙・金泥・灰燼）ポストエフェクト
+	if (gameState_ == GAME_STATE::GAME_CLEAR
+		&& gameClearMaterial_
+		&& gameClearRenderer_
+		&& postEffectScreen_ != -1)
+	{
+		const float progress = (std::min)(1.0f, gameClearEffectTime_ / GAME_CLEAR_WAFU_DURATION);
+		const float aspect = static_cast<float>(Application::SCREEN_SIZE_X) / static_cast<float>(Application::SCREEN_SIZE_Y);
+		const float texelX = 1.0f / static_cast<float>(Application::SCREEN_SIZE_X);
+		const float texelY = 1.0f / static_cast<float>(Application::SCREEN_SIZE_Y);
+
+		gameClearMaterial_->SetTextureBuf(0, mainScreen);
+		gameClearMaterial_->SetConstBuf(0, { progress, gameClearEffectTime_, aspect, GAME_CLEAR_INK_STRENGTH });
+		gameClearMaterial_->SetConstBuf(1, { GAME_CLEAR_GOLD_STRENGTH, GAME_CLEAR_EMBER_AMOUNT, texelX, texelY });
+
+		SetDrawScreen(postEffectScreen_);
+		ClearDrawScreen();
+		gameClearRenderer_->Draw();
+
+		SetDrawScreen(mainScreen);
+		DrawGraph(0, 0, postEffectScreen_, false);
+		SceneManager::GetInstance().GetCamera().SetBeforeDraw();
+	}
+
 	// シーン遷移(ゲームオーバー時は文字・黒帯を描画せず全画面ガラス破砕のみにする)
 	if (gameState_ == GAME_STATE::PERFORMANCE || gameState_ == GAME_STATE::GAME_CLEAR)
 	{
@@ -307,8 +355,6 @@ void GameScene::Draw(void)
 			DrawString(Application::SCREEN_HALF_X - 100, Application::SCREEN_SIZE_Y - 50, "今、此処に、我が道場生マレタリ", 0x55ff55);
 		}
 	}
-
-	int mainScreen = SceneManager::GetInstance().GetMainScreen();
 
 	// ゲームオーバー時のガラス破砕ポストエフェクト
 	if (gameState_ == GAME_STATE::GAME_OVER
@@ -471,6 +517,7 @@ void GameScene::UpdateStateGameActive(void)
 		SceneManager::GetInstance().GetPerformance().StartHitSlow(PERFORM_END_SLOW, PERFORM_END_SLOW_POWER);
 		SceneManager::GetInstance().SetPerformTime(PERFORM_END_TIME);
 		SceneManager::GetInstance().GetUIController().GetUI(NAME_UI_GAMECLEAR)->SetVisible(true);
+		gameClearEffectTime_ = 0.01f;
 		gameState_ = GAME_STATE::GAME_CLEAR;
 	}
 	else if (player_->GetHp() <= 0)

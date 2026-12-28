@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "SceneBase.h"
 #include <memory>
 #include <string>
@@ -24,23 +24,23 @@ public:
 
 	enum class GAME_STATE
 	{
-		NONE = -1,   // –³Œø
-		PERFORMANCE, // ‰‰o
-		GAME_ACTIVE, // ƒQ[ƒ€—LŒø
-		GAME_CLEAR,  // ƒNƒŠƒA
-		GAME_OVER,    // ƒQ[ƒ€ƒI[ƒo[
+		NONE = -1,   // ç„¡åŠ¹
+		PERFORMANCE, // æ¼”å‡º
+		GAME_ACTIVE, // ã‚²ãƒ¼ãƒ æœ‰åŠ¹
+		GAME_CLEAR,  // ã‚¯ãƒªã‚¢
+		GAME_OVER,    // ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼
 
 		MAX
 	};
 
-	/// @brief ƒ‚ƒfƒ‹‚Ìí—Ş(•`‰æ‡)
+	/// @brief ãƒ¢ãƒ‡ãƒ«ã®ç¨®é¡(æç”»é †)
 	enum class OBJECT_TYPE
 	{
-		STAGE,   // ƒXƒe[ƒW
-		PLAYER,  // ƒvƒŒƒCƒ„[
-		ENEMY,   // G‹›“G
-		BOSS,    // ƒ{ƒX“G
-		SKYDOME, // ƒXƒJƒCƒh[ƒ€
+		STAGE,   // ã‚¹ãƒ†ãƒ¼ã‚¸
+		PLAYER,  // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼
+		ENEMY,   // é›‘é­šæ•µ
+		BOSS,    // ãƒœã‚¹æ•µ
+		SKYDOME, // ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ 
 	};
  
 	GameScene(void);
@@ -54,20 +54,20 @@ public:
 
 private:
 
-	// ƒvƒŒƒCƒ„[
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼
 	std::unique_ptr<Player> player_ = nullptr;
 
-	// ƒ{ƒX
+	// ãƒœã‚¹
 	std::unique_ptr<Boss> boss_ = nullptr;
 
-	// ƒXƒe[ƒW
+	// ã‚¹ãƒ†ãƒ¼ã‚¸
 	std::unique_ptr<Stage> stage_ = nullptr;
 
 	std::unordered_map<std::string, std::unique_ptr<ActorBase>> objects_;
 
 	GAME_STATE gameState_ = GAME_STATE::NONE;
 
-	// ƒQ[ƒ€ƒI[ƒo[‚ÌƒKƒ‰ƒX”jÓƒ|ƒXƒgƒGƒtƒFƒNƒg—p
+	// ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼æ™‚ã®ã‚¬ãƒ©ã‚¹ç ´ç •ãƒã‚¹ãƒˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨
 	int postEffectScreen_ = -1;
 	int gameOverCaptureScreen_ = -1;
 	bool isCapturedGameOver_ = false;
@@ -76,13 +76,18 @@ private:
 	float gameOverShatterTime_ = 0.0f;
 	float gameOverSeed_ = 0.0f;
 
+	// ã‚²ãƒ¼ãƒ ã‚¯ãƒªã‚¢æ™‚ã®å’Œé¢¨ãƒã‚¹ãƒˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨
+	std::unique_ptr<PixelMaterial> gameClearMaterial_ = nullptr;
+	std::unique_ptr<PixelRenderer> gameClearRenderer_ = nullptr;
+	float gameClearEffectTime_ = 0.0f;
+
 	int performState_ = 0;
 
-	// ‰e
+	// å½±
 	int shadowMap_ = -1;
 
 
-	/// @brief ƒVƒF[ƒ_[‚ğ‰æ–Ê‚ÉŠ„‚è“–‚Ä
+	/// @brief ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚’ç”»é¢ã«å‰²ã‚Šå½“ã¦
 	void SetShaderScreen(void);
 
 	void Collision(void);
@@ -90,8 +95,8 @@ private:
 
 	void InitShader(void);
 
-	/// @brief ó‘Ô•ÊXVˆ—
-	void UpdateStatePerformance(void); // ‰‰o
-	void UpdateStateGameActive(void);  // ƒQ[ƒ€Às
-	void UpdateStateGameOver(void);   // ƒQ[ƒ€ƒI[ƒo[
+	/// @brief çŠ¶æ…‹åˆ¥æ›´æ–°å‡¦ç†
+	void UpdateStatePerformance(void); // æ¼”å‡º
+	void UpdateStateGameActive(void);  // ã‚²ãƒ¼ãƒ å®Ÿè¡Œ
+	void UpdateStateGameOver(void);   // ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼
 };

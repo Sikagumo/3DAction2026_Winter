@@ -519,5 +519,8 @@
     <FxCompile Include="SrcShader\PostEffect\PlayerAfterimagePS.hlsl">
       <Filter>シェーダー ファイル</Filter>
     </FxCompile>
+    <FxCompile Include="SrcShader\PostEffect\GameClearWafuPS.hlsl">
+      <Filter>シェーダー ファイル</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>
